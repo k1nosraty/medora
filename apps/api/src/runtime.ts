@@ -38,6 +38,7 @@ export function createRuntime(
   const app = createApp(store, verifier(passwordKeys(env.MEDORA_PASSWORD_KEYS)), {
     storage,
     publicOrigin: env.PUBLIC_ORIGIN || undefined,
+    maintenance: env.MEDORA_MAINTENANCE === "true",
     identity,
     family: familyService(pool),
     care: careService(pool),
@@ -57,6 +58,7 @@ export function createRuntime(
   return {
     app,
     async tick() {
+      if (env.MEDORA_MAINTENANCE === "true") return;
       if ((await store.productWriter()) === "frozen") return;
       const jobs = {
         identity_mail: identity?.drain(),
@@ -67,7 +69,15 @@ export function createRuntime(
       };
       await Promise.all(Object.entries(jobs).map(async ([job, running]) => {
         try { await running; }
-        catch { console.warn("background_job_deferred", job); }
+        catch (error) {
+          const code =
+            typeof error === "object" && error !== null && "code" in error
+              ? String(error.code)
+              : error instanceof Error
+                ? error.name
+                : "unknown";
+          console.warn("background_job_deferred", job, code);
+        }
       }));
     },
   };

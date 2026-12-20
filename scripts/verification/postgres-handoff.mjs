@@ -435,7 +435,7 @@ try {
   );
   assert.equal(unauthorized.status(), 409);
   const cookie = (await people[0].context.cookies()).find(
-    (entry) => entry.name === "__Host-medora_v2",
+    (entry) => entry.name === "__Host-medora_session",
   );
   assert.ok(cookie);
   const backupPassword = secret();

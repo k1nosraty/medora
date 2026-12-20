@@ -28,7 +28,7 @@ export const contract = {
   info: { title: "Medora incremental care", version: "2.0.0" },
   components: {
     securitySchemes: {
-      session: { type: "apiKey", in: "cookie", name: "__Host-medora_v2" },
+      session: { type: "apiKey", in: "cookie", name: "__Host-medora_session" },
     },
   },
   paths: {

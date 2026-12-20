@@ -27,10 +27,12 @@ import { identityRoutes } from "./identity-routes";
 import type { IdentityService } from "./identity";
 import type { FamilyService } from "./family";
 import { familyRoutes } from "./family-routes";
-const cookie = "__Host-medora_v2";
+const cookie = "__Host-medora_session";
+const sessionMaxAgeSeconds = 30 * 86400;
 interface AppServices {
   storage?: ObjectStorage | undefined;
   publicOrigin?: string | undefined;
+  maintenance?: boolean | undefined;
   identity?: IdentityService | undefined;
   family?: FamilyService;
   care?: CareService;
@@ -51,6 +53,7 @@ export function createApp(
   {
     storage,
     publicOrigin,
+    maintenance,
     identity,
     family,
     care,
@@ -69,6 +72,10 @@ export function createApp(
   app.use("*", secureHeaders());
   app.use("*", async (c, next) => {
     c.header("Cache-Control", "private, no-store");
+    if (maintenance && c.req.path !== "/api/v2/health") {
+      c.header("Retry-After", "60");
+      return c.json({ error: "maintenance" }, 503);
+    }
     if (
       !["GET", "HEAD"].includes(c.req.method) &&
       c.req.header("Origin") !== (publicOrigin ?? new URL(c.req.url).origin)
@@ -90,19 +97,27 @@ export function createApp(
       onError: (c) => c.json({ error: "too_large" }, 413),
     }),
   );
-  app.onError((error, c) =>
-    [error, error.cause].some(
-      (e) =>
-        typeof e === "object" &&
-        e !== null &&
-        "code" in e &&
-        e.code === "22001",
+  app.onError((error, c) => {
+    if (
+      [error, error.cause].some(
+        (e) =>
+          typeof e === "object" &&
+          e !== null &&
+          "code" in e &&
+          e.code === "22001",
+      )
     )
-      ? c.json({ error: "care_too_large" }, 413)
-      : error instanceof Conflict
-        ? c.json({ error: error.message }, 409)
-        : c.json({ error: "unavailable" }, 503),
-  );
+      return c.json({ error: "care_too_large" }, 413);
+    if (error instanceof Conflict) return c.json({ error: error.message }, 409);
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? String(error.code)
+        : error instanceof Error
+          ? error.name
+          : "unknown";
+    console.warn("medora_v2_api_error", c.req.method, c.req.path, code);
+    return c.json({ error: "unavailable" }, 503);
+  });
   app.get("/api/v2/health", async (c) => {
     await store.ready();
     return c.json({ status: "ok" });
@@ -133,9 +148,9 @@ export function createApp(
     setCookie(c, cookie, result.value, {
       httpOnly: true,
       secure: true,
-      sameSite: "Strict",
+      sameSite: "Lax",
       path: "/",
-      maxAge: 86400,
+      maxAge: sessionMaxAgeSeconds,
     });
     return c.json({ ok: true });
   });
@@ -164,11 +179,10 @@ export function createApp(
   });
   async function requestOwner(c: Parameters<typeof getCookie>[0]) {
     const raw = getCookie(c, cookie);
-    const owner =
-      raw && /^[a-f0-9]{64}$/.test(raw)
-        ? await store.session(await digest(raw))
-        : undefined;
-    if (owner || raw) return owner;
+    if (!raw) return;
+    if (/^[a-f0-9]{64}$/.test(raw)) {
+      return store.session(await digest(raw));
+    }
     const previous = await legacySession(
       getCookie(c, legacyCookie),
       legacySessionKey,
@@ -303,10 +317,11 @@ export function createApp(
       )
         return c.json({ error: "bad_request" }, 400);
       const raw = getCookie(c, cookie);
-      const previous = raw
+      const isOpaque = Boolean(raw && /^[a-f0-9]{64}$/.test(raw));
+      const previous = isOpaque
         ? undefined
         : await legacySession(getCookie(c, legacyCookie), legacySessionKey);
-      const session = raw
+      const session = isOpaque && raw
         ? { digest: await digest(raw), legacy: false }
         : previous && { digest: previous.digest, legacy: true };
       if (!session) return c.json({ error: "reauthenticate" }, 403);
@@ -334,18 +349,17 @@ export function createApp(
   app.get("/api/v2/session", (c) => c.json({ owner: c.get("owner") }));
   app.delete("/api/v2/session", async (c) => {
     const raw = getCookie(c, cookie);
-    const previous = await legacySession(
-      getCookie(c, legacyCookie),
-      legacySessionKey,
-    );
+    const isOpaque = Boolean(raw && /^[a-f0-9]{64}$/.test(raw));
+    const previous = isOpaque
+      ? undefined
+      : await legacySession(getCookie(c, legacyCookie), legacySessionKey);
     const owner = c.get("owner");
     await store.endSessions(
       owner,
-      raw && (await digest(raw)),
+      isOpaque && raw ? await digest(raw) : undefined,
       previous?.owner === owner ? previous.digest : undefined,
     );
     deleteCookie(c, cookie, { path: "/", secure: true });
-    if (previous) deleteCookie(c, legacyCookie, { path: "/", secure: true });
     return c.body(null, 204);
   });
   app.get("/api/v2/changes", async (c) => {

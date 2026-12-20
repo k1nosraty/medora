@@ -35,7 +35,7 @@ describe.skipIf(!url)("session and encrypted archive boundaries", () => {
     app.request(domain + "/api/v2/" + path, {
       method,
       headers: {
-        Cookie: "__Host-medora_v2=" + tokens[who],
+        Cookie: "__Host-medora_session=" + tokens[who],
         Origin: domain,
         "X-Medora-Owner": expectedOwner!,
         "Content-Type": "application/octet-stream",
@@ -98,7 +98,7 @@ describe.skipIf(!url)("session and encrypted archive boundaries", () => {
     const read = (method: "HEAD" | "GET", who: number) =>
       exportApp.request(url, {
         method,
-        headers: { Cookie: "__Host-medora_v2=" + tokens[who] },
+        headers: { Cookie: "__Host-medora_session=" + tokens[who] },
       });
     const audit = async () => {
       const result = await pool.query<{ count: number }>(

@@ -54,8 +54,7 @@ export function adminAccounts(
       try {
         await c.query("BEGIN");
         await c.query("SELECT medora.lock_writer()");
-        const cutoff =
-          Date.now() + (session.legacy ? 30 : 1) * 86_400_000 - 600_000;
+        const cutoff = Date.now() + 30 * 86_400_000 - 600_000;
         const active = await c.query(
           `SELECT 1 FROM medora.${session.legacy ? "legacy_session_access" : "sessions"}
           WHERE owner=$1 AND digest=$2 AND expires_at>$3 FOR SHARE`,

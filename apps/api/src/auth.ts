@@ -38,7 +38,7 @@ export async function login(
   const saved = await store.createSession(
     row.id,
     await digest(value),
-    Date.now() + 86400000,
+    Date.now() + 30 * 86400000,
     row.password_proof,
   );
   return saved ? { status: 200 as const, value } : { status: 401 as const };

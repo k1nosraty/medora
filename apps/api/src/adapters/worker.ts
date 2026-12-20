@@ -10,11 +10,14 @@ interface Env extends RuntimeEnv {
 }
 
 function database(env: Env) {
-  return new Pool({
+  const pool = new Pool({
     connectionString: env.HYPERDRIVE.connectionString,
     ...writerConnectionOptions(env.MEDORA_LEGACY_WRITES_FENCED),
+    connectionTimeoutMillis: 5_000,
     max: 2,
   });
+  pool.on("error", () => console.warn("database_connection_lost"));
+  return pool;
 }
 
 export default {
