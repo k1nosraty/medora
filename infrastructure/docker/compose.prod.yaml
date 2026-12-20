@@ -1,0 +1,79 @@
+# Hardened production VPS Compose template (H-13).
+# Run migrations explicitly with a DDL role before starting/rolling api:
+#   docker compose -f infrastructure/docker/compose.prod.yaml run --rm --env-file /path/to/migrate.env api node scripts/migration/apply.mjs
+# Do NOT deploy without explicit owner approval and verified secrets/backups.
+name: medora-prod
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: api
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8802"
+      DATABASE_URL: ${DATABASE_URL:?Set least-privilege runtime PostgreSQL URL}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set https:// production origin}
+      TRUSTED_PROXY_IP_HEADER: ${TRUSTED_PROXY_IP_HEADER:-X-Forwarded-For}
+      MEDORA_LEGACY_WRITES_FENCED: ${MEDORA_LEGACY_WRITES_FENCED:-true}
+      MEDORA_MAINTENANCE: ${MEDORA_MAINTENANCE:-false}
+      MEDORA_PASSWORD_KEYS: ${MEDORA_PASSWORD_KEYS:?Set versioned password key registry}
+      MEDORA_CURRENT_PASSWORD_KEY: ${MEDORA_CURRENT_PASSWORD_KEY:?Set current password key version}
+      MEDORA_CODE_KEY: ${MEDORA_CODE_KEY:?Set 64-hex challenge HMAC key}
+      MEDORA_MAIL_KEY: ${MEDORA_MAIL_KEY:?Set 64-hex outbox encryption key}
+      MEDORA_ADMIN_TAG_KEY: ${MEDORA_ADMIN_TAG_KEY:?Set 64-hex admin confirmation tag key}
+      MEDORA_FROM: ${MEDORA_FROM:?Set verified sender address}
+      RESEND_API_KEY: ${RESEND_API_KEY:?Set restricted Resend API key}
+      S3_ENDPOINT: ${S3_ENDPOINT:?Set S3-compatible endpoint}
+      S3_BUCKET: ${S3_BUCKET:?Set dedicated bucket name}
+      S3_REGION: ${S3_REGION:?Set bucket region}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set bucket-scoped access key}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set bucket-scoped secret key}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      SUPPORT_EMAILS: ${SUPPORT_EMAILS:-}
+      PROMOTION_MEDIA_HOSTS: ${PROMOTION_MEDIA_HOSTS:-}
+      REMINDER_SIGNING_KEY: ${REMINDER_SIGNING_KEY:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      MEDORA_PAUSE_PUSH: ${MEDORA_PAUSE_PUSH:-true}
+      MEDORA_RELEASE: ${MEDORA_RELEASE:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8802/api/v2/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: web
+    environment:
+      MEDORA_DOMAIN: ${MEDORA_DOMAIN:?Set production HTTPS domain}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  caddy_data:
+  caddy_config:

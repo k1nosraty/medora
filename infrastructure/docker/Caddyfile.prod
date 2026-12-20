@@ -1,0 +1,35 @@
+# Production VPS reverse proxy template (automatic HTTPS via Caddy).
+# Requires explicit MEDORA_DOMAIN env var. Do NOT deploy without owner approval.
+{$MEDORA_DOMAIN} {
+	redir / /medication/ 302
+	handle /api/v2/* {
+		reverse_proxy api:8802
+	}
+	handle /api/* {
+		header Cache-Control "no-store"
+		header X-Content-Type-Options nosniff
+		respond `{"error":"legacy_writer_fenced"}` 503
+	}
+	handle {
+		root * /srv
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options nosniff
+			Referrer-Policy no-referrer
+			X-Frame-Options DENY
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		}
+		@plain not path /medication/ /medication/index.html /admin/ /admin/index.html /admin/preview/
+		header @plain Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+		@rich path /medication/ /medication/index.html /admin/ /admin/index.html /admin/preview/
+		header @rich Content-Security-Policy "default-src 'self'; img-src 'self' https:; media-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+		@shell path /sw.js /medication/ /medication/index.html /medication/sw.js /admin/ /admin/index.html /admin/preview/ /journal/ /journal/index.html /journal/sw.js /journal/manifest.webmanifest
+		header @shell Cache-Control "no-cache"
+		@previews path /admin/preview/
+		header @previews X-Robots-Tag "noindex"
+		@assets path /journal/assets/* /medication/bundles/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		encode zstd gzip
+		file_server
+	}
+}

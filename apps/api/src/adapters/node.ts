@@ -58,7 +58,9 @@ const storage = process.env.S3_ENDPOINT
       process.env.S3_REGION ?? "us-east-1",
     )
   : undefined;
-await storage?.initialize();
+if (process.env.S3_AUTO_CREATE_BUCKET === "true") {
+  await storage?.initialize();
+}
 const { app, tick } = createRuntime(
   pool,
   { ...process.env, PUBLIC_ORIGIN: publicOrigin },

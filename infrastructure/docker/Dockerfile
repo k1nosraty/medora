@@ -30,7 +30,8 @@ COPY --from=build /app/apps/api/dist ./dist
 COPY scripts/migration/apply.mjs ./scripts/migration/apply.mjs
 COPY migrations/server ./migrations/server
 USER node
-CMD ["sh","-c","node scripts/migration/apply.mjs && exec node dist/server.mjs"]
+# Run migrations explicitly as a one-shot release job with a DDL role before starting API replicas (H-13).
+CMD ["node", "dist/server.mjs"]
 
 FROM public.ecr.aws/docker/library/node:24.18.0-bookworm-slim AS compatibility-fixture
 WORKDIR /app

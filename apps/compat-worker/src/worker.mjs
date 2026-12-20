@@ -30,8 +30,16 @@ const hour = 3_600_000;
 const expiry = 180_000;
 const encoder = new TextEncoder();
 
+const securityHeaders = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
 function reply(data, status = 200) {
-  return Response.json(data, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  return Response.json(data, { status, headers: securityHeaders });
 }
 
 export default {
@@ -50,7 +58,7 @@ export default {
     } catch (error) {
       console.warn("medora_api_failure", error?.overloaded ? "overloaded" : "unexpected");
       return Response.json({ error: "unavailable" }, { status: 503,
-        headers: { "Cache-Control": "no-store", "Retry-After": "30", "X-Content-Type-Options": "nosniff" } });
+        headers: { ...securityHeaders, "Retry-After": "30" } });
     }
   }
 };

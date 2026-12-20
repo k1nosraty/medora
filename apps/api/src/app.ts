@@ -72,7 +72,19 @@ export function createApp(
   }: AppServices = {},
 ) {
   const app = new Hono<{ Variables: { owner: string } }>();
-  app.use("*", secureHeaders());
+  app.use(
+    "*",
+    secureHeaders({
+      xFrameOptions: "DENY",
+      strictTransportSecurity: "max-age=31536000; includeSubDomains",
+      referrerPolicy: "no-referrer",
+      permissionsPolicy: {
+        camera: [],
+        microphone: [],
+        geolocation: [],
+      },
+    }),
+  );
   app.use("*", async (c, next) => {
     c.header("Cache-Control", "private, no-store");
     if (maintenance && c.req.path !== "/api/v2/health") {
