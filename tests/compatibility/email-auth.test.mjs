@@ -383,10 +383,14 @@ test("registration, password recovery and account deletion preserve authorizatio
       contenders.push({ email, grant, username, ip });
     }
     const registrations = await Promise.all(contenders.map(({ ip, ...user }) =>
-      auth("register", { ...user, password }, null, ip)));
+      auth("register", { ...user, password }, null, ip).then(async result => ({
+        status: result.status,
+        ok: result.ok,
+        body: await result.json()
+      }))));
     assert.deepEqual(registrations.map(result => result.status).sort(), [200, 409]);
-    assert.deepEqual(await registrations.find(result => !result.ok).json(), { error: "username_taken" });
-    assert.equal((await registrations.find(result => result.ok).json()).username, "shared_name");
+    assert.deepEqual(registrations.find(result => !result.ok).body, { error: "username_taken" });
+    assert.equal(registrations.find(result => result.ok).body.username, "shared_name");
     const rotatingEmail = "rotate-code@example.com";
     const rotatingDelivery = deliveries.length;
     const rotatingCode = await (await auth("register-code", { email: rotatingEmail }, null, "192.0.2.60")).json();
