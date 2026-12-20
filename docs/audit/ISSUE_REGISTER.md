@@ -17,7 +17,7 @@ This is the **single source of truth** for every finding identified during the 2
 | [C-03](#c-03) | Critical | VPS Backend | Security Vulnerability | Unauthenticated DB connection-pool exhaustion via global lock & external I/O in txns | Fixed (PG integration tested) |
 | [C-04](#c-04) | Critical | Migration / Shared | Confirmed Defect | No production CF→PG acquisition path & one-way transition trigger deadlock | Open |
 | [H-01](#h-01) | High | Shared Backend (CF+VPS) | Security Vulnerability | `cycleLocalOnly` privacy bypass & date-existence oracle in delegated care | Fixed (local test) |
-| [H-02](#h-02) | High | Cloudflare Backend | Security Vulnerability | Account deletion bypass via concurrent password reset race | Fixed (typecheck; compat pending) |
+| [H-02](#h-02) | High | Cloudflare Backend | Security Vulnerability | Account deletion bypass via concurrent password reset race | Fixed (`pnpm test:compat` 45/45 pass) |
 | [H-03](#h-03) | High | VPS Backend | Confirmed Defect | PostgreSQL AB-BA deadlocks & exclusive locks on read-only family `view` | Partial (`view` lock downgraded; full lock-order stress pending) |
 | [H-04](#h-04) | High | VPS Backend | Security Vulnerability | `GET /api/v2/families` leaks raw `accounts.id` & bypasses audit/generation checks | Fixed (PG integration tested) |
 | [H-05](#h-05) | High | VPS Backend | Security Vulnerability | Outbound invitation email bombing via delete-and-recreate group bypass | Fixed (PG integration tested) |
@@ -25,7 +25,7 @@ This is the **single source of truth** for every finding identified during the 2
 | [H-07](#h-07) | High | VPS Backend | Security Vulnerability | Optional `PUBLIC_ORIGIN` breaks TLS writes & enables Host-header phishing in invite emails | Fixed (typecheck & build pass) |
 | [H-08](#h-08) | High | VPS Backend | Confirmed Defect | `reminders.tick()` 5s full table scan & 12-device starvation causing missed reminders | Fixed (migration `021`, `UNION` drain, revoked prune) |
 | [H-09](#h-09) | High | VPS Backend | Confirmed Defect | Permanent backup quota leakage on failed uploads & redundant 16 MiB S3 re-writes | Fixed (PG integration tested) |
-| [H-10](#h-10) | High | Cloudflare Backend | Security Vulnerability | Unbounded `reminder-devices` array enables DO alarm subrequest DoS | Fixed (typecheck; compat pending) |
+| [H-10](#h-10) | High | Cloudflare Backend | Security Vulnerability | Unbounded `reminder-devices` array enables DO alarm subrequest DoS | Fixed (`pnpm test:compat` 45/45 pass) |
 | [H-11](#h-11) | High | Cloudflare Backend | Confirmed Defect | `MEDSRV01` PBKDF2 600k > Workers 100k cap & `keyFingerprint` omits split auth keys | Partial (split keys added to `fingerprint`; `MEDSRV01` kept legacy read-only) |
 | [H-12](#h-12) | High | Cloudflare Backend | Confirmed Defect | `fencedObject` triggers infinite 60s DO alarm storm when fenced | Fixed (exp backoff 60s→60m) |
 | [H-13](#h-13) | High | Infrastructure (VPS) | Potential Risk | Missing prod TLS Caddyfile, hardened Compose, & `apply.mjs` in Dockerfile `CMD` | Fixed (templates added; prod deploy unverified) |
