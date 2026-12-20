@@ -29,20 +29,14 @@ export function exportResponse({
     yield { type: "promotions", ...campaigns };
     for (const asset of assets) {
       yield { type: "media", ...asset };
-      const block = 96 * 1024;
+      const block = 1024 * 1024;
       for (let first = 0; first < asset.size; first += block) {
         const bytes = await promotion.mediaBytes(
           asset.id,
           first,
           Math.min(asset.size - 1, first + block - 1),
         );
-        const data = Array.from(
-          { length: Math.ceil(bytes.length / 3072) },
-          (_, i) =>
-            btoa(
-              String.fromCharCode(...bytes.subarray(i * 3072, (i + 1) * 3072)),
-            ),
-        ).join("");
+        const data = Buffer.from(bytes).toString("base64");
         yield { type: "media_chunk", id: asset.id, offset: first, data };
       }
     }

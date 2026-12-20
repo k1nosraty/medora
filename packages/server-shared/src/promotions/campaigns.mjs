@@ -240,9 +240,9 @@ export class CampaignStore {
     const bytes = new Uint8Array(last - first + 1);
     let offset = 0;
     for (const [index, key] of keys.entries()) {
-      const chunk = chunks
-        .get(key)
-        .subarray(index === 0 ? first % chunkSize : 0);
+      const raw = chunks.get(key);
+      if (!raw) throw Error("media_chunk_missing");
+      const chunk = raw.subarray(index === 0 ? first % chunkSize : 0);
       const section = chunk.subarray(0, bytes.length - offset);
       bytes.set(section, offset);
       offset += section.byteLength;

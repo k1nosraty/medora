@@ -32,20 +32,21 @@ export async function handleFamily(request, env, url) {
     return reply(url.searchParams.has("inbox") ? { invitations: await store.invitations(actor) } : await store.overview(actor));
   }
   if (!data) return reply(failure("invalid"), 400);
+  const isUuid = value => typeof value === "string" && idPattern.test(value);
   let result;
   switch (data.action) {
     case "create": result = await store.create(actor, clean(data.name, 60), groupIconOf(data.icon)); break;
     case "update-group":
-      result = typeof data.group === "string" && idPattern.test(data.group) &&
+      result = isUuid(data.group) &&
         typeof data.icon === "string" && Object.hasOwn(groupIcons, data.icon)
         ? await store.updateGroup(actor, data.group, clean(data.name, 60), data.icon) : failure("invalid");
       break;
     case "delete-group":
-      result = typeof data.group === "string" && idPattern.test(data.group)
+      result = isUuid(data.group)
         ? await familyGroup(env, data.group).groupRequest(actor, data) : failure("invalid");
       break;
     case "invite-lookup": {
-      if (!idPattern.test(data.group) || !await store.managesGroup(actor.person, data.group)) return reply(failure("forbidden"), 403);
+      if (!isUuid(data.group) || !await store.managesGroup(actor.person, data.group)) return reply(failure("forbidden"), 403);
       const query = clean(data.query, 254).replace(/^@(?=[a-z0-9_]+$)/i, "");
       if (!normalizeEmail(query) && !/^[a-z0-9_]{3,32}$/i.test(query)) return reply(failure("invalid"), 400);
       const limit = await env.EMAIL_AUTH_LIMIT.limit({ key: "care-invite:" + session.id });
@@ -53,7 +54,7 @@ export async function handleFamily(request, env, url) {
       return reply({ person: null });
     }
     case "invite": {
-      if (!idPattern.test(data.group) || !await store.managesGroup(actor.person, data.group)) return reply(failure("forbidden"), 403);
+      if (!isUuid(data.group) || !await store.managesGroup(actor.person, data.group)) return reply(failure("forbidden"), 403);
       const email = normalizeEmail(data.email);
       if (!email || email === actor.email) return reply(failure("invalid"), 400);
       if (!(await env.EMAIL_AUTH_LIMIT.limit({ key: "care-send-invite:" + session.id })).success) {
@@ -77,14 +78,14 @@ export async function handleFamily(request, env, url) {
       break;
     }
     case "accept": case "decline": case "cancel":
-      result = idPattern.test(data.invite) ? await store.respond(actor, data.invite, data.action) : failure("invalid");
+      result = isUuid(data.invite) ? await store.respond(actor, data.invite, data.action) : failure("invalid");
       break;
     case "share": case "revoke":
-      result = idPattern.test(data.group) && (data.target === "all" || idPattern.test(data.target))
+      result = isUuid(data.group) && (data.target === "all" || isUuid(data.target))
         ? await familyGroup(env, data.group).groupRequest(actor, data) : failure("invalid");
       break;
     case "view": case "record": case "add":
-      result = idPattern.test(data.group) && idPattern.test(data.target)
+      result = isUuid(data.group) && isUuid(data.target)
         ? await familyGroup(env, data.group).groupRequest(actor, data) : failure("invalid");
       break;
     default: result = failure("invalid");

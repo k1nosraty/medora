@@ -154,12 +154,13 @@ export class Operations extends DurableObject {
       await storage.setAlarm(Date.now() + 60_000);
       return;
     }
+    const claimId = crypto.randomUUID();
     const claimed = await storage.transaction(async txn => {
       const current = await txn.get("release-batch");
       if (current?.version !== state.version || current.done || current.after !== state.after ||
           Date.now() < (current.runningUntil ?? 0)) return false;
       const runningUntil = Date.now() + 65_000;
-      await txn.put("release-batch", { ...state, runningUntil });
+      await txn.put("release-batch", { ...state, runningUntil, claimId });
       await txn.setAlarm(runningUntil);
       return true;
     });
@@ -173,7 +174,8 @@ export class Operations extends DurableObject {
       retry ||= outcomes.some(outcome => outcome.status === "rejected" || outcome.value === "retry");
     }
     await storage.transaction(async txn => {
-      if ((await txn.get("release-batch"))?.version !== state.version) return;
+      const latest = await txn.get("release-batch");
+      if (latest?.version !== state.version || latest?.claimId !== claimId) return;
       if (retry && (state.attempt ?? 0) < 2) {
         await txn.put("release-batch", { version: state.version, after: state.after, attempt: (state.attempt ?? 0) + 1 });
         await txn.setAlarm(Date.now() + 30_000);

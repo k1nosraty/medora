@@ -756,7 +756,7 @@ export class EmailAccount extends DurableObject {
       const job = await storage.get("reminder-update");
       const deletion = await storage.get("account-deletion");
       const summary = await storage.get("account-deletion-summary");
-      const legacy = await storage.get("family-operations-migrated") ? Infinity : Date.now() + 250;
+      const legacy = (deletion || await storage.get("family-operations-migrated")) ? Infinity : Date.now() + 250;
       const alarm = Math.min(next ?? Infinity, sourceExpiry ?? Infinity, job?.at ?? Infinity, deletion?.at ?? Infinity, summary?.expires ?? Infinity, legacy);
       if (Number.isFinite(alarm)) await storage.setAlarm(alarm);
     });
