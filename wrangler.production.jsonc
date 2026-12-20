@@ -4,8 +4,9 @@
   "main": "apps/compat-worker/src/worker.mjs",
   "compatibility_date": "2026-10-29",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "medorapp.ir", "custom_domain": true }],
   "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "apps/web/dist",

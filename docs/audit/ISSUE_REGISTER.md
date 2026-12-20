@@ -30,7 +30,7 @@ This is the **single source of truth** for every finding identified during the 2
 | [H-12](#h-12) | High | Cloudflare Backend | Confirmed Defect | `fencedObject` triggers infinite 60s DO alarm storm when fenced | Fixed (exp backoff 60s→60m) |
 | [H-13](#h-13) | High | Infrastructure (VPS) | Potential Risk | Missing prod TLS Caddyfile, hardened Compose, & `apply.mjs` in Dockerfile `CMD` | Fixed (templates added; prod deploy unverified) |
 | [H-14](#h-14) | High | Infra / Security Headers | Confirmed Defect | Ignored `static.headers` & drifting CSP/HSTS/`X-Frame-Options`/cache headers | Fixed (unified `_headers`, Caddy, Hono, worker) |
-| [H-15](#h-15) | High | Infra / CI/CD (CF) | Potential Risk | Wrangler name collision, `workers_dev: true`, no portable rate limits, unpinned CI | Partial (needs live CF route & SHA pins) |
+| [H-15](#h-15) | High | Infra / CI/CD (CF) | Potential Risk | Wrangler name collision, `workers_dev: true`, no portable rate limits, unpinned CI | Partial (live `medorapp.ir` custom domain + `workers_dev: false` set; GH Action SHA pins pending) |
 | [H-16](#h-16) | High | VPS Backend | Confirmed Defect | `MEDORA_MAINTENANCE=true` ignored across VPS HTTP routes & background jobs | Fixed (PG integration tested) |
 | [H-17](#h-17) | High | Frontend (Dual-Backend) | Confirmed Defect | Broken admin promotion media URLs & legacy username setup in `/api/v2` mode | Fixed (`productPath` & missing-grant guard) |
 | [H-18](#h-18) | High | Frontend (Security) | Security Vulnerability | Unvalidated URL protocol sinks in promotion rendering (vanilla DOM XSS sink) | Fixed (local test) |
