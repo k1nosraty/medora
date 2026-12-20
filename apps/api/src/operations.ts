@@ -29,7 +29,7 @@ export function operationService(
   repo: Repository,
   env: OperationsEnv,
 ) {
-  const admins = env.ADMIN_EMAIL?.trim().toLowerCase();
+  const admins = env.ADMIN_EMAIL?.trim().toLowerCase() || undefined;
   const support =
     env.SUPPORT_EMAILS?.split(",")
       .map((s) => s.trim().toLowerCase())
@@ -201,10 +201,16 @@ export function operationService(
     },
     async maintenance() {
       if ((await repo.productWriter()) !== "postgres") return;
-      await prune(pool, Date.now());
+      const now = Date.now();
+      await prune(pool, now);
       await pool.query("DELETE FROM medora.operations_counters WHERE day<$1", [
         tehranDay() - 30,
       ]);
+      // Prune expired auth/session/replay rows even when mail delivery is unconfigured (M-05).
+      await pool.query("DELETE FROM medora.login_attempts WHERE expires_at<=now()");
+      await pool.query("DELETE FROM medora.sessions WHERE expires_at<=$1", [now]);
+      await pool.query("DELETE FROM medora.legacy_session_access WHERE expires_at<=$1", [now]);
+      await pool.query("DELETE FROM medora.family_operations WHERE expires_ms<=$1", [now]);
     },
   };
 }

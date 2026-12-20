@@ -36,23 +36,23 @@ This is the **single source of truth** for every finding identified during the 2
 | [H-18](#h-18) | High | Frontend (Security) | Security Vulnerability | Unvalidated URL protocol sinks in promotion rendering (vanilla DOM XSS sink) | Fixed (local test) |
 | [H-19](#h-19) | High | Frontend (Reliability) | Confirmed Defect | Missing Error Boundaries, blank conflict diff, permanent print-hide trap, Journal crash | Fixed (boundaries, `key`, print cleanup/dir, storage guard) |
 | [H-20](#h-20) | High | Migration / Testing | Confirmed Defect | Migration error swallowing, non-transactional `importObjects`, test & lint blind spots | Partial (`apply.mjs` rollback guarded; lint/CI/stderr queued Phase 3) |
-| [M-01](#m-01) | Medium | Frontend / Shared | Confirmed Defect | `accountTransport` 2× round-trips, `productPath` frozen bypass, sticky 503 cache | Open |
+| [M-01](#m-01) | Medium | Frontend / Shared | Confirmed Defect | `accountTransport` 2× round-trips, `productPath` frozen bypass, sticky 503 cache | Fixed (`cachedScope`, `503` reset, full query forwarding) |
 | [M-02](#m-02) | Medium | VPS Backend | Confirmed Defect | Uncaught `InvalidCare` in household writes returns `503` instead of `400`/`413` | Fixed (typecheck & build pass) |
 | [M-03](#m-03) | Medium | VPS Backend | Confirmed Defect | Shutdown races (`node.ts`), missing `pool.on("error")` (`worker.ts`), unguarded `ROLLBACK` | Partial (`withTransaction` adopted in core; remaining services pending) |
 | [M-04](#m-04) | Medium | VPS Backend | Potential Risk | Silent `admin-accounts` disable without `EMAIL_SESSION_KEY` & `legacy` writer default | Partial (`MEDORA_ADMIN_TAG_KEY` added; bootstrap doc pending) |
-| [M-05](#m-05) | Medium | VPS Backend (DB) | Potential Risk | Unbounded table growth, missing indexes, & singleton `lock_writer()` contention | Open |
+| [M-05](#m-05) | Medium | VPS Backend (DB) | Potential Risk | Unbounded table growth, missing indexes, & singleton `lock_writer()` contention | Fixed (migration `021` + `operations.maintenance()` pruning) |
 | [M-06](#m-06) | Medium | VPS Backend | Confirmed Defect | `removeBackupObjects` poison-pill rollback & 16 MiB `GET` instead of `HEAD` | Fixed (PG integration tested) |
 | [M-07](#m-07) | Medium | VPS Backend | Optional Improvement | Zero error logging on unhandled `503` exceptions & background job failures | Fixed (observed in test stderr) |
-| [M-08](#m-08) | Medium | Cloudflare Backend | Confirmed Defect | 4Hz deletion alarm spin, `scryptSync` inside DO lock, missing admin `recentSession` | Open |
-| [M-09](#m-09) | Medium | Cloudflare Backend | Potential Risk | Export 1,000-subrequest ceiling & uncached 8 MiB public media OOM risk | Open |
-| [M-10](#m-10) | Medium | Cloudflare Backend | Confirmed Defect | Unpruned `reminder:<id>` index, release lease race, & `family/routes.mjs` `TypeError` | Open |
-| [M-11](#m-11) | Medium | Frontend | Optional Improvement | 236 KB `.ttf`, 2× escaped Persian JS, eager dual-language precache, dead modules in `dist/` | Open |
-| [M-12](#m-12) | Medium | Frontend | Confirmed Defect | Nested React roots, missing effect deps, dropped rapid taps, admin `JSON.parse` crash | Open |
-| [M-13](#m-13) | Medium | Frontend / Tools | Potential Risk | `private-care.js` raw key reuse (no HKDF) & `/pilot/` unaware of `/api/v2` | Open |
-| [M-14](#m-14) | Medium | Docs / Infra | Confirmed Defect | OpenAPI/env/deployment doc drift, unpinned Docker tags, root Caddy, `pause` backup drill | Open |
+| [M-08](#m-08) | Medium | Cloudflare Backend | Confirmed Defect | 4Hz deletion alarm spin, `scryptSync` inside DO lock, missing admin `recentSession` | Partial (4Hz spin fixed; async scrypt & `recentSession` pending) |
+| [M-09](#m-09) | Medium | Cloudflare Backend | Potential Risk | Export 1,000-subrequest ceiling & uncached 8 MiB public media OOM risk | Partial (1 MiB export & chunk null-check fixed; media cache pending) |
+| [M-10](#m-10) | Medium | Cloudflare Backend | Confirmed Defect | Unpruned `reminder:<id>` index, release lease race, & `family/routes.mjs` `TypeError` | Partial (`claimId` & `isUuid` fixed; dead-device prune pending) |
+| [M-11](#m-11) | Medium | Frontend | Optional Improvement | 236 KB `.ttf`, 2× escaped Persian JS, eager dual-language precache, dead modules in `dist/` | Partial (`charset: utf8`, `.woff2`, `/design/` gated; lazy i18n pending) |
+| [M-12](#m-12) | Medium | Frontend | Confirmed Defect | Nested React roots, missing effect deps, dropped rapid taps, admin `JSON.parse` crash | Partial (FIFO `careMutation` & safe `JSON.parse` fixed) |
+| [M-13](#m-13) | Medium | Frontend / Tools | Potential Risk | `private-care.js` raw key reuse (no HKDF) & `/pilot/` unaware of `/api/v2` | Partial (`/pilot/` removed from prod `dist/`; HKDF pending) |
+| [M-14](#m-14) | Medium | Docs / Infra | Confirmed Defect | OpenAPI/env/deployment doc drift, unpinned Docker tags, root Caddy, `pause` backup drill | Partial (`.env.example` completed; OpenAPI/digests pending) |
 | [L-01](#l-01) | Low | VPS Backend | Confirmed Defect | `s3Storage` XML/`+` key decoding & non-`us-east-1` bucket creation XML | Partial (XML/`+` decoded; region XML pending) |
-| [L-02](#l-02) | Low | Both Backends / Scripts | Confirmed Defect | Minor auth, family `days:"keep"`, export audit, rate-limit fail-open, & CLI usage bugs | Open |
-| [L-03](#l-03) | Low | Frontend | Optional Improvement | `sw.js` `navigate()` catch, 6 missing Admin EN strings, Journal `<nav>`, native `confirm()` | Open |
+| [L-02](#l-02) | Low | Both Backends / Scripts | Confirmed Defect | Minor auth, family `days:"keep"`, export audit, rate-limit fail-open, & CLI usage bugs | Partial (`ADMIN_EMAIL=""` guard fixed) |
+| [L-03](#l-03) | Low | Frontend | Optional Improvement | `sw.js` `navigate()` catch, 6 missing Admin EN strings, Journal `<nav>`, native `confirm()` | Partial (`sw.js` fallback/catch & `<nav aria-label>` fixed) |
 | [I-01](#i-01) | Info | Cloudflare Backend | Optional Improvement | Dead SQL table `password_attempts` | Open |
 | [I-02](#i-02) | Info | Cloudflare Backend | Optional Improvement | Dead `saved.linkRejected` branch in compat path | Open |
 | [I-03](#i-03) | Info | Cloudflare Backend | Optional Improvement | Redundant `Credentials` RPC in `GET /api/auth/session` | Open |

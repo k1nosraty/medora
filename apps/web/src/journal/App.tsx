@@ -197,7 +197,7 @@ export function App() {
         )}
         <p role="status">{status}</p>
       </main>
-      <nav>
+      <nav aria-label={locale === "en" ? "Primary navigation" : "ناوبری اصلی"}>
         {[
           [t.today, "/", CalendarDays],
           [t.water, "/water", Droplets],

@@ -30,10 +30,16 @@ self.addEventListener("notificationclick", event => {
     const openLog = kind === "cycle" ? "&log=1" : "";
     const path = /^[a-f0-9]{40}$/.test(release ?? "") ? `/medication/?release=${release}`
       : /^\d{4}-\d{2}-\d{2}$/.test(day ?? "")
-        ? `/medication/?day=${day}${screen ? `&view=${screen}` : ""}${routine}${openLog}` : "/pilot/";
+        ? `/medication/?day=${day}${screen ? `&view=${screen}` : ""}${routine}${openLog}` : "/medication/";
     const existing = windows.find(client => new URL(client.url).pathname === path.split("?")[0]);
     if (existing) {
-      if (new URL(existing.url).search !== new URL(path, self.location.origin).search) await existing.navigate(path);
+      if (new URL(existing.url).search !== new URL(path, self.location.origin).search) {
+        try {
+          await existing.navigate(path);
+        } catch {
+          // Cross-SW navigation may fail on some WebKit versions; still focus or open window.
+        }
+      }
       await existing.focus();
     } else await self.clients.openWindow(path);
   })());
