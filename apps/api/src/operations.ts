@@ -203,6 +203,10 @@ export function operationService(
       await pool.query("DELETE FROM medora.sessions WHERE expires_at<=$1", [now]);
       await pool.query("DELETE FROM medora.legacy_session_access WHERE expires_at<=$1", [now]);
       await pool.query("DELETE FROM medora.family_operations WHERE expires_ms<=$1", [now]);
+      // Prune revoked reminder devices with no pending wake alarm (H-08).
+      await pool.query(
+        "DELETE FROM medora.reminder_devices WHERE wake IS NULL AND (values->'state'->>'revoked')::boolean IS TRUE",
+      );
     },
   };
 }

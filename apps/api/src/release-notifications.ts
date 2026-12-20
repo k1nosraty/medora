@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { withTransaction } from "./db";
 import { pilotConfig } from "@medora/server-shared/http/validation";
 import { portablePush } from "@medora/server-shared/reminders/push";
 import { sendReleaseNotice } from "@medora/server-shared/reminders/release";
@@ -37,27 +38,18 @@ export function releaseNotifications(
   const delivery = send;
   const paused = () =>
     env.MEDORA_PAUSE_PUSH === "true" || env.MEDORA_MAINTENANCE === "true";
-  async function locked<T>(
+  function locked<T>(
     work: (c: PoolClient, batch: Batch | null) => Promise<T>,
   ) {
-    const c = await pool.connect();
-    try {
-      await c.query("BEGIN");
+    return withTransaction(pool, async (c) => {
       await c.query("SELECT medora.lock_writer()");
       const {
         rows: [row],
       } = await c.query<{ batch: Batch | null }>(
         "SELECT batch FROM medora.release_batches WHERE singleton FOR UPDATE",
       );
-      const result = await work(c, row!.batch);
-      await c.query("COMMIT");
-      return result;
-    } catch (error) {
-      await c.query("ROLLBACK");
-      throw error;
-    } finally {
-      c.release();
-    }
+      return work(c, row!.batch);
+    });
   }
   const store = (c: PoolClient, batch: Batch) =>
     c.query("UPDATE medora.release_batches SET batch=$1 WHERE singleton", [

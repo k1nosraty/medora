@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { withTransaction } from "./db";
 
 type Stored = {
   id: string;
@@ -49,15 +50,13 @@ class ReminderStorage {
   }
 }
 
-export async function withReminder<T>(
+export function withReminder<T>(
   pool: Pool,
   id: string,
   mode: "read" | "write" | "scheduled",
   work: (storage: ReminderStorage, connection: PoolClient) => Promise<T>,
 ) {
-  const c = await pool.connect();
-  try {
-    await c.query("BEGIN");
+  return withTransaction(pool, async (c) => {
     if (mode !== "read") await c.query("SELECT medora.lock_writer()");
     if (mode === "write") {
       await c.query(
@@ -80,12 +79,6 @@ export async function withReminder<T>(
     const response =
       row || mode !== "scheduled" ? await work(storage, c) : undefined;
     await storage.save(c, id);
-    await c.query("COMMIT");
     return response;
-  } catch (error) {
-    await c.query("ROLLBACK");
-    throw error;
-  } finally {
-    c.release();
-  }
+  });
 }

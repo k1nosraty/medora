@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { withTransaction } from "./db";
 import { waterEntry, type CareCommit } from "@medora/contracts";
 import {
   applyCareDelta,
@@ -186,19 +187,8 @@ export function careService(pool: Pool) {
       if (!row) throw new Conflict("legacy_writer_active");
       return { ...row, revision: Number(row.revision), owner };
     },
-    async write(owner: string, input: CareCommit) {
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
-        const receipt = await commitCare(client, owner, input);
-        await client.query("COMMIT");
-        return receipt;
-      } catch (error) {
-        await client.query("ROLLBACK");
-        throw error;
-      } finally {
-        client.release();
-      }
+    write(owner: string, input: CareCommit) {
+      return withTransaction(pool, (client) => commitCare(client, owner, input));
     },
   };
 }

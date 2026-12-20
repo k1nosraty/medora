@@ -121,10 +121,13 @@ export function adminAccounts(
         };
       } finally {
         if (!committed || !remove) {
+          let rollbackError: Error | undefined;
           try {
             if (!committed) await c.query("ROLLBACK");
+          } catch (err) {
+            rollbackError = err instanceof Error ? err : new Error("rollback_failed");
           } finally {
-            c.release();
+            c.release(rollbackError);
           }
         }
       }
