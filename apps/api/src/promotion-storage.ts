@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { withTransaction } from "./db";
 type Entry = { key: string; value: unknown; bytes: Buffer | null };
 
 export class PromotionStorage {
@@ -37,19 +38,10 @@ export class PromotionStorage {
     );
   }
   async transaction<T>(work: (storage: PromotionStorage) => Promise<T>) {
-    const connection = await this.pool.connect();
-    try {
-      await connection.query("BEGIN");
+    return withTransaction(this.pool, async (connection) => {
       await connection.query("SELECT medora.lock_writer()");
       await connection.query("SELECT pg_advisory_xact_lock(694211261)");
-      const result = await work(new PromotionStorage(this.pool, connection));
-      await connection.query("COMMIT");
-      return result;
-    } catch (error) {
-      await connection.query("ROLLBACK");
-      throw error;
-    } finally {
-      connection.release();
-    }
+      return work(new PromotionStorage(this.pool, connection));
+    });
   }
 }

@@ -1,4 +1,4 @@
-import type { Pool, PoolClient } from "pg";
+import type { Pool } from "pg";
 import {
   createHmac,
   randomBytes,
@@ -6,6 +6,8 @@ import {
   scrypt,
   timingSafeEqual,
 } from "node:crypto";
+import { withTransaction } from "./db";
+import { runScrypt } from "./password";
 import { Conflict, type Repository } from "./repository";
 
 export interface IdentitySettings {
@@ -21,20 +23,7 @@ export interface Mail {
   language?: "fa" | "en" | undefined;
 }
 export type Delivery = (mail: Mail, id: string) => Promise<void>;
-async function transaction<T>(pool: Pool, work: (c: PoolClient) => Promise<T>) {
-  const c = await pool.connect();
-  try {
-    await c.query("BEGIN");
-    const r = await work(c);
-    await c.query("COMMIT");
-    return r;
-  } catch (e) {
-    await c.query("ROLLBACK");
-    throw e;
-  } finally {
-    c.release();
-  }
-}
+const transaction = withTransaction;
 const hmac = (key: string, data: string) =>
   createHmac("sha256", key).update(data).digest("hex");
 const hexBytes = (v: string) => Uint8Array.from(Buffer.from(v, "hex"));
@@ -62,10 +51,11 @@ export function identityService(
       email: string,
       purpose: Mail["purpose"],
       language?: Mail["language"],
+      clientKey = "direct",
     ) {
       if (
-        !(await store.loginBudget("service")) ||
-        !(await store.loginBudget(hmac(codeKey, "email:" + email)))
+        !(await store.loginBudget("identity:ip:" + clientKey, 30)) ||
+        !(await store.loginBudget("identity:email:" + hmac(codeKey, "email:" + email), 10))
       )
         return null;
       const id = crypto.randomUUID(),
@@ -115,13 +105,16 @@ export function identityService(
         return null;
       });
     },
+    async budget(action: string, clientKey = "direct", maximum = 30) {
+      return store.loginBudget("identity:" + action + ":" + clientKey, maximum);
+    },
     async finish(
       id: string,
       code: string,
       password: string,
       username: string | undefined,
     ) {
-      return transaction(pool, async (c) => {
+      const outcome = await transaction(pool, async (c) => {
         const result = await c.query(
           "SELECT email,purpose,proof FROM medora.challenges WHERE id=$1 AND expires_at>now() AND attempts<5 FOR UPDATE",
           [id],
@@ -139,21 +132,48 @@ export function identityService(
               "UPDATE medora.challenges SET attempts=attempts+1 WHERE id=$1",
               [id],
             );
-          return false;
+          return { ok: false as const };
+        }
+        if (row.purpose === "register") {
+          if (!username) {
+            await c.query(
+              "UPDATE medora.challenges SET attempts=attempts+1 WHERE id=$1",
+              [id],
+            );
+            return { ok: false as const };
+          }
+          const existingAccount = await c.query(
+            "SELECT email FROM medora.accounts WHERE email=$1 OR username=$2 LIMIT 1",
+            [row.email, username],
+          );
+          if (existingAccount.rowCount) {
+            await c.query(
+              "UPDATE medora.challenges SET attempts=attempts+1 WHERE id=$1",
+              [id],
+            );
+            return {
+              conflict:
+                existingAccount.rows[0].email === row.email
+                  ? "already_registered"
+                  : "username_taken",
+            };
+          }
         }
         const salt = randomBytes(16).toString("hex"),
           input = hmac(passwordKey, "password-v1:" + password);
-        const hash = await new Promise<Buffer>((resolve, reject) =>
-          scrypt(
-            input,
-            salt,
-            32,
-            { N: 16384, r: 8, p: 5, maxmem: 32 * 1024 * 1024 },
-            (err, b) => (err ? reject(err) : resolve(b)),
-          ),
+        const hash = await runScrypt(
+          () =>
+            new Promise<Buffer>((resolve, reject) =>
+              scrypt(
+                input,
+                salt,
+                32,
+                { N: 16384, r: 8, p: 5, maxmem: 32 * 1024 * 1024 },
+                (err, b) => (err ? reject(err) : resolve(b)),
+              ),
+            ),
         );
         if (row.purpose === "register") {
-          if (!username) return false;
           await c.query(
             "SELECT set_config('medora.account_registration','true',true)",
           );
@@ -174,9 +194,15 @@ export function identityService(
               "SELECT 1 FROM medora.accounts WHERE email=$1",
               [row.email],
             );
-            throw new Conflict(
-              existing.rowCount ? "already_registered" : "username_taken",
+            await c.query(
+              "UPDATE medora.challenges SET attempts=attempts+1 WHERE id=$1",
+              [id],
             );
+            return {
+              conflict: existing.rowCount
+                ? "already_registered"
+                : "username_taken",
+            };
           }
         } else {
           await c.query(
@@ -186,7 +212,7 @@ export function identityService(
             "UPDATE medora.accounts SET password_salt=$1,password_proof=$2,password_key=$3 WHERE email=$4 AND sync_generation=2 RETURNING id",
             [salt, hash.toString("hex"), passwordKeyId, row.email],
           );
-          if (!changed.rowCount) return false;
+          if (!changed.rowCount) return { ok: false as const };
           for (const table of ["sessions", "legacy_session_access"]) {
             await c.query("DELETE FROM medora." + table + " WHERE owner=$1", [
               changed.rows[0].id,
@@ -197,8 +223,10 @@ export function identityService(
           "DELETE FROM medora.challenges WHERE email=$1 AND purpose=$2",
           [row.email, row.purpose],
         );
-        return true;
+        return { ok: true as const };
       });
+      if ("conflict" in outcome) throw new Conflict(outcome.conflict);
+      return outcome.ok;
     },
     async drain() {
       await pool.query("DELETE FROM medora.challenges WHERE expires_at<=now()");

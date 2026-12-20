@@ -21,13 +21,13 @@ export async function saveBackup(
   )
     return null;
   const id = await checksum(bytes);
-  await repo.reserveBackup(owner, id, bytes.byteLength);
-  await repo.finishBackup(owner, id, async () => {
-    await storage.put(backupObjectKey(owner, id), new Uint8Array(bytes));
-    const stored = await storage.get(backupObjectKey(owner, id));
-    if (!stored || (await checksum(stored)) !== id)
-      throw Error("storage_mismatch");
-  });
+  const reservation = await repo.reserveBackup(owner, id, bytes.byteLength);
+  if (reservation?.alreadyReady) return { id, bytes: bytes.byteLength };
+  await storage.put(backupObjectKey(owner, id), new Uint8Array(bytes));
+  const stored = await storage.get(backupObjectKey(owner, id));
+  if (!stored || (await checksum(stored)) !== id)
+    throw Error("storage_mismatch");
+  await repo.finishBackup(owner, id);
   return { id, bytes: bytes.byteLength };
 }
 export async function readBackup(

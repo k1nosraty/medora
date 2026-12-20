@@ -21,6 +21,7 @@ export interface RuntimeEnv extends MailEnv, PromotionEnv, ReleaseEnv {
   MEDORA_LEGACY_WRITES_FENCED?: string;
   EMAIL_SESSION_KEY?: string;
   PUBLIC_ORIGIN?: string;
+  TRUSTED_PROXY_IP_HEADER?: string;
 }
 
 export function createRuntime(
@@ -39,6 +40,7 @@ export function createRuntime(
     storage,
     publicOrigin: env.PUBLIC_ORIGIN || undefined,
     maintenance: env.MEDORA_MAINTENANCE === "true",
+    trustedIpHeader: env.TRUSTED_PROXY_IP_HEADER || undefined,
     identity,
     family: familyService(pool),
     care: careService(pool),
@@ -63,6 +65,7 @@ export function createRuntime(
       const jobs = {
         identity_mail: identity?.drain(),
         operations_maintenance: operations.maintenance(),
+        stale_backups: store.cleanupStaleBackups(),
         backup_cleanup: removeBackupObjects(pool, storage),
         reminders: reminders?.tick(),
         release_notifications: release?.tick(),

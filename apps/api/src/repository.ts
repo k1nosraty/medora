@@ -57,16 +57,16 @@ export function repository(pool: Pool) {
       );
     },
     async reserveBackup(owner: string, id: string, bytes: number) {
-      await db.transaction(async (tx) => {
+      return db.transaction(async (tx) => {
         await tx.execute(sql`SELECT medora.lock_writer()`);
         const active = await tx.execute(
           sql`SELECT id FROM medora.accounts WHERE id=${owner} AND sync_generation=2 FOR UPDATE`,
         );
         if (!active.rows.length) throw new Conflict("account_changed");
-        const found = await tx.execute(
-          sql`SELECT 1 FROM medora.backups WHERE owner=${owner} AND digest=${id}`,
+        const found = await tx.execute<{ ready: boolean }>(
+          sql`SELECT ready FROM medora.backups WHERE owner=${owner} AND digest=${id}`,
         );
-        if (found.rows.length) return;
+        if (found.rows.length) return { alreadyReady: found.rows[0]!.ready };
         const usage = await tx.execute<{ bytes: string; files: number }>(
           sql`SELECT COALESCE(sum(bytes),0) AS bytes,count(*)::int AS files FROM medora.backups WHERE owner=${owner}`,
         );
@@ -78,9 +78,11 @@ export function repository(pool: Pool) {
         await tx.execute(
           sql`INSERT INTO medora.backups(owner,digest,bytes) VALUES (${owner},${id},${bytes})`,
         );
+        return { alreadyReady: false };
       });
     },
-    async finishBackup(owner: string, id: string, write: () => Promise<void>) {
+    async finishBackup(owner: string, id: string, write?: () => Promise<void>) {
+      if (write) await write();
       await db.transaction(async (tx) => {
         await tx.execute(sql`SELECT medora.lock_writer()`);
         const active = await tx.execute(
@@ -91,10 +93,24 @@ export function repository(pool: Pool) {
           sql`SELECT 1 FROM medora.backups WHERE owner=${owner} AND digest=${id}`,
         );
         if (!reserved.rows.length) throw new Conflict("missing_reservation");
-        await write();
         await tx.execute(
           sql`UPDATE medora.backups SET ready=true WHERE owner=${owner} AND digest=${id} AND NOT ready`,
         );
+      });
+    },
+    async cleanupStaleBackups() {
+      await db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT medora.lock_writer()`);
+        const removed = await tx.execute<{ owner: string; digest: string }>(
+          sql`DELETE FROM medora.backups
+          WHERE NOT ready AND created_at < now() - interval '15 minutes'
+          RETURNING owner, digest`,
+        );
+        for (const row of removed.rows) {
+          await tx.execute(
+            sql`INSERT INTO medora.backup_cleanup(owner,digest) VALUES (${row.owner},${row.digest}) ON CONFLICT DO NOTHING`,
+          );
+        }
       });
     },
     async hasBackup(owner: string, id: string) {

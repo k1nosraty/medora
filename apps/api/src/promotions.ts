@@ -17,6 +17,20 @@ export function promotionService(
   env: PromotionEnv,
 ) {
   const campaigns = new CampaignStore(new PromotionStorage(pool));
+  // Lock-free atomic counter upsert avoids blocking unauthenticated events on the global media advisory lock.
+  campaigns.count = async (id: string, event: string) => {
+    if (!["impression", "click"].includes(event)) return;
+    await pool.query(
+      `INSERT INTO medora.promotion_values(key,value,bytes)
+      VALUES($1,jsonb_build_object($2::text,1),NULL)
+      ON CONFLICT(key) DO UPDATE SET value=jsonb_set(
+        COALESCE(medora.promotion_values.value,'{}'::jsonb),
+        ARRAY[$2::text],
+        to_jsonb(COALESCE((medora.promotion_values.value->>$2)::int,0)+1)
+      )`,
+      ["count:" + id, event],
+    );
+  };
   return {
     campaigns,
     async route(

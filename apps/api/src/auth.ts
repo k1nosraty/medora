@@ -20,10 +20,13 @@ export async function login(
   verify: VerifyPassword,
   username: string,
   password: string,
+  clientKey = "direct",
 ) {
+  const userHash = await digest(username);
   if (
-    !(await store.loginBudget("service")) ||
-    !(await store.loginBudget(await digest(username)))
+    !(await store.loginBudget("login:ip:" + clientKey, 60)) ||
+    !(await store.loginBudget("login:pair:" + clientKey + ":" + userHash, 10)) ||
+    !(await store.loginBudget("login:acct:" + userHash, 100))
   )
     return { status: 429 as const };
   const row = await store.credential(username);

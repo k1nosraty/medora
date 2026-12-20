@@ -16,6 +16,7 @@ import { bodyLimit } from "hono/body-limit";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { secureHeaders } from "hono/secure-headers";
 import { credentials, operation } from "@medora/contracts";
+import { ScryptBusy } from "./password";
 import { digest, login, type VerifyPassword } from "./auth";
 import { Conflict, type Repository } from "./repository";
 
@@ -33,6 +34,7 @@ interface AppServices {
   storage?: ObjectStorage | undefined;
   publicOrigin?: string | undefined;
   maintenance?: boolean | undefined;
+  trustedIpHeader?: string | undefined;
   identity?: IdentityService | undefined;
   family?: FamilyService;
   care?: CareService;
@@ -54,6 +56,7 @@ export function createApp(
     storage,
     publicOrigin,
     maintenance,
+    trustedIpHeader,
     identity,
     family,
     care,
@@ -98,6 +101,10 @@ export function createApp(
     }),
   );
   app.onError((error, c) => {
+    if (error instanceof ScryptBusy) {
+      c.header("Retry-After", "5");
+      return c.json({ error: "rate_limit" }, 429);
+    }
     if (
       [error, error.cause].some(
         (e) =>
@@ -129,6 +136,11 @@ export function createApp(
     }),
   );
   app.get("/api/v2/openapi.json", (c) => c.json(contract));
+  const clientKeyOf = (headers: Headers) => {
+    if (!trustedIpHeader) return "direct";
+    const value = headers.get(trustedIpHeader)?.split(",")[0]?.trim();
+    return value && value.length <= 64 ? value : "direct";
+  };
   app.post("/api/v2/session", async (c) => {
     if (c.req.header("Content-Type")?.split(";")[0] !== "application/json")
       return c.json({ error: "media_type" }, 415);
@@ -139,6 +151,7 @@ export function createApp(
       verify,
       input.data.username,
       input.data.password,
+      clientKeyOf(c.req.raw.headers),
     );
     if (result.status !== 200)
       return c.json(
@@ -162,7 +175,7 @@ export function createApp(
         onError: (c) => c.json({ error: "too_large" }, 413),
       }),
     );
-    app.route("/api/v2/identity", identityRoutes(identity));
+    app.route("/api/v2/identity", identityRoutes(identity, clientKeyOf));
   }
   if (operations) app.route("/api/v2", publicOperations(operations));
   app.get("/api/v2/operations/release", async (c) => {
