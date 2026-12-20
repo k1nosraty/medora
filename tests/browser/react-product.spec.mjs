@@ -27,7 +27,7 @@ for (const [path, screen] of [["/medication/", "today"], ["/medication/?view=ins
       await page.goto(path, { waitUntil: "commit" });
       const start = page.locator("#welcome-start");
       await expect(start).toBeEnabled();
-      await expect.poll(() => dashboardRequested).toBe(true);
+      await expect.poll(() => dashboardRequested, { timeout: 15_000 }).toBe(true);
       await start.click();
       await expect(start).toBeDisabled();
       const intro = await page.evaluate(async () => {

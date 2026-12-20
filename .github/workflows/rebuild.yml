@@ -42,7 +42,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - if: matrix.suite == 'product'
         run: pnpm --filter @medora/web build
-      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.engine }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps ${{ matrix.engine }}
       - run: pnpm "test:${{ matrix.suite }}" --project=${{ matrix.engine }} --reporter=list,github ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
   frontend-independence:
     runs-on: ubuntu-latest
@@ -54,7 +62,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '24.18.0', cache: pnpm}
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-both-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium webkit
       - run: node scripts/verification/frontend-independence.mjs --offline
   verify:
     needs: [browser, frontend-independence]
@@ -93,7 +109,15 @@ jobs:
         run: |
           node infrastructure/cloudflare/staging.mjs --check
           node infrastructure/cloudflare/staging.mjs --portable --check
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-both-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium webkit
       - run: node scripts/verification/product-runtime.mjs
       - name: Exercise generation fencing and post-write rollback on a fresh database
         env:
