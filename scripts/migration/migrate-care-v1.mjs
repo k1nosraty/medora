@@ -10,7 +10,7 @@ if (!["backup", "verify", "restore"].includes(mode) || !file || !url || url.user
     (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) ||
     !/^[a-f0-9]{64}$/.test(token ?? "") || !password || password.length < 24 || password.length > 128 ||
     (flags.length && (mode !== "restore" || flags.length !== 1 || flags[0] !== "--resume-reminders"))) {
-  throw new Error("Usage: node scripts/migrate-care.mjs backup|verify|restore https://host archive.medbackup [--resume-reminders]. Set MEDORA_MIGRATION_TOKEN and MEDORA_BACKUP_PASSWORD.");
+  throw new Error("Usage: node scripts/migration/migrate-care-v1.mjs backup|verify|restore https://host archive.medbackup [--resume-reminders]. Set MEDORA_MIGRATION_TOKEN and MEDORA_BACKUP_PASSWORD.");
 }
 
 async function send(action, bytes) {

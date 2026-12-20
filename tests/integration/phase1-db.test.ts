@@ -10,6 +10,7 @@ import { saveBackup } from "../../apps/api/src/backups";
 import { removeBackupObjects } from "../../apps/api/src/account-deletion";
 import { promotionService } from "../../apps/api/src/promotions";
 import { operationService } from "../../apps/api/src/operations";
+import { identityService } from "../../apps/api/src/identity";
 import { passwordProof } from "../../apps/compat-worker/src/accounts/auth-crypto.mjs";
 import { fixtureDatabase } from "../../scripts/verification/fixture-database.mjs";
 
@@ -277,5 +278,60 @@ describe.skipIf(!url)("Phase 1 PostgreSQL security, parity, and reliability fixe
       ["count:" + cid],
     );
     expect(rows[0]?.value.impression).toBe(10);
+  });
+
+  it("caps username_taken retries per registration grant before scrypt (H-06)", async () => {
+    const takenId = randomUUID();
+    const takenUser = `t_${takenId.replaceAll("-", "").slice(0, 12)}`;
+    await pool.query(
+      "INSERT INTO medora.accounts(id,email,username,password_salt,password_proof,password_key,sync_generation) VALUES ($1,$2,$3,'unused','unused','fixture',2)",
+      [takenId, `${takenId}@example.test`, takenUser],
+    );
+    const identity = identityService(
+      pool,
+      store,
+      {
+        codeKey: "5".repeat(64),
+        mailKey: "6".repeat(64),
+        passwordKey: key,
+        passwordKeyId: "legacy",
+      },
+      async () => {},
+    );
+    const email = `new_${randomUUID().slice(0, 8)}@example.test`;
+    const challenge = await identity.begin(email, "register", "en", "198.51.100.99");
+    expect(challenge).toBeTruthy();
+    const outbox = await pool.query<{ nonce: Buffer; ciphertext: Buffer }>(
+      "SELECT nonce, ciphertext FROM medora.mail_outbox WHERE challenge=$1",
+      [challenge],
+    );
+    const mailKey = await crypto.subtle.importKey(
+      "raw",
+      Buffer.from("6".repeat(64), "hex"),
+      "AES-GCM",
+      false,
+      ["decrypt"],
+    );
+    const plaintext = await crypto.subtle.decrypt(
+      {
+        name: "AES-GCM",
+        iv: Uint8Array.from(outbox.rows[0]!.nonce),
+        additionalData: new TextEncoder().encode(challenge!),
+      },
+      mailKey,
+      Uint8Array.from(outbox.rows[0]!.ciphertext),
+    );
+    const { code } = JSON.parse(new TextDecoder().decode(plaintext)) as { code: string };
+    const grant = await identity.confirmRegistration(challenge!, email, code);
+    expect(grant).toBeTruthy();
+    for (let i = 0; i < 5; i++) {
+      await expect(
+        identity.finish(challenge!, grant!, "a synthetic test password", takenUser),
+      ).rejects.toThrow("username_taken");
+    }
+    // 6th attempt is rejected because attempts reached 5!
+    expect(
+      await identity.finish(challenge!, grant!, "a synthetic test password", `ok_${takenId.replaceAll("-", "").slice(0, 10)}`),
+    ).toBe(false);
   });
 });

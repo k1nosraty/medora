@@ -5,7 +5,7 @@ import { smallJson } from "../../../../packages/server-shared/src/http/validatio
 import { careSyncLimit, careVersion, portable, validateCareRecords } from "@medora/domain/browser/care-records";
 import { timezone } from "@medora/domain/browser/wall-clock";
 
-const privateHeaders = { "Cache-Control": "private, no-store", "X-Medora-Care-Delta": "1" };
+const privateHeaders = { "Cache-Control": "private, no-store", "X-Medora-Care-Delta": "1", "X-Content-Type-Options": "nosniff" };
 const reply = (data, status = 200, headers = {}) => Response.json(data, { status, headers: { ...privateHeaders, ...headers } });
 
 export async function handleCareSync(request, env, url) {

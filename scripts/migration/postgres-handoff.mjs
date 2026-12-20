@@ -190,13 +190,22 @@ function pgTool(name, url, args) {
       name === "pg_restore" ? ["--dbname", env.PGDATABASE, ...args] : args,
       {
         env,
-        stdio: "ignore",
+        stdio: ["ignore", "ignore", "pipe"],
       },
     );
+    let stderr = "";
+    child.stderr?.on("data", (chunk) => {
+      if (stderr.length < 4096) stderr += String(chunk);
+    });
     child.once("error", () => reject(Error(name + " unavailable")));
-    child.once("exit", (code) =>
-      code === 0 ? resolve() : reject(Error(name + " failed")),
-    );
+    child.once("exit", (code) => {
+      if (code === 0) return resolve();
+      const summary = stderr
+        .replace(/postgresql:\/\/\S+/gi, "[redacted-url]")
+        .trim()
+        .slice(0, 500);
+      reject(Error(summary ? `${name} failed: ${summary}` : `${name} failed`));
+    });
   });
 }
 

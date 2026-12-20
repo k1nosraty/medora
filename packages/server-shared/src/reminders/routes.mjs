@@ -12,7 +12,7 @@ import {
 
 const encoder = new TextEncoder();
 const reply = (data, status = 200) =>
-  Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+  Response.json(data, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
 async function deviceSignature(secret, id) {
   const key = await crypto.subtle.importKey(

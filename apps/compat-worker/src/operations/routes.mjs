@@ -7,7 +7,7 @@ import { pilotConfig, smallJson } from "../../../../packages/server-shared/src/h
 
 const day = 86_400_000;
 const tehranDay = () => Math.floor((Date.now() + 12_600_000) / day);
-const result = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+const result = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 const clean = (value, max) => typeof value === "string" && value.trim().length <= max ? value.trim() : "";
 const flagNames = ["promotions", "support"];
 import { operations, logOperation } from "./audit.mjs";

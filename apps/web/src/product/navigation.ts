@@ -443,6 +443,8 @@ export function installNavigation({
     clearFeature($("today-timeline-react"));
     clearFeature($("cycle-tracking"));
     clearFeature($("cycle-preparation-react"));
+    clearFeature($("cycle-tools-react"));
+    cycleToolsInstalled = false;
     days.reset();
     insights.reset();
     cycle.reset();

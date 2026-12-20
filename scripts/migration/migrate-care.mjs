@@ -12,7 +12,7 @@ if (!["backup", "verify", "restore", "backup-keys", "restore-keys"].includes(mod
     (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) ||
     !/^[a-f0-9]{64}$/.test(token ?? "") || !password || password.length < 24 || password.length > 128 ||
     (flags.length && (mode !== "restore" || flags.length !== 1 || flags[0] !== "--resume-reminders"))) {
-  throw new Error("Usage: node scripts/migrate-care.mjs backup|verify|restore|backup-keys|restore-keys https://host archive.medbackup [--resume-reminders]");
+  throw new Error("Usage: node scripts/migration/migrate-care.mjs backup|verify|restore|backup-keys|restore-keys https://host archive.medbackup [--resume-reminders]");
 }
 const keysMagic = Buffer.from("MEDKEY02");
 const idSize = 36;

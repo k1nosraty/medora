@@ -21,9 +21,9 @@ This is the **single source of truth** for every finding identified during the 2
 | [H-03](#h-03) | High | VPS Backend | Confirmed Defect | PostgreSQL AB-BA deadlocks & exclusive locks on read-only family `view` | Partial (`view` lock downgraded; full lock-order stress pending) |
 | [H-04](#h-04) | High | VPS Backend | Security Vulnerability | `GET /api/v2/families` leaks raw `accounts.id` & bypasses audit/generation checks | Fixed (PG integration tested) |
 | [H-05](#h-05) | High | VPS Backend | Security Vulnerability | Outbound invitation email bombing via delete-and-recreate group bypass | Fixed (PG integration tested) |
-| [H-06](#h-06) | High | VPS Backend | Security Vulnerability | Unlimited username enumeration & scrypt CPU DoS on `/identity/{register,verify}` | Fixed (typecheck & suite pass; grant-reuse test pending) |
+| [H-06](#h-06) | High | VPS Backend | Security Vulnerability | Unlimited username enumeration & scrypt CPU DoS on `/identity/{register,verify}` | Fixed (PG integration tested) |
 | [H-07](#h-07) | High | VPS Backend | Security Vulnerability | Optional `PUBLIC_ORIGIN` breaks TLS writes & enables Host-header phishing in invite emails | Fixed (typecheck & build pass) |
-| [H-08](#h-08) | High | VPS Backend | Confirmed Defect | `reminders.tick()` 5s full table scan & 12-device starvation causing missed reminders | Partial (UNION + batch drain done; index migration in Phase 3) |
+| [H-08](#h-08) | High | VPS Backend | Confirmed Defect | `reminders.tick()` 5s full table scan & 12-device starvation causing missed reminders | Fixed (migration `021`, `UNION` drain, revoked prune) |
 | [H-09](#h-09) | High | VPS Backend | Confirmed Defect | Permanent backup quota leakage on failed uploads & redundant 16 MiB S3 re-writes | Fixed (PG integration tested) |
 | [H-10](#h-10) | High | Cloudflare Backend | Security Vulnerability | Unbounded `reminder-devices` array enables DO alarm subrequest DoS | Fixed (typecheck; compat pending) |
 | [H-11](#h-11) | High | Cloudflare Backend | Confirmed Defect | `MEDSRV01` PBKDF2 600k > Workers 100k cap & `keyFingerprint` omits split auth keys | Partial (split keys added to `fingerprint`; `MEDSRV01` kept legacy read-only) |
@@ -35,11 +35,11 @@ This is the **single source of truth** for every finding identified during the 2
 | [H-17](#h-17) | High | Frontend (Dual-Backend) | Confirmed Defect | Broken admin promotion media URLs & legacy username setup in `/api/v2` mode | Fixed (`productPath` & missing-grant guard) |
 | [H-18](#h-18) | High | Frontend (Security) | Security Vulnerability | Unvalidated URL protocol sinks in promotion rendering (vanilla DOM XSS sink) | Fixed (local test) |
 | [H-19](#h-19) | High | Frontend (Reliability) | Confirmed Defect | Missing Error Boundaries, blank conflict diff, permanent print-hide trap, Journal crash | Fixed (boundaries, `key`, print cleanup/dir, storage guard) |
-| [H-20](#h-20) | High | Migration / Testing | Confirmed Defect | Migration error swallowing, non-transactional `importObjects`, test & lint blind spots | Partial (`apply.mjs` rollback guarded; lint/CI/stderr queued Phase 3) |
+| [H-20](#h-20) | High | Migration / Testing | Confirmed Defect | Migration error swallowing, non-transactional `importObjects`, test & lint blind spots | Partial (`apply.mjs` rollback & `pg_dump`/`pg_restore` stderr fixed; ESLint `.mjs`/CI strict mode pending) |
 | [M-01](#m-01) | Medium | Frontend / Shared | Confirmed Defect | `accountTransport` 2× round-trips, `productPath` frozen bypass, sticky 503 cache | Fixed (`cachedScope`, `503` reset, full query forwarding) |
 | [M-02](#m-02) | Medium | VPS Backend | Confirmed Defect | Uncaught `InvalidCare` in household writes returns `503` instead of `400`/`413` | Fixed (typecheck & build pass) |
-| [M-03](#m-03) | Medium | VPS Backend | Confirmed Defect | Shutdown races (`node.ts`), missing `pool.on("error")` (`worker.ts`), unguarded `ROLLBACK` | Partial (`withTransaction` adopted in core; remaining services pending) |
-| [M-04](#m-04) | Medium | VPS Backend | Potential Risk | Silent `admin-accounts` disable without `EMAIL_SESSION_KEY` & `legacy` writer default | Partial (`MEDORA_ADMIN_TAG_KEY` added; bootstrap doc pending) |
+| [M-03](#m-03) | Medium | VPS Backend | Confirmed Defect | Shutdown races (`node.ts`), missing `pool.on("error")` (`worker.ts`), unguarded `ROLLBACK` | Fixed (`withTransaction` across all `apps/api` services + `SIGINT`/drain) |
+| [M-04](#m-04) | Medium | VPS Backend | Potential Risk | Silent `admin-accounts` disable without `EMAIL_SESSION_KEY` & `legacy` writer default | Fixed (`MEDORA_ADMIN_TAG_KEY` + VPS bootstrap docs) |
 | [M-05](#m-05) | Medium | VPS Backend (DB) | Potential Risk | Unbounded table growth, missing indexes, & singleton `lock_writer()` contention | Fixed (migration `021` + `operations.maintenance()` pruning) |
 | [M-06](#m-06) | Medium | VPS Backend | Confirmed Defect | `removeBackupObjects` poison-pill rollback & 16 MiB `GET` instead of `HEAD` | Fixed (PG integration tested) |
 | [M-07](#m-07) | Medium | VPS Backend | Optional Improvement | Zero error logging on unhandled `503` exceptions & background job failures | Fixed (observed in test stderr) |
@@ -51,7 +51,7 @@ This is the **single source of truth** for every finding identified during the 2
 | [M-13](#m-13) | Medium | Frontend / Tools | Potential Risk | `private-care.js` raw key reuse (no HKDF) & `/pilot/` unaware of `/api/v2` | Partial (`/pilot/` removed from prod `dist/`; HKDF pending) |
 | [M-14](#m-14) | Medium | Docs / Infra | Confirmed Defect | OpenAPI/env/deployment doc drift, unpinned Docker tags, root Caddy, `pause` backup drill | Partial (`.env.example` & OpenAPI route parity done; Docker digests pending) |
 | [L-01](#l-01) | Low | VPS Backend | Confirmed Defect | `s3Storage` XML/`+` key decoding & non-`us-east-1` bucket creation XML | Fixed (XML/`+` decoded & region XML added) |
-| [L-02](#l-02) | Low | Both Backends / Scripts | Confirmed Defect | Minor auth, family `days:"keep"`, export audit, rate-limit fail-open, & CLI usage bugs | Partial (`ADMIN_EMAIL`, `days:"keep"`, 404-before-VAPID, `waitUntil` catch, `media_uploaded` audit fixed) |
+| [L-02](#l-02) | Low | Both Backends / Scripts | Confirmed Defect | Minor auth, family `days:"keep"`, export audit, rate-limit fail-open, & CLI usage bugs | Fixed (`ADMIN_EMAIL`, `days:"keep"`, 404-before-VAPID, `waitUntil`, `nosniff`, CLI paths) |
 | [L-03](#l-03) | Low | Frontend | Optional Improvement | `sw.js` `navigate()` catch, 6 missing Admin EN strings, Journal `<nav>`, native `confirm()` | Partial (`sw.js` fallback/catch & `<nav aria-label>` fixed) |
 | [I-01](#i-01) | Info | Cloudflare Backend | Optional Improvement | Dead SQL table `password_attempts` | Open |
 | [I-02](#i-02) | Info | Cloudflare Backend | Optional Improvement | Dead `saved.linkRejected` branch in compat path | Open |
