@@ -15,7 +15,7 @@ pnpm test:incumbent
 
 ساخت، قالب‌ها، استایل، بسته‌های مرورگر، دارایی Workbox و مجوز آیکون را در `apps/compat-worker/public` تولید می‌کند. برای دیدن محصول کامل با API از [راهنمای اجرای محلی](../../README.md) استفاده کنید. اجرای سازگاری از مسیرهای `/medication/`، `/design/`، `/admin/` و `/pilot/` استفاده می‌کند.
 
-> **هشدار:** فایل `apps/compat-worker/wrangler.jsonc` همان نام Worker تولیدی (`medora`) را دارد اما به خروجی قدیمی `./public` اشاره می‌کند. برای انتشار یا تست استقرار از فایل‌های ریشه (`wrangler.production.jsonc` و `wrangler.staging.jsonc`) استفاده کنید (جزئیات در [`H-15`](../../docs/audit/ISSUE_REGISTER.md#h-15)). تنظیم جداگانهٔ Workerd محلی و حالت مستقل PostgreSQL در [راهنمای Cloudflare](../../docs/CLOUDFLARE_DEPLOYMENT.md) قرار دارند.
+> **نکته:** تنظیم محلی و مرجع این پوشه در `apps/compat-worker/wrangler.local.jsonc` با نام `medora-compat-local` نگهداری می‌شود و دستور `deploy` آن برای جلوگیری از بازنویسی تصادفی Worker تولیدی مسدود شده است. برای انتشار یا تست استقرار (با تأیید صریح مالک) فقط از فایل‌های ریشه (`wrangler.production.jsonc` و `wrangler.staging.jsonc`) استفاده کنید (جزئیات در [`H-15`](../../docs/audit/ISSUE_REGISTER.md#h-15)). تنظیم جداگانهٔ Workerd محلی و حالت مستقل PostgreSQL در [راهنمای Cloudflare](../../docs/CLOUDFLARE_DEPLOYMENT.md) قرار دارند.
 
 ## مسیرهای بازیابی
 

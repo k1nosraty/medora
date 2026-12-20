@@ -139,7 +139,7 @@ export function applyFamilyChange(snapshot, data, actor, homeZone, now = Date.no
     if (!entry) return "invalid";
     dayLogs[id] = { ...entry, ...(routineComplete(entry) && { resolvedAt: now }), ...author };
   } else if (kind === "cycle") {
-    if (!cycleIsEnabled(records.settings)) return "invalid";
+    if (!cycleIsEnabled(records.settings) || records.settings?.cycleLocalOnly === true) return "invalid";
     const end = data.end ?? null;
     const note = data.note ?? "";
     if ((end !== null && !integer(end, day, today)) || !["", "light", "medium", "heavy"].includes(data.flow) ||

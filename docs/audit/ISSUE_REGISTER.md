@@ -12,12 +12,12 @@ This is the **single source of truth** for every finding identified during the 2
 
 | ID | Severity | Area | Classification | Title | Status |
 | --- | --- | --- | --- | --- | --- |
-| [C-01](#c-01) | Critical | Cloudflare Backend | Confirmed Defect | Migration backup & restore rejects all sleep and cycle reminders | Open |
+| [C-01](#c-01) | Critical | Cloudflare Backend | Confirmed Defect | Migration backup & restore rejects all sleep and cycle reminders | Fixed (local test) |
 | [C-02](#c-02) | Critical | VPS Backend | Security Vulnerability | Unauthenticated global auth/enrollment DoS, targeted lockout, & scrypt CPU exhaustion | Open |
 | [C-03](#c-03) | Critical | VPS Backend | Security Vulnerability | Unauthenticated DB connection-pool exhaustion via global lock & external I/O in txns | Open |
 | [C-04](#c-04) | Critical | Migration / Shared | Confirmed Defect | No production CF→PG acquisition path & one-way transition trigger deadlock | Open |
-| [H-01](#h-01) | High | Shared Backend (CF+VPS) | Security Vulnerability | `cycleLocalOnly` privacy bypass & date-existence oracle in delegated care | Open |
-| [H-02](#h-02) | High | Cloudflare Backend | Security Vulnerability | Account deletion bypass via concurrent password reset race | Open |
+| [H-01](#h-01) | High | Shared Backend (CF+VPS) | Security Vulnerability | `cycleLocalOnly` privacy bypass & date-existence oracle in delegated care | Fixed (local test) |
+| [H-02](#h-02) | High | Cloudflare Backend | Security Vulnerability | Account deletion bypass via concurrent password reset race | Fixed (typecheck; compat pending) |
 | [H-03](#h-03) | High | VPS Backend | Confirmed Defect | PostgreSQL AB-BA deadlocks & exclusive locks on read-only family `view` | Open |
 | [H-04](#h-04) | High | VPS Backend | Security Vulnerability | `GET /api/v2/families` leaks raw `accounts.id` & bypasses audit/generation checks | Open |
 | [H-05](#h-05) | High | VPS Backend | Security Vulnerability | Outbound invitation email bombing via delete-and-recreate group bypass | Open |
@@ -25,15 +25,15 @@ This is the **single source of truth** for every finding identified during the 2
 | [H-07](#h-07) | High | VPS Backend | Security Vulnerability | Optional `PUBLIC_ORIGIN` breaks TLS writes & enables Host-header phishing in invite emails | Open |
 | [H-08](#h-08) | High | VPS Backend | Confirmed Defect | `reminders.tick()` 5s full table scan & 12-device starvation causing missed reminders | Open |
 | [H-09](#h-09) | High | VPS Backend | Confirmed Defect | Permanent backup quota leakage on failed uploads & redundant 16 MiB S3 re-writes | Open |
-| [H-10](#h-10) | High | Cloudflare Backend | Security Vulnerability | Unbounded `reminder-devices` array enables DO alarm subrequest DoS | Open |
+| [H-10](#h-10) | High | Cloudflare Backend | Security Vulnerability | Unbounded `reminder-devices` array enables DO alarm subrequest DoS | Fixed (typecheck; compat pending) |
 | [H-11](#h-11) | High | Cloudflare Backend | Confirmed Defect | `MEDSRV01` PBKDF2 600k > Workers 100k cap & `keyFingerprint` omits split auth keys | Open |
 | [H-12](#h-12) | High | Cloudflare Backend | Confirmed Defect | `fencedObject` triggers infinite 60s DO alarm storm when fenced | Open |
 | [H-13](#h-13) | High | Infrastructure (VPS) | Potential Risk | Missing prod TLS Caddyfile, hardened Compose, & `apply.mjs` in Dockerfile `CMD` | Open |
 | [H-14](#h-14) | High | Infra / Security Headers | Confirmed Defect | Ignored `static.headers` & drifting CSP/HSTS/`X-Frame-Options`/cache headers | Open |
-| [H-15](#h-15) | High | Infra / CI/CD (CF) | Potential Risk | Wrangler name collision, `workers_dev: true`, no portable rate limits, unpinned CI | Open |
+| [H-15](#h-15) | High | Infra / CI/CD (CF) | Potential Risk | Wrangler name collision, `workers_dev: true`, no portable rate limits, unpinned CI | Partial (needs live CF route & SHA pins) |
 | [H-16](#h-16) | High | VPS Backend | Confirmed Defect | `MEDORA_MAINTENANCE=true` ignored across VPS HTTP routes & background jobs | Open |
 | [H-17](#h-17) | High | Frontend (Dual-Backend) | Confirmed Defect | Broken admin promotion media URLs & legacy username setup in `/api/v2` mode | Open |
-| [H-18](#h-18) | High | Frontend (Security) | Security Vulnerability | Unvalidated URL protocol sinks in promotion rendering (vanilla DOM XSS sink) | Open |
+| [H-18](#h-18) | High | Frontend (Security) | Security Vulnerability | Unvalidated URL protocol sinks in promotion rendering (vanilla DOM XSS sink) | Fixed (local test) |
 | [H-19](#h-19) | High | Frontend (Reliability) | Confirmed Defect | Missing Error Boundaries, blank conflict diff, permanent print-hide trap, Journal crash | Open |
 | [H-20](#h-20) | High | Migration / Testing | Confirmed Defect | Migration error swallowing, non-transactional `importObjects`, test & lint blind spots | Open |
 | [M-01](#m-01) | Medium | Frontend / Shared | Confirmed Defect | `accountTransport` 2× round-trips, `productPath` frozen bypass, sticky 503 cache | Open |

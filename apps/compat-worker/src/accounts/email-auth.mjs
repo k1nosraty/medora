@@ -24,6 +24,8 @@ const loginFailureFloor = 220;
 const loginSourceWindow = 15 * minute;
 const loginSourceLimit = 10;
 const maxTrackedLoginSources = 64;
+const maxReminderDevices = 32;
+const reminderUpdateBatchSize = 15;
 
 async function loginFailure(started) {
   const jitter = crypto.getRandomValues(new Uint8Array(1))[0] % 31;
@@ -256,6 +258,7 @@ export class EmailAccount extends DurableObject {
   }
 
   async start(email, language, id = crypto.randomUUID(), reset = false) {
+    if (await this.ctx.storage.get("account-deletion")) return { error: "rate_limit" };
     const table = reset ? "reset_challenge" : "challenge";
     const code = randomCode();
     const proof = await hmac(codeKey(this.env), reset ? "reset-code-v1" : "code-v1", `${id}:${code}`);
@@ -314,6 +317,7 @@ export class EmailAccount extends DurableObject {
 
   async resetPassword(id, challenge, code, password) {
     return this.ctx.blockConcurrencyWhile(async () => {
+      if (await this.ctx.storage.get("account-deletion")) return false;
       if (!await this.takeCode(challenge, code, true, false)) return false;
       const previous = this.sql.exec("SELECT salt, proof, version FROM pending_password_reset WHERE id=?", challenge).toArray()[0];
       const salt = previous?.salt ?? hex(crypto.getRandomValues(new Uint8Array(16)));
@@ -436,7 +440,11 @@ export class EmailAccount extends DurableObject {
       if (keys.size === 128 || job.devices.length) {
         return;
       }
-      await credentials(this.env).remove(job.username, job.emailId, job.salt);
+      const removed = await credentials(this.env).remove(job.username, job.emailId, job.salt);
+      if (!removed) {
+        const stillPresent = await credentials(this.env).find(job.username);
+        if (stillPresent?.email_id === job.emailId) throw new Error("credential_removal_incomplete");
+      }
       await storage.transaction(async txn => {
         await txn.put("account-deletion-summary", { ...job.counts, expires: Date.now() + day });
         await txn.delete("account-deletion");
@@ -614,7 +622,10 @@ export class EmailAccount extends DurableObject {
     return this.ctx.storage.transaction(async storage => {
       if (!this.activeSessionEmail(hash) || accountScope(id, this.epoch()) !== owner || !this.env.REMINDERS) return false;
       const devices = await storage.get("reminder-devices") ?? [];
-      if (!devices.includes(device)) await storage.put("reminder-devices", [...devices, device]);
+      if (!devices.includes(device)) {
+        if (devices.length >= maxReminderDevices) return false;
+        await storage.put("reminder-devices", [...devices, device]);
+      }
       await this.queueReminderUpdate(storage, owner);
       return true;
     });
@@ -646,9 +657,12 @@ export class EmailAccount extends DurableObject {
     const projection = reminderCareProjection(snapshot.records);
     let failed = false;
     const unlinked = new Set();
+    const offset = Number.isInteger(job.offset) && job.offset >= 0 ? job.offset : 0;
+    const slice = devices.slice(offset, offset + reminderUpdateBatchSize);
+    const hasMore = offset + reminderUpdateBatchSize < devices.length;
     if (this.env.MEDORA_MAINTENANCE === "true" || this.env.MEDORA_PAUSE_PUSH === "true") failed = true;
-    else for (let i = 0; i < devices.length; i += 3) {
-      const batch = devices.slice(i, i + 3);
+    else for (let i = 0; i < slice.length; i += 3) {
+      const batch = slice.slice(i, i + 3);
       const results = await Promise.allSettled(batch.map(device =>
         this.env.REMINDERS.getByName(device).replaceAccountPlan(job.owner, snapshot.revision, projection)));
       failed ||= results.some(result => result.status === "rejected");
@@ -660,8 +674,11 @@ export class EmailAccount extends DurableObject {
       const current = await txn.get("reminder-update");
       if (current?.id !== job.id) return;
       if (unlinked.size) await txn.put("reminder-devices", devices.filter(device => !unlinked.has(device)));
-      if (failed) await txn.put("reminder-update", { ...job, at: Date.now() + 30_000 });
-      else await txn.delete("reminder-update");
+      if (failed) await txn.put("reminder-update", { ...job, offset, at: Date.now() + 30_000 });
+      else if (hasMore) {
+        const nextOffset = offset + slice.length - unlinked.size;
+        await txn.put("reminder-update", { ...job, offset: Math.max(0, nextOffset), at: Date.now() + 250 });
+      } else await txn.delete("reminder-update");
     });
   }
 

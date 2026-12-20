@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { t } from "../../product-assets/public/medication/shared/i18n/locale.js";
+import { safePromotionUrl } from "../../product-assets/public/medication/features/promotions/creative.js";
 import { accountTransport } from "./accountTransport";
 import { clearFeature, paintFeature } from "./renderer";
 
@@ -65,12 +66,14 @@ function PromotionDialog({
 }) {
   const [mediaFailed, setMediaFailed] = useState(false);
   const { title, description, url, linkLabel, mediaType, mediaUrl } = promotion;
+  const safeUrl = safePromotionUrl(url);
+  const safeMediaUrl = safePromotionUrl(mediaUrl, { allowSameOriginMedia: true });
   const onError = () => setMediaFailed(true);
   let creative;
-  if (mediaUrl && !mediaFailed && mediaType === "video") {
+  if (safeMediaUrl && !mediaFailed && mediaType === "video") {
     creative = (
       <video
-        src={mediaUrl}
+        src={safeMediaUrl}
         controls
         playsInline
         preload="none"
@@ -78,17 +81,17 @@ function PromotionDialog({
         onError={onError}
       />
     );
-  } else if (mediaUrl && !mediaFailed && mediaType === "image") {
+  } else if (safeMediaUrl && !mediaFailed && mediaType === "image") {
     const image = (
       <img
-        src={mediaUrl}
+        src={safeMediaUrl}
         alt={title}
         referrerPolicy="no-referrer"
         onError={onError}
       />
     );
-    creative = url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" onClick={click}>
+    creative = safeUrl ? (
+      <a href={safeUrl} target="_blank" rel="noopener noreferrer" onClick={click}>
         {image}
       </a>
     ) : (
@@ -127,10 +130,10 @@ function PromotionDialog({
             id="promotion-link"
             data-promotion-link=""
             className="promotion-action"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
-            hidden={!url}
-            href={url}
+            hidden={!safeUrl}
+            href={safeUrl ?? undefined}
             onClick={click}
           >
             {linkLabel || t("ui.view-details")}

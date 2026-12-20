@@ -97,7 +97,7 @@ export async function validateReminders(reminders) {
     assertBackup(validSchedule(state.plan) && (next === null || (count(next?.at) && next.at < 8.64e15 &&
       Number.isInteger(next.day) && next.day >= -719162 && next.day <= 2932896 &&
       (next.kinds === undefined || (Array.isArray(next.kinds) && next.kinds.every(kind =>
-        ["dose", "water", "appointment", "routine"].includes(kind)))))) && subscription &&
+        ["dose", "water", "appointment", "routine", "sleepBed", "sleepWake", "cycle"].includes(kind)))))) && subscription &&
       await validSubscriptionKey(subscription) && await matchesSubscriptionId(id, subscription));
   }
   assertBackup(unique(reminders.map(({ id }) => id)));

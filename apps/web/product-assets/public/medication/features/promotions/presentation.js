@@ -1,13 +1,14 @@
 import { t } from "../../shared/i18n/locale.js";
-import { renderCreative } from "./creative.js";
+import { renderCreative, safePromotionUrl } from "./creative.js";
 
 export function presentPromotion(dialog, promotion, onClick) {
   const find = selector => dialog.querySelector(selector);
   find("[data-promotion-title]").textContent = promotion.title;
   find("[data-promotion-description]").textContent = promotion.description;
   const link = find("[data-promotion-link]");
-  link.hidden = !promotion.url;
-  if (promotion.url) link.href = promotion.url;
+  const safeLink = safePromotionUrl(promotion.url);
+  link.hidden = !safeLink;
+  if (safeLink) link.href = safeLink;
   else link.removeAttribute("href");
   link.textContent = promotion.linkLabel || t("ui.view-details");
   const creative = find("[data-promotion-creative]");
