@@ -1,7 +1,11 @@
 // Verification suites create records and may reset tables. The operator's
 // migration command has a separate, explicit DATABASE_URL contract.
 export function fixtureDatabase(value) {
-  if (!value) return undefined;
+  if (!value) {
+    if (process.env.MEDORA_REQUIRE_DB === "1" && !process.env.MEDORA_TEST_DATABASE_URL)
+      throw Error("MEDORA_TEST_DATABASE_URL is required when MEDORA_REQUIRE_DB=1");
+    return undefined;
+  }
   const error = "Verification requires a dedicated loopback PostgreSQL fixture database";
   const url = URL.parse(value);
   if (

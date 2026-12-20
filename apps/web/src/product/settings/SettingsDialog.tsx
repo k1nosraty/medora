@@ -370,11 +370,15 @@ function SettingsDialog({
         ?.focus({ preventScroll: true });
   }, [dialog, fit, panel, session]);
 
+  const selectRef = useRef(select);
+  useEffect(() => {
+    selectRef.current = select;
+  });
   useEffect(() => {
     function cancel(event: Event) {
       if (!current.current.panel) return;
       event.preventDefault();
-      select("");
+      selectRef.current("");
     }
     function closed() {
       if (!dialog.open) setLoaded({});
@@ -385,7 +389,7 @@ function SettingsDialog({
       dialog.removeEventListener("cancel", cancel);
       dialog.removeEventListener("close", closed);
     };
-  });
+  }, [dialog]);
 
   const reportError = (text: string) => setNotice({ text, state: "error" });
   const save: PanelProps["save"] = async (

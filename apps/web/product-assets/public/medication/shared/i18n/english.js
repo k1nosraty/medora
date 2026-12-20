@@ -409,5 +409,11 @@ export default {
   "اسکی": "Skiing",
   "قایق‌رانی": "Rowing",
   "ثبت حضور": "Mark attended",
+  "کمپین و آمار آن حذف شوند؟": "Delete this campaign and its stats?",
+  "فایل تبلیغ": "Ad file",
+  "کد پاسخ Push": "Push response code",
+  "اعلان انتشار": "Release notification",
+  "حساب‌های پشتیبانی: {0}": "Support accounts: {0}",
+  "متن اطلاعیه، تاریخ‌ها و درصدها را بررسی کنید.": "Check the announcement text, dates, and percentages.",
 
 };

@@ -102,13 +102,17 @@ export function MedicineEditor({
         confirm(t("ui.discard-medicine-draft")))
     );
   }
+  const dismissRef = useRef(dismiss);
+  useLayoutEffect(() => {
+    dismissRef.current = dismiss;
+  });
   useLayoutEffect(() => {
     const cancel = (event: Event) => {
-      if (!dismiss()) event.preventDefault();
+      if (!dismissRef.current()) event.preventDefault();
     };
     dialog.addEventListener("cancel", cancel);
     return () => dialog.removeEventListener("cancel", cancel);
-  });
+  }, [dialog]);
   useLayoutEffect(() => {
     if (!form.current) return;
     pickers.refresh(form.current);

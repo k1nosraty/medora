@@ -301,37 +301,42 @@ describe.skipIf(!url)("Phase 1 PostgreSQL security, parity, and reliability fixe
     const email = `new_${randomUUID().slice(0, 8)}@example.test`;
     const challenge = await identity.begin(email, "register", "en", "198.51.100.99");
     expect(challenge).toBeTruthy();
-    const outbox = await pool.query<{ nonce: Buffer; ciphertext: Buffer }>(
-      "SELECT nonce, ciphertext FROM medora.mail_outbox WHERE challenge=$1",
-      [challenge],
-    );
-    const mailKey = await crypto.subtle.importKey(
-      "raw",
-      Buffer.from("6".repeat(64), "hex"),
-      "AES-GCM",
-      false,
-      ["decrypt"],
-    );
-    const plaintext = await crypto.subtle.decrypt(
-      {
-        name: "AES-GCM",
-        iv: Uint8Array.from(outbox.rows[0]!.nonce),
-        additionalData: new TextEncoder().encode(challenge!),
-      },
-      mailKey,
-      Uint8Array.from(outbox.rows[0]!.ciphertext),
-    );
-    const { code } = JSON.parse(new TextDecoder().decode(plaintext)) as { code: string };
-    const grant = await identity.confirmRegistration(challenge!, email, code);
-    expect(grant).toBeTruthy();
-    for (let i = 0; i < 5; i++) {
-      await expect(
-        identity.finish(challenge!, grant!, "a synthetic test password", takenUser),
-      ).rejects.toThrow("username_taken");
+    try {
+      const outbox = await pool.query<{ nonce: Buffer; ciphertext: Buffer }>(
+        "SELECT nonce, ciphertext FROM medora.mail_outbox WHERE challenge=$1",
+        [challenge],
+      );
+      const mailKey = await crypto.subtle.importKey(
+        "raw",
+        Buffer.from("6".repeat(64), "hex"),
+        "AES-GCM",
+        false,
+        ["decrypt"],
+      );
+      const plaintext = await crypto.subtle.decrypt(
+        {
+          name: "AES-GCM",
+          iv: Uint8Array.from(outbox.rows[0]!.nonce),
+          additionalData: new TextEncoder().encode(challenge!),
+        },
+        mailKey,
+        Uint8Array.from(outbox.rows[0]!.ciphertext),
+      );
+      const { code } = JSON.parse(new TextDecoder().decode(plaintext)) as { code: string };
+      const grant = await identity.confirmRegistration(challenge!, email, code);
+      expect(grant).toBeTruthy();
+      for (let i = 0; i < 5; i++) {
+        await expect(
+          identity.finish(challenge!, grant!, "a synthetic test password", takenUser),
+        ).rejects.toThrow("username_taken");
+      }
+      // 6th attempt is rejected because attempts reached 5!
+      expect(
+        await identity.finish(challenge!, grant!, "a synthetic test password", `ok_${takenId.replaceAll("-", "").slice(0, 10)}`),
+      ).toBe(false);
+    } finally {
+      await pool.query("DELETE FROM medora.mail_outbox WHERE challenge=$1", [challenge]);
+      await pool.query("DELETE FROM medora.challenges WHERE id=$1", [challenge]);
     }
-    // 6th attempt is rejected because attempts reached 5!
-    expect(
-      await identity.finish(challenge!, grant!, "a synthetic test password", `ok_${takenId.replaceAll("-", "").slice(0, 10)}`),
-    ).toBe(false);
   });
 });

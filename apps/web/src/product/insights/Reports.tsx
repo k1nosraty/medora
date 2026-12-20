@@ -13,7 +13,7 @@ import { sleepDuration } from "../../../product-assets/public/medication/feature
 import type { calendarFormat } from "../../../product-assets/public/medication/shared/ui/calendar-format.js";
 import type { createCareIndex } from "@medora/domain/browser/care-index";
 import { Icon, PlanArtwork } from "../PlanCard";
-import { renderWaterChart } from "../WaterChart";
+import { clearWaterChart, renderWaterChart } from "../WaterChart";
 import type { CareState, FamilyView } from "../productState";
 
 export type Period = "week" | "month" | "year";
@@ -175,7 +175,10 @@ export function Reports({
   // The chart is a separate React root in the static host. Invoke it after
   // the enclosing render commits instead of nesting two synchronous commits.
   useLayoutEffect(() => {
-    if (!waterDays || !has("water")) return;
+    if (!waterDays || !has("water")) {
+      clearWaterChart();
+      return;
+    }
     let active = true;
     queueMicrotask(() => {
       if (active)
