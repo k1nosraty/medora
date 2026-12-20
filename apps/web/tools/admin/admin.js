@@ -1,4 +1,4 @@
-import {accountTransport} from "/medication/shared/account-transport.js";
+import { accountTransport, productPath } from "/medication/shared/account-transport.js";
 import { loadOperations, loadTickets } from "./operations.js";
 import { $, button, element } from "/medication/shared/ui/dom.js";
 import { installConfirmation, setPressed, showFeedback } from "/medication/shared/ui/controls.js";
@@ -17,6 +17,11 @@ const panel = $("admin-workspace");
 const signIn = $("admin-sign-in");
 const accountsPath = "/api/admin/accounts";
 const promotionPath = "/api/admin/promotion";
+let resolvedPromotionPath = promotionPath;
+void productPath(promotionPath).then(p => {
+  resolvedPromotionPath = p;
+  if (promotionLoaded) preview();
+}).catch(() => {});
 const search = $("admin-account-search");
 const more = $("admin-account-more");
 const retryAccounts = $("admin-retry");
@@ -65,7 +70,7 @@ function preview() {
   link.textContent = fields.linkLabel.value.trim() || t("مشاهدهٔ جزئیات");
   const mediaStatus = $("preview-media-status");
   const creative = {
-    mediaType, mediaUrl: mediaId ? promotionPath + "/media/" + mediaId : httpsUrl(fields.mediaUrl.value),
+    mediaType, mediaUrl: mediaId ? resolvedPromotionPath + "/media/" + mediaId : httpsUrl(fields.mediaUrl.value),
     url, title: $("preview-title").textContent
   };
   const key = JSON.stringify([creative.mediaType, creative.mediaUrl, creative.url]);
@@ -400,7 +405,7 @@ $("promotion-copy").addEventListener("click", async () => {
 function showLibrary(assets) {
   const rows = assets.map(asset => {
     const row = element("li", "", "admin-asset");
-    const url = promotionPath + "/media/" + asset.id;
+    const url = resolvedPromotionPath + "/media/" + asset.id;
     const link = element("a", asset.name || asset.type || t("فایل تبلیغ"));
     link.href = url;
     link.target = "_blank";

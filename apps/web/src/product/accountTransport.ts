@@ -94,6 +94,9 @@ async function auth(route: string, options: RequestInit, mode: Writer) {
         password: data.password,
       });
     case "register": {
+      if (!data.grant || !String(data.grant).includes(".")) {
+        return json({ error: "setup_unavailable" }, 409);
+      }
       const [challenge, grant] = String(data.grant).split(".");
       const made = await request("identity/register", {
         challenge,
@@ -226,6 +229,10 @@ export async function productPath(path: string) {
     selection = undefined;
     throw error;
   });
+  if (mode.writer === "frozen") {
+    selection = undefined;
+    throw new Error("Writer frozen");
+  }
   return mode.writer === "postgres" ? endpoint(path.slice(5)) : path;
 }
 

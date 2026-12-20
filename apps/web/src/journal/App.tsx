@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Archive, CalendarDays, Droplets, UserRound } from "lucide-react";
@@ -15,17 +15,50 @@ const Family = lazy(() => import("./features/Family"));
 const Records = lazy(() => import("./features/Records"));
 const Files = lazy(() => import("./features/Archive"));
 
+function safeGet(storage: "local" | "session", key: string): string | null {
+  try {
+    return (storage === "local" ? localStorage : sessionStorage).getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+class JournalErrorBoundary extends Component<
+  { children: ReactNode; label: string },
+  { hasError: boolean }
+> {
+  override state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  override render() {
+    if (this.state.hasError) {
+      return (
+        <div role="alert" style={{ padding: "1rem" }}>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+          >
+            {this.props.label}
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export function App() {
   const [locale, language] = useState<Locale>(() =>
-    localStorage.getItem("medora-language") === "en" ? "en" : "fa",
+    safeGet("local", "medora-language") === "en" ? "en" : "fa",
   );
   const [calendar, setCalendar] = useState(
     () =>
-      localStorage.getItem("medora-v2-calendar") ??
+      safeGet("local", "medora-v2-calendar") ??
       (locale === "fa" ? "persian" : "gregory"),
   );
   const [owner, setOwner] = useState(
-    () => sessionStorage.getItem("medora-v2-owner") ?? guest,
+    () => safeGet("session", "medora-v2-owner") ?? guest,
   );
   const [status, notice] = useState("");
   const [retry, requestSync] = useState(0);
@@ -114,9 +147,13 @@ export function App() {
           lang={locale === "fa" ? "en" : "fa"}
           onClick={() => {
             const next = locale === "fa" ? "en" : "fa";
-            localStorage.setItem("medora-language", next);
+            try {
+              localStorage.setItem("medora-language", next);
+            } catch {
+              // Storage unavailable; keep selection in memory.
+            }
             language(next);
-            if (!localStorage.getItem("medora-v2-calendar"))
+            if (!safeGet("local", "medora-v2-calendar"))
               setCalendar(next === "fa" ? "persian" : "gregory");
           }}
         >
@@ -124,19 +161,27 @@ export function App() {
         </button>
       </header>
       <main ref={main} tabIndex={-1} key={owner}>
-        <Suspense fallback={<p role="status">{t.loading}</p>}>
-          <Routes>
-            <Route path="/" element={<Today />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/water" element={<Water />} />
-            <Route path="/archive" element={<Files />} />
-            <Route path="/plans/:kind" element={<Plans />} />
-            <Route path="/family" element={<Family />} />
-            <Route path="/records" element={<Records />} />
-            <Route path="/account" element={<Account />} />
-            <Route path="*" element={<Today />} />
-          </Routes>
-        </Suspense>
+        <JournalErrorBoundary
+          label={
+            locale === "en"
+              ? "Something went wrong. Tap to retry."
+              : "خطایی رخ داد. برای تلاش دوباره بزنید."
+          }
+        >
+          <Suspense fallback={<p role="status">{t.loading}</p>}>
+            <Routes>
+              <Route path="/" element={<Today />} />
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/water" element={<Water />} />
+              <Route path="/archive" element={<Files />} />
+              <Route path="/plans/:kind" element={<Plans />} />
+              <Route path="/family" element={<Family />} />
+              <Route path="/records" element={<Records />} />
+              <Route path="/account" element={<Account />} />
+              <Route path="*" element={<Today />} />
+            </Routes>
+          </Suspense>
+        </JournalErrorBoundary>
         {owner.startsWith("restore:") && (
           <NavLink to="/records" className="archive-link">
             {t.restored}

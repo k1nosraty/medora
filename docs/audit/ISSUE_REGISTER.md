@@ -26,20 +26,20 @@ This is the **single source of truth** for every finding identified during the 2
 | [H-08](#h-08) | High | VPS Backend | Confirmed Defect | `reminders.tick()` 5s full table scan & 12-device starvation causing missed reminders | Partial (UNION + batch drain done; index migration in Phase 3) |
 | [H-09](#h-09) | High | VPS Backend | Confirmed Defect | Permanent backup quota leakage on failed uploads & redundant 16 MiB S3 re-writes | Fixed (PG integration tested) |
 | [H-10](#h-10) | High | Cloudflare Backend | Security Vulnerability | Unbounded `reminder-devices` array enables DO alarm subrequest DoS | Fixed (typecheck; compat pending) |
-| [H-11](#h-11) | High | Cloudflare Backend | Confirmed Defect | `MEDSRV01` PBKDF2 600k > Workers 100k cap & `keyFingerprint` omits split auth keys | Open |
-| [H-12](#h-12) | High | Cloudflare Backend | Confirmed Defect | `fencedObject` triggers infinite 60s DO alarm storm when fenced | Open |
-| [H-13](#h-13) | High | Infrastructure (VPS) | Potential Risk | Missing prod TLS Caddyfile, hardened Compose, & `apply.mjs` in Dockerfile `CMD` | Open |
-| [H-14](#h-14) | High | Infra / Security Headers | Confirmed Defect | Ignored `static.headers` & drifting CSP/HSTS/`X-Frame-Options`/cache headers | Open |
+| [H-11](#h-11) | High | Cloudflare Backend | Confirmed Defect | `MEDSRV01` PBKDF2 600k > Workers 100k cap & `keyFingerprint` omits split auth keys | Partial (split keys added to `fingerprint`; `MEDSRV01` kept legacy read-only) |
+| [H-12](#h-12) | High | Cloudflare Backend | Confirmed Defect | `fencedObject` triggers infinite 60s DO alarm storm when fenced | Fixed (exp backoff 60s→60m) |
+| [H-13](#h-13) | High | Infrastructure (VPS) | Potential Risk | Missing prod TLS Caddyfile, hardened Compose, & `apply.mjs` in Dockerfile `CMD` | Fixed (templates added; prod deploy unverified) |
+| [H-14](#h-14) | High | Infra / Security Headers | Confirmed Defect | Ignored `static.headers` & drifting CSP/HSTS/`X-Frame-Options`/cache headers | Fixed (unified `_headers`, Caddy, Hono, worker) |
 | [H-15](#h-15) | High | Infra / CI/CD (CF) | Potential Risk | Wrangler name collision, `workers_dev: true`, no portable rate limits, unpinned CI | Partial (needs live CF route & SHA pins) |
 | [H-16](#h-16) | High | VPS Backend | Confirmed Defect | `MEDORA_MAINTENANCE=true` ignored across VPS HTTP routes & background jobs | Fixed (PG integration tested) |
-| [H-17](#h-17) | High | Frontend (Dual-Backend) | Confirmed Defect | Broken admin promotion media URLs & legacy username setup in `/api/v2` mode | Open |
+| [H-17](#h-17) | High | Frontend (Dual-Backend) | Confirmed Defect | Broken admin promotion media URLs & legacy username setup in `/api/v2` mode | Fixed (`productPath` & missing-grant guard) |
 | [H-18](#h-18) | High | Frontend (Security) | Security Vulnerability | Unvalidated URL protocol sinks in promotion rendering (vanilla DOM XSS sink) | Fixed (local test) |
-| [H-19](#h-19) | High | Frontend (Reliability) | Confirmed Defect | Missing Error Boundaries, blank conflict diff, permanent print-hide trap, Journal crash | Open |
-| [H-20](#h-20) | High | Migration / Testing | Confirmed Defect | Migration error swallowing, non-transactional `importObjects`, test & lint blind spots | Open |
+| [H-19](#h-19) | High | Frontend (Reliability) | Confirmed Defect | Missing Error Boundaries, blank conflict diff, permanent print-hide trap, Journal crash | Fixed (boundaries, `key`, print cleanup/dir, storage guard) |
+| [H-20](#h-20) | High | Migration / Testing | Confirmed Defect | Migration error swallowing, non-transactional `importObjects`, test & lint blind spots | Partial (`apply.mjs` rollback guarded; lint/CI/stderr queued Phase 3) |
 | [M-01](#m-01) | Medium | Frontend / Shared | Confirmed Defect | `accountTransport` 2× round-trips, `productPath` frozen bypass, sticky 503 cache | Open |
 | [M-02](#m-02) | Medium | VPS Backend | Confirmed Defect | Uncaught `InvalidCare` in household writes returns `503` instead of `400`/`413` | Fixed (typecheck & build pass) |
 | [M-03](#m-03) | Medium | VPS Backend | Confirmed Defect | Shutdown races (`node.ts`), missing `pool.on("error")` (`worker.ts`), unguarded `ROLLBACK` | Partial (`withTransaction` adopted in core; remaining services pending) |
-| [M-04](#m-04) | Medium | VPS Backend | Potential Risk | Silent `admin-accounts` disable without `EMAIL_SESSION_KEY` & `legacy` writer default | Open |
+| [M-04](#m-04) | Medium | VPS Backend | Potential Risk | Silent `admin-accounts` disable without `EMAIL_SESSION_KEY` & `legacy` writer default | Partial (`MEDORA_ADMIN_TAG_KEY` added; bootstrap doc pending) |
 | [M-05](#m-05) | Medium | VPS Backend (DB) | Potential Risk | Unbounded table growth, missing indexes, & singleton `lock_writer()` contention | Open |
 | [M-06](#m-06) | Medium | VPS Backend | Confirmed Defect | `removeBackupObjects` poison-pill rollback & 16 MiB `GET` instead of `HEAD` | Fixed (PG integration tested) |
 | [M-07](#m-07) | Medium | VPS Backend | Optional Improvement | Zero error logging on unhandled `503` exceptions & background job failures | Fixed (observed in test stderr) |

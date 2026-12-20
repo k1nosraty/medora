@@ -201,15 +201,24 @@ function PrintCycle({
     });
     flushSync(() => setReport(next));
     document.body.dataset.cyclePrint = "";
+    const media = window.matchMedia?.("print");
+    let cleared = false;
     function clear() {
+      if (cleared) return;
+      cleared = true;
       delete document.body.dataset.cyclePrint;
+      window.removeEventListener("afterprint", clear);
+      media?.removeEventListener?.("change", onMediaChange);
       flushSync(() => setReport(undefined));
     }
+    function onMediaChange(event: MediaQueryListEvent) {
+      if (!event.matches) clear();
+    }
     window.addEventListener("afterprint", clear, { once: true });
+    media?.addEventListener?.("change", onMediaChange);
     try {
       window.print();
     } catch {
-      window.removeEventListener("afterprint", clear);
       clear();
       setError(t("ui.could-not-save-try-again"));
     }
@@ -297,8 +306,8 @@ export function installCycleTools(
   printView: HTMLElement,
   options: Options,
 ) {
-  printView.dir = "rtl";
-  printView.lang = "fa";
+  printView.dir = document.documentElement.dir || "rtl";
+  printView.lang = document.documentElement.lang || "fa";
   paintFeature(
     host,
     <>

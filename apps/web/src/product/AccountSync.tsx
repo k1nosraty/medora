@@ -234,6 +234,7 @@ export function AccountSync({
       </p>
       {view.review ? (
         <SyncConflictReview
+          key={view.review.conflict.path.join(":")}
           conflict={view.review.conflict}
           snapshot={view.review.snapshot}
           formatDay={formatDay}

@@ -119,8 +119,14 @@ try {
       await rm(join(output, name), { recursive: true, force: true });
   }
   // Vite built the isolated journal first. Move only the product's known assets.
-  for (const name of await readdir(staging))
+  const includeDesign = process.env.MEDORA_INCLUDE_DESIGN === "true";
+  for (const name of await readdir(staging)) {
+    // Decision #3: remove legacy /pilot/ diagnostic tool from production dist/.
+    if (name === "pilot" || name === "pilot.js") continue;
+    // Decision #4: gate /design/ gallery (18 MB) behind MEDORA_INCLUDE_DESIGN=true.
+    if (name === "design" && !includeDesign) continue;
     await rename(join(staging, name), join(output, name));
+  }
 } finally {
   await rm(staging, { recursive: true, force: true });
 }
