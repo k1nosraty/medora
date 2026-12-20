@@ -110,6 +110,7 @@ export async function compileWeb({
     format: "esm",
     platform: "browser",
     target: "es2022",
+    charset: "utf8",
     minify: true,
   });
   const css = await Promise.all(

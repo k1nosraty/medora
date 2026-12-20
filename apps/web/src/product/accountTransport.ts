@@ -12,6 +12,22 @@ const json = (value: unknown, status = 200, headers?: HeadersInit) =>
 const unavailable = () => json({ error: "unavailable" }, 503);
 const endpoint = (name: string) => "/api/v2/" + name;
 let selection: Promise<Writer> | undefined;
+let cachedScope: string | undefined;
+async function loadScope(signal?: AbortSignal): Promise<string | Response> {
+  if (cachedScope) return cachedScope;
+  const who = await fetch(endpoint("profile"), {
+    cache: "no-store",
+    ...(signal && { signal }),
+  });
+  if (who.status === 503) {
+    selection = undefined;
+    cachedScope = undefined;
+  }
+  if (!who.ok) return who;
+  const profile: Profile = await who.json();
+  cachedScope = profile.scope;
+  return cachedScope;
+}
 async function selectWriter(): Promise<Writer> {
   const res = await fetch(endpoint("product-writer"), {
     cache: "no-store",
@@ -110,6 +126,7 @@ async function auth(route: string, options: RequestInit, mode: Writer) {
     case "login":
       break;
     case "logout": {
+      cachedScope = undefined;
       const cleared = await fetch(endpoint("session"), { method: "DELETE" });
       return cleared.ok ? json({}) : cleared;
     }
@@ -120,6 +137,7 @@ async function auth(route: string, options: RequestInit, mode: Writer) {
     username: data.username,
     password: data.password,
   });
+  if (result.ok) cachedScope = undefined;
   return result.ok ? session() : result;
 }
 async function operationId(payload: object) {
@@ -137,14 +155,9 @@ async function operationId(payload: object) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 async function care(path: string, opts: RequestInit) {
-  const who = await fetch(endpoint("profile"), {
-    cache: "no-store",
-    ...(opts.signal && { signal: opts.signal }),
-  });
-  if (who.status === 503) selection = undefined;
-  if (!who.ok) return who;
-  const profile: Profile = await who.json();
-  const scope = profile.scope,
+  const resolved = await loadScope(opts.signal ?? undefined);
+  if (resolved instanceof Response) return resolved;
+  const scope = resolved,
     owner = scope.split(".")[0]!;
   const headers = { "X-Medora-Owner": owner };
   const signal = opts.signal ? { signal: opts.signal } : {};
@@ -252,6 +265,7 @@ export async function accountTransport(
     selection = undefined;
     return unavailable();
   }
+  let response: Response;
   if (
     path === "/api/config" ||
     path.startsWith("/api/reminders") ||
@@ -260,24 +274,31 @@ export async function accountTransport(
     path === "/api/operations/activity" ||
     /^\/api\/admin\/accounts(?:[?]|$)/.test(path) ||
     /^\/api\/(?:admin\/)?(?:promotion|operations)(?:[/?]|$)/.test(path)
-  )
-    return fetch(endpoint(path.slice(5)), options);
-  if (path.startsWith("/api/auth/"))
-    return auth(path.slice("/api/auth/".length), options, mode);
-  if (path.startsWith("/api/family")) {
-    const profile = await fetch(endpoint("profile"), {
-      cache: "no-store",
-      ...(options.signal && { signal: options.signal }),
-    });
-    if (!profile.ok) return profile;
-    const { scope } = await profile.json();
+  ) {
+    response = await fetch(endpoint(path.slice(5)), options);
+  } else if (path.startsWith("/api/auth/")) {
+    response = await auth(path.slice("/api/auth/".length), options, mode);
+  } else if (path.startsWith("/api/family")) {
+    const resolved = await loadScope(options.signal ?? undefined);
+    if (resolved instanceof Response) return resolved;
     const headers = new Headers(options.headers);
-    headers.set("X-Medora-Owner", scope.split(".")[0]);
-    return fetch(
-      endpoint("household") + (path.endsWith("?inbox=1") ? "?inbox=1" : ""),
-      { ...options, headers },
-    );
+    headers.set("X-Medora-Owner", resolved.split(".")[0]!);
+    const search = new URL(path, location.origin).search;
+    response = await fetch(endpoint("household") + search, {
+      ...options,
+      headers,
+    });
+  } else if (path.startsWith("/api/account/care")) {
+    response = await care(path, options);
+  } else {
+    return unavailable();
   }
-  if (path.startsWith("/api/account/care")) return care(path, options);
-  return unavailable();
+  if (response.status === 401 || response.status === 409) {
+    cachedScope = undefined;
+  }
+  if (response.status === 503) {
+    selection = undefined;
+    cachedScope = undefined;
+  }
+  return response;
 }

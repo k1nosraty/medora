@@ -19,45 +19,54 @@ export function createCareMutation({
   root, status, getState, setState, canWrite, scheduleSync, render,
 }: CareMutationOptions) {
   let saving = false;
+  let pending = 0;
+  let queue: Promise<unknown> = Promise.resolve();
 
-  async function mutate(
+  function mutate(
     change: (state: CareState) => void,
     success: string,
     scheduleChanged = false,
     day?: number,
-  ) {
-    if (saving || !canWrite()) return false;
-    saving = true;
-    root.setAttribute("aria-busy", "true");
-    let needsSync = false;
-    let saved: CareState;
-    try {
-      saved = await accessCare((state: CareState) => {
-        const revision = state.reminders?.revision;
-        change(state);
-        if (scheduleChanged) changeReminderRevision(state);
-        needsSync = state.reminders?.revision !== revision;
-      }, { snapshot: getState(), day });
-      setState(saved);
-    } catch (error) {
-      showFeedback(status, error instanceof CareInputError
-        ? error.message
-        : t(storageMessage(error, "ui.could-not-save-try-again")), "error");
-      return false;
-    } finally {
-      saving = false;
-      root.removeAttribute("aria-busy");
-    }
-    if (needsSync) void syncReminders(false, saved);
-    scheduleSync();
-    try {
-      render();
-      showFeedback(status, success, "success");
-    } catch {
-      showFeedback(status, t("ui.saved-refresh-view"));
-    }
-    return true;
+  ): Promise<boolean> {
+    if (!canWrite()) return Promise.resolve(false);
+    pending++;
+    const run = queue.then(async () => {
+      if (!canWrite()) return false;
+      saving = true;
+      root.setAttribute("aria-busy", "true");
+      let needsSync = false;
+      let saved: CareState;
+      try {
+        saved = await accessCare((state: CareState) => {
+          const revision = state.reminders?.revision;
+          change(state);
+          if (scheduleChanged) changeReminderRevision(state);
+          needsSync = state.reminders?.revision !== revision;
+        }, { snapshot: getState(), day });
+        setState(saved);
+      } catch (error) {
+        showFeedback(status, error instanceof CareInputError
+          ? error.message
+          : t(storageMessage(error, "ui.could-not-save-try-again")), "error");
+        return false;
+      } finally {
+        saving = false;
+        pending--;
+        if (pending === 0) root.removeAttribute("aria-busy");
+      }
+      if (needsSync) void syncReminders(false, saved);
+      scheduleSync();
+      try {
+        render();
+        showFeedback(status, success, "success");
+      } catch {
+        showFeedback(status, t("ui.saved-refresh-view"));
+      }
+      return true;
+    });
+    queue = run.catch(() => {});
+    return run;
   }
 
-  return { mutate, isSaving: () => saving };
+  return { mutate, isSaving: () => saving || pending > 0 };
 }

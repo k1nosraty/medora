@@ -105,7 +105,16 @@ export async function loadTickets() {
       const save = element("button", t("ذخیرهٔ پاسخ"));
       save.type = "submit";
       row.append(title, element("p", ticket.message));
-      const details = JSON.parse(ticket.diagnostics ?? "null");
+      let details = null;
+      if (ticket.diagnostics && typeof ticket.diagnostics === "object") {
+        details = ticket.diagnostics;
+      } else if (typeof ticket.diagnostics === "string") {
+        try {
+          details = JSON.parse(ticket.diagnostics);
+        } catch {
+          details = null;
+        }
+      }
       if (details) row.append(element("p", [details.platform, details.permission, details.version].filter(Boolean).join(" · "), "quiet"));
       row.append(reply, label, save);
       row.addEventListener("submit", async event => {
