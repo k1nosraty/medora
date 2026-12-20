@@ -21,6 +21,7 @@ import type { ObjectStorage } from "./objects";
 export interface RuntimeEnv extends MailEnv, PromotionEnv, ReleaseEnv {
   MEDORA_LEGACY_WRITES_FENCED?: string;
   EMAIL_SESSION_KEY?: string;
+  MEDORA_ADMIN_TAG_KEY?: string;
   PUBLIC_ORIGIN?: string;
   TRUSTED_PROXY_IP_HEADER?: string;
 }
@@ -37,6 +38,10 @@ export function createRuntime(
   const operations = operationService(pool, store, env);
   const reminders = reminderService(pool, store, env, operations);
   const release = releaseNotifications(pool, store, operations, env);
+  const adminTagKey = env.MEDORA_ADMIN_TAG_KEY || env.EMAIL_SESSION_KEY;
+  if (!adminTagKey) {
+    console.warn("admin_accounts_disabled_missing_tag_key");
+  }
   const app = createApp(store, verifier(passwordKeys(env.MEDORA_PASSWORD_KEYS)), {
     storage,
     publicOrigin: env.PUBLIC_ORIGIN || undefined,
@@ -54,7 +59,7 @@ export function createRuntime(
     reminders,
     operations,
     promotions: promotionService(pool, store, operations, env),
-    accounts: adminAccounts(pool, operations, env.EMAIL_SESSION_KEY, storage),
+    accounts: adminAccounts(pool, operations, adminTagKey, storage),
     exportOperations: administrativeExport(pool, operations),
     release,
   });

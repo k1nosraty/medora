@@ -5,6 +5,10 @@ export function legacyWritesFenced(env) {
   return mode !== undefined && mode !== "false";
 }
 
+const fenceBackoffKey = "__medora_fence_backoff_ms";
+const minFenceBackoffMs = 60_000;
+const maxFenceBackoffMs = 60 * 60_000;
+
 export function fencedObject(Base) {
   class Guarded extends Base {}
   for (const method of Object.getOwnPropertyNames(Base.prototype)) {
@@ -16,10 +20,19 @@ export function fencedObject(Base) {
       value: function (...args) {
         if (!legacyWritesFenced(this.env))
           return descriptor.value.apply(this, args);
-        // Workerd consumes an alarm on dispatch. Leave its business state alone
-        // and set a new wake-up so resuming the legacy writer can process it.
-        if (method === "alarm")
-          return this.ctx.storage.setAlarm(Date.now() + 60_000);
+        // Workerd consumes an alarm on dispatch. Leave business state alone
+        // and reschedule with exponential backoff (60s -> 60m) to avoid alarm storms (H-12).
+        if (method === "alarm") {
+          return (async () => {
+            const current = await this.ctx.storage.get(fenceBackoffKey);
+            const delay =
+              typeof current === "number" && current >= minFenceBackoffMs
+                ? Math.min(current * 2, maxFenceBackoffMs)
+                : minFenceBackoffMs;
+            await this.ctx.storage.put(fenceBackoffKey, delay);
+            await this.ctx.storage.setAlarm(Date.now() + delay);
+          })();
+        }
         return Promise.reject(new Error("legacy_writer_fenced"));
       },
     });

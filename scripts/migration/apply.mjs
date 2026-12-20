@@ -39,7 +39,11 @@ try {
   await client.query("COMMIT");
   console.log("Verified", files.length, "database migrations");
 } catch (error) {
-  await client.query("ROLLBACK");
+  try {
+    await client.query("ROLLBACK");
+  } catch {
+    // Preserve the original migration failure if the connection dropped.
+  }
   throw error;
 } finally {
   await client.end();

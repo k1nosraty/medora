@@ -1,4 +1,4 @@
-import { passwordKey, passwordVersion } from "../accounts/keys.mjs";
+import { codeKey, identityKey, passwordKey, passwordVersion, sessionKey } from "../accounts/keys.mjs";
 import { familyTableNames, validFamilyRows } from "../family/archive.mjs";
 import { timezone } from "@medora/domain/browser/wall-clock";
 import { Buffer } from "node:buffer";
@@ -15,7 +15,14 @@ export async function digest(bytes) {
 }
 
 export function fingerprint(env) {
-  const config = [env.EMAIL_AUTH_SECRET, env.VAPID_PUBLIC_KEY ?? "", env.REMINDER_SIGNING_KEY ?? ""];
+  const config = [
+    env.EMAIL_AUTH_SECRET,
+    env.VAPID_PUBLIC_KEY ?? "",
+    env.REMINDER_SIGNING_KEY ?? "",
+    identityKey(env) ?? "",
+    sessionKey(env) ?? "",
+    codeKey(env) ?? "",
+  ];
   if (env.EMAIL_PASSWORD_KEY) config.push(passwordVersion(env), passwordKey(env),
     env.EMAIL_PREVIOUS_PASSWORD_KEY_ID, env.EMAIL_PREVIOUS_PASSWORD_KEY, passwordKey(env, "legacy"));
   return digest(encoder.encode(JSON.stringify(config)));
