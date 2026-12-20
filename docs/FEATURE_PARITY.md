@@ -2,7 +2,7 @@
 
 The release branch is the behavioral reference. The default candidate entry is /medication/. The separate /journal/ route retains the earlier device migration and incremental journal workflows. The following inventory traces each product surface to its original implementation. The [frontend port ledger](FRONTEND_PORT.md) records current React and TypeScript ownership and remaining browser dependencies.
 
-| Capability | Source under web/ | Essential behavior to retain |
+| Capability | Source under `apps/web/product-assets/` | Essential behavior to retain |
 | --- | --- | --- |
 | Today, onboarding and calendar | ui/layout, features/today, app/day-navigation, shared/ui | Daily timeline, focus, program cards, selected date, local timezone, notification deep links |
 | Medicines | features/medicines, domain/medicine-command, domain/medication-rules | Phases, stock balances/debits, units, dose history, appearance, snooze, pause |
@@ -20,7 +20,7 @@ The release branch is the behavioral reference. The default candidate entry is /
 | Support, promotions, operations | features/operations, features/promotions, public/admin, src/operations | Rollouts, announcements, campaign media, tickets, release updates, audit |
 | Pilot, design gallery and install | public/pilot, public/design, ui/gallery, ui/pwa | Diagnostic push, previews, offline install/update and artwork |
 
-Feature paths in this table are relative to public/medication when prefixed with features/, app/, shared/ or domain/. No rebuilt parity sign-off has been issued.
+Feature paths in this table are relative to `apps/web/product-assets/public/medication` when prefixed with `features/`, `app/`, `shared/` or `domain/`. No rebuilt parity sign-off has been issued.
 
 ## Candidate coverage
 

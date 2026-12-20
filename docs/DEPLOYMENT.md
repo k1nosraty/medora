@@ -24,6 +24,7 @@ node scripts/verification/postgres-handoff.mjs > dist/postgres-handoff.json
 node scripts/verification/visual-parity.mjs > dist/visual-parity.json
 node tests/browser/measure.mjs apps/web/dist 3 > dist/performance-product.json
 node tests/browser/measure.mjs apps/web/dist 3 --insights > dist/performance-insights.json
+# Generate dist/source-copy.json via scripts/verification/source-reconciliation.mjs before running artifacts.mjs.
 node scripts/verification/artifacts.mjs dist/worker > dist/release-manifest.json
 ```
 
@@ -60,7 +61,7 @@ docker compose --env-file "$PRIVATE_FIXTURE_ENV" -p medora-fixture up -d --build
 set -a
 . "$PRIVATE_FIXTURE_ENV"
 set +a
-MEDORA_TEST_COMPOSE_ENV="$PRIVATE_FIXTURE_ENV" MEDORA_TEST_COMPOSE_PROJECT=medora-fixture node scripts/verification/runtime.mjs http://127.0.0.1:8808
+env -u MEDORA_TEST_DATABASE_URL MEDORA_TEST_COMPOSE_ENV="$PRIVATE_FIXTURE_ENV" MEDORA_TEST_COMPOSE_PROJECT=medora-fixture node scripts/verification/runtime.mjs http://127.0.0.1:8808
 node scripts/verification/accounts.mjs http://127.0.0.1:8808 http://127.0.0.1:8810
 bash scripts/verification/restore-compose.sh "$PRIVATE_FIXTURE_ENV" medora-fixture "$NEW_PRIVATE_RECOVERY_DIR"
 docker compose --env-file "$PRIVATE_FIXTURE_ENV" -p medora-fixture stop

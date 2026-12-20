@@ -71,5 +71,6 @@ pnpm test:incumbent
 - [معماری](docs/ARCHITECTURE.md) و [حفظ داده‌های دستگاه](docs/DATA_PRESERVATION.md)
 - [مهاجرت و پشتیبان](docs/MIGRATION.md) و [بازگشت](docs/ROLLBACK.md)
 - [Cloudflare](docs/CLOUDFLARE_DEPLOYMENT.md)، [VPS](docs/VPS_DEPLOYMENT.md) و [معیارهای انتشار](docs/DEPLOYMENT.md)
+- [گزارش ممیزی فنی، ماتریس برابری و نقشهٔ اصلاح](docs/audit/README.md)
 - [نقشهٔ نسخهٔ سازگاری](apps/compat-worker/README.md) و [طراحی و دارایی‌ها](docs/DESIGN_SYSTEM.md)
 - [وضعیت انتقال رابط به React و TypeScript](docs/FRONTEND_PORT.md)
