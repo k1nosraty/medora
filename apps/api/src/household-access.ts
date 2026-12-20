@@ -53,6 +53,8 @@ export async function delegated(
   member: { label: string },
   d: HouseholdCommand,
 ) {
+  const lockClause =
+    d.action === "view" ? "FOR SHARE OF g" : "FOR SHARE OF g FOR UPDATE OF a,s";
   const {
     rows: [grant],
   } = await c.query(
@@ -61,7 +63,7 @@ export async function delegated(
     JOIN medora.accounts a ON a.id=m.person AND a.sync_generation=2 JOIN medora.care_state s ON s.owner=a.id
     CROSS JOIN medora.writer_transition t LEFT JOIN medora.legacy_people p ON p.owner=m.person AND p.snapshot=t.snapshot
     WHERE m.family=$1 AND m.public_id=$2 AND g.viewer=$3 AND ${active}
-    FOR SHARE OF g FOR UPDATE OF a,s`,
+    ${lockClause}`,
     [d.group, d.target, who],
   );
   if (!grant) return deny("forbidden");

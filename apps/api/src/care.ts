@@ -29,6 +29,7 @@ interface State {
   zone: string | null;
 }
 export class InvalidCare extends Error {}
+export class CareTooLarge extends Error {}
 
 async function reflectWater(
   client: PoolClient,
@@ -141,8 +142,9 @@ export async function commitCare(
         next.privacyRotation !== doc.records.privacyRotation)
     )
       throw new InvalidCare();
-    if (!careSnapshotFits(owner, revision, next, zone)) throw new InvalidCare();
-  } catch {
+    if (!careSnapshotFits(owner, revision, next, zone)) throw new CareTooLarge();
+  } catch (error) {
+    if (error instanceof CareTooLarge) throw error;
     throw new InvalidCare();
   }
   // The durable history contains only the committed, validated document delta.

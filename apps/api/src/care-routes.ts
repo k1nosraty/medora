@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { boundedCarePayload } from "@medora/domain/browser/care-contract";
 import { bodyLimit } from "hono/body-limit";
 import { careCommit } from "@medora/contracts";
-import { type CareService, InvalidCare } from "./care";
+import { type CareService, CareTooLarge, InvalidCare } from "./care";
 export function careRoutes(service: CareService) {
   const routes = new Hono<{ Variables: { owner: string } }>();
   routes.get("/", async (c) => {
@@ -30,6 +30,8 @@ export function careRoutes(service: CareService) {
     try {
       return c.json(await service.write(c.get("owner"), input.data));
     } catch (error) {
+      if (error instanceof CareTooLarge)
+        return c.json({ error: "care_too_large" }, 413);
       if (error instanceof InvalidCare)
         return c.json({ error: "invalid_sync" }, 400);
       throw error;

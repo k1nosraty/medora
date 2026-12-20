@@ -1,5 +1,7 @@
 import { accountEmail } from "@medora/contracts";
 import type { Pool, PoolClient } from "pg";
+import { CareTooLarge, InvalidCare } from "./care";
+import { withTransaction } from "./db";
 import type { HouseholdCommand } from "@medora/contracts";
 import {
   groupIcons,
@@ -123,12 +125,13 @@ export function householdService(pool: Pool) {
       return { group: invite.family };
     }
     if (!d.group) return deny("invalid");
+    const familyLock = d.action === "view" ? "FOR SHARE OF f" : "FOR UPDATE OF f";
     const {
       rows: [member],
     } = await c.query(
       `SELECT f.creator,m.public_id,coalesce(m.label,a.username) AS label,
       a.email FROM medora.families f JOIN medora.family_members m ON m.family=f.id JOIN medora.accounts a ON a.id=m.person
-      WHERE f.id=$1 AND m.person=$2 FOR UPDATE OF f`,
+      WHERE f.id=$1 AND m.person=$2 ${familyLock}`,
       [d.group, who],
     );
     if (!member) return deny("forbidden");
@@ -202,6 +205,11 @@ export function householdService(pool: Pool) {
     }
     if (d.action === "invite") {
       if (!d.email || d.email === member.email) return deny("invalid");
+      const alreadyMember = await c.query(
+        "SELECT 1 FROM medora.family_members m JOIN medora.accounts a ON a.id=m.person WHERE m.family=$1 AND a.email=$2",
+        [d.group, d.email],
+      );
+      if (alreadyMember.rowCount) return deny("conflict");
       const existing = await c.query(
         "SELECT 1 FROM medora.family_invites WHERE family=$1 AND email=$2 AND status='pending' AND expires_at>now()",
         [d.group, d.email],
@@ -212,6 +220,12 @@ export function householdService(pool: Pool) {
         [d.group],
       );
       if (recent.rowCount === 20) return deny("limit");
+      // Persistent per-actor daily cap survives delete-group + recreate cycles (H-05).
+      const actorRecent = await c.query(
+        "SELECT 1 FROM medora.access_audit WHERE actor=$1 AND action='invite' AND happened_at>now()-interval '1 day' LIMIT 20",
+        [who],
+      );
+      if (actorRecent.rowCount === 20) return deny("limit");
       const id = crypto.randomUUID();
       await c.query(
         "INSERT INTO medora.family_invites(id,family,email,expires_at) VALUES($1,$2,$3,now()+interval '3 days')",
@@ -248,18 +262,13 @@ export function householdService(pool: Pool) {
   return {
     home,
     async command(who: string, d: HouseholdCommand) {
-      const c = await pool.connect();
       try {
-        await c.query("BEGIN");
-        const r = await execute(c, who, d);
-        await c.query("COMMIT");
-        return r;
+        return await withTransaction(pool, (c) => execute(c, who, d));
       } catch (e) {
-        await c.query("ROLLBACK");
         if (e instanceof Denied) return { error: e.code };
+        if (e instanceof CareTooLarge) return { error: "care_too_large" as const };
+        if (e instanceof InvalidCare) return { error: "invalid" as const };
         throw e;
-      } finally {
-        c.release();
       }
     },
   };
