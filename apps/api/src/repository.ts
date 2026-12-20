@@ -98,20 +98,25 @@ export function repository(pool: Pool) {
         );
       });
     },
-    async cleanupStaleBackups() {
-      await db.transaction(async (tx) => {
+    async cleanupStaleBackups(
+      removeObject?: (owner: string, digest: string) => Promise<void>,
+    ) {
+      const removed = await db.transaction(async (tx) => {
         await tx.execute(sql`SELECT medora.lock_writer()`);
-        const removed = await tx.execute<{ owner: string; digest: string }>(
+        return tx.execute<{ owner: string; digest: string }>(
           sql`DELETE FROM medora.backups
           WHERE NOT ready AND created_at < now() - interval '15 minutes'
           RETURNING owner, digest`,
         );
-        for (const row of removed.rows) {
-          await tx.execute(
-            sql`INSERT INTO medora.backup_cleanup(owner,digest) VALUES (${row.owner},${row.digest}) ON CONFLICT DO NOTHING`,
-          );
-        }
       });
+      if (!removeObject) return;
+      for (const row of removed.rows) {
+        try {
+          await removeObject(row.owner, row.digest);
+        } catch {
+          console.warn("stale_backup_object_cleanup_deferred");
+        }
+      }
     },
     async hasBackup(owner: string, id: string) {
       return (

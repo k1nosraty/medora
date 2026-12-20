@@ -131,17 +131,26 @@ export function reminderService(
     },
     async tick() {
       if ((await repo.productWriter()) !== "postgres") return;
+      const now = Date.now();
+      // Split due alarms (uses partial index reminder_due) from dirty linked accounts,
+      // and drain bounded batches so peak medication windows do not expire (H-08).
       const { rows } = await pool.query<{ id: string }>(
-        `SELECT id FROM medora.reminder_devices
-        WHERE wake <= $1 OR (values->'state'->'link'->>'owner' IS NOT NULL AND EXISTS (
-          SELECT 1 FROM medora.care_state c WHERE c.owner=split_part(values->'state'->'link'->>'owner','.',1)
-          AND c.revision>coalesce((values->'state'->>'rejectedAccountRevision')::bigint,(values->'state'->'link'->>'revision')::bigint)))
-        ORDER BY wake NULLS LAST,id LIMIT 12`,
-        [Date.now()],
+        `SELECT id FROM (
+          (SELECT id, wake FROM medora.reminder_devices WHERE wake <= $1 ORDER BY wake, id LIMIT 60)
+          UNION
+          (SELECT d.id, d.wake FROM medora.reminder_devices d
+            JOIN medora.care_state c ON c.owner = split_part(d.values->'state'->'link'->>'owner', '.', 1)
+            WHERE d.values->'state'->'link'->>'owner' IS NOT NULL
+              AND c.revision > coalesce((d.values->'state'->>'rejectedAccountRevision')::bigint, (d.values->'state'->'link'->>'revision')::bigint)
+            LIMIT 40)
+        ) due
+        ORDER BY wake NULLS LAST, id
+        LIMIT 80`,
+        [now],
       );
-      for (let start = 0; start < rows.length; start += 2)
+      for (let start = 0; start < rows.length; start += 4)
         await Promise.all(
-          rows.slice(start, start + 2).map(({ id }) =>
+          rows.slice(start, start + 4).map(({ id }) =>
             operate(id, "scheduled", async (d, storage, c) => {
               const state = storage.get("state") as
                 | {

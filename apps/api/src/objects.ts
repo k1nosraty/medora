@@ -3,11 +3,13 @@ export interface ObjectStorage {
   put(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
   get(key: string): Promise<ArrayBuffer | null>;
   delete(key: string): Promise<void>;
+  exists?(key: string): Promise<boolean>;
 }
 export interface R2Bucket {
   put(key: string, data: ArrayBufferView): Promise<unknown>;
   get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
   delete(key: string): Promise<unknown>;
+  head?(key: string): Promise<unknown | null>;
 }
 export function r2Storage(bucket: R2Bucket): ObjectStorage {
   return {
@@ -19,6 +21,10 @@ export function r2Storage(bucket: R2Bucket): ObjectStorage {
     },
     async get(k) {
       return (await bucket.get(k))?.arrayBuffer() ?? null;
+    },
+    async exists(k) {
+      if (bucket.head) return (await bucket.head(k)) !== null;
+      return (await bucket.get(k)) !== null;
     },
   };
 }
@@ -56,7 +62,18 @@ export function s3Storage(
         if (!xml.includes("<ListBucketResult"))
           throw Error("invalid_bucket_inventory");
         for (const match of xml.matchAll(/<Key>([^<]*)<\/Key>/g)) {
-          yield decodeURIComponent(match[1]!);
+          const unescaped = match[1]!.replace(
+            /&(amp|lt|gt|quot|apos);/g,
+            (entity) =>
+              ({
+                "&amp;": "&",
+                "&lt;": "<",
+                "&gt;": ">",
+                "&quot;": '"',
+                "&apos;": "'",
+              })[entity] ?? entity,
+          );
+          yield decodeURIComponent(unescaped.replaceAll("+", "%20"));
         }
         const truncated = xml.match(
           /<IsTruncated>(true|false)<\/IsTruncated>/,
@@ -103,6 +120,12 @@ export function s3Storage(
       if (r.status === 404) return null;
       if (!r.ok) throw new Error("object_read");
       return r.arrayBuffer();
+    },
+    async exists(key) {
+      const r = await request(url(key), { method: "HEAD" });
+      if (r.status === 404) return false;
+      if (!r.ok) throw new Error("object_head");
+      return true;
     },
   };
 }

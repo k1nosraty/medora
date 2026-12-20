@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { withTransaction } from "./db";
 import type { ObjectStorage } from "./objects";
 import { backupObjectKey } from "./backups";
 
@@ -85,29 +86,35 @@ export async function removeBackupObjects(
   owner?: string,
 ) {
   if (!storage) return;
-  const c = await pool.connect();
-  try {
-    await c.query("BEGIN");
-    await c.query("SELECT medora.lock_writer()");
-    const { rows } = await c.query<{ owner: string; digest: string }>(
-      `SELECT owner,digest FROM medora.backup_cleanup
-      WHERE ($1::text IS NULL OR owner=$1) ORDER BY owner,digest LIMIT 8 FOR UPDATE SKIP LOCKED`,
-      [owner ?? null],
-    );
-    for (const item of rows) {
+  const { rows } = await pool.query<{ owner: string; digest: string }>(
+    `SELECT owner,digest FROM medora.backup_cleanup
+    WHERE ($1::text IS NULL OR owner=$1) ORDER BY owner,digest LIMIT 8`,
+    [owner ?? null],
+  );
+  // Process each object outside a shared transaction so one failing key cannot starve other deletions (M-06, C-03).
+  for (const item of rows) {
+    try {
       const key = backupObjectKey(item.owner, item.digest);
       await storage.delete(key);
-      if (await storage.get(key)) throw Error("Backup object still exists");
-      await c.query(
-        "DELETE FROM medora.backup_cleanup WHERE owner=$1 AND digest=$2",
-        [item.owner, item.digest],
-      );
+      const stillExists = storage.exists
+        ? await storage.exists(key)
+        : Boolean(await storage.get(key));
+      if (stillExists) throw Error("Backup object still exists");
+      await withTransaction(pool, async (c) => {
+        await c.query("SELECT medora.lock_writer()");
+        await c.query(
+          "DELETE FROM medora.backup_cleanup WHERE owner=$1 AND digest=$2",
+          [item.owner, item.digest],
+        );
+      });
+    } catch (error) {
+      const code =
+        typeof error === "object" && error !== null && "code" in error
+          ? String(error.code)
+          : error instanceof Error
+            ? error.name
+            : "unknown";
+      console.warn("backup_cleanup_deferred", code);
     }
-    await c.query("COMMIT");
-  } catch (error) {
-    await c.query("ROLLBACK");
-    throw error;
-  } finally {
-    c.release();
   }
 }

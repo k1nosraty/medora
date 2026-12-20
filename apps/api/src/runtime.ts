@@ -1,5 +1,6 @@
 import type { Pool } from "pg";
 import { releaseNotifications, type ReleaseEnv } from "./release-notifications";
+import { backupObjectKey } from "./backups";
 import { removeBackupObjects } from "./account-deletion";
 import { administrativeExport } from "./admin-export";
 import { adminAccounts } from "./admin-accounts";
@@ -65,7 +66,11 @@ export function createRuntime(
       const jobs = {
         identity_mail: identity?.drain(),
         operations_maintenance: operations.maintenance(),
-        stale_backups: store.cleanupStaleBackups(),
+        stale_backups: store.cleanupStaleBackups(
+          storage
+            ? (owner, digest) => storage.delete(backupObjectKey(owner, digest))
+            : undefined,
+        ),
         backup_cleanup: removeBackupObjects(pool, storage),
         reminders: reminders?.tick(),
         release_notifications: release?.tick(),
