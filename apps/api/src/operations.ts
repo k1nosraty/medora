@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { withTransaction } from "./db";
 import type { Repository } from "./repository";
 
 const day = 86_400_000;
@@ -49,24 +50,15 @@ export function operationService(
       },
     };
   }
-  async function transactional<T>(work: (c: PoolClient) => Promise<T>) {
-    const c = await pool.connect();
-    try {
-      await c.query("BEGIN");
+  function transactional<T>(work: (c: PoolClient) => Promise<T>) {
+    return withTransaction(pool, async (c) => {
       await c.query("SELECT medora.lock_writer()");
       // Use the singleton to serialize ticket quotas and dashboard edits.
       await c.query(
         "SELECT singleton FROM medora.operations_config WHERE singleton FOR UPDATE",
       );
-      const result = await work(c);
-      await c.query("COMMIT");
-      return result;
-    } catch (error) {
-      await c.query("ROLLBACK");
-      throw error;
-    } finally {
-      c.release();
-    }
+      return work(c);
+    });
   }
   function prune(c: Pool | PoolClient, now: number) {
     return c.query(

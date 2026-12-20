@@ -49,9 +49,9 @@ This is the **single source of truth** for every finding identified during the 2
 | [M-11](#m-11) | Medium | Frontend | Optional Improvement | 236 KB `.ttf`, 2× escaped Persian JS, eager dual-language precache, dead modules in `dist/` | Partial (`charset: utf8`, `.woff2`, `/design/` gated; lazy i18n pending) |
 | [M-12](#m-12) | Medium | Frontend | Confirmed Defect | Nested React roots, missing effect deps, dropped rapid taps, admin `JSON.parse` crash | Partial (FIFO `careMutation` & safe `JSON.parse` fixed) |
 | [M-13](#m-13) | Medium | Frontend / Tools | Potential Risk | `private-care.js` raw key reuse (no HKDF) & `/pilot/` unaware of `/api/v2` | Partial (`/pilot/` removed from prod `dist/`; HKDF pending) |
-| [M-14](#m-14) | Medium | Docs / Infra | Confirmed Defect | OpenAPI/env/deployment doc drift, unpinned Docker tags, root Caddy, `pause` backup drill | Partial (`.env.example` completed; OpenAPI/digests pending) |
-| [L-01](#l-01) | Low | VPS Backend | Confirmed Defect | `s3Storage` XML/`+` key decoding & non-`us-east-1` bucket creation XML | Partial (XML/`+` decoded; region XML pending) |
-| [L-02](#l-02) | Low | Both Backends / Scripts | Confirmed Defect | Minor auth, family `days:"keep"`, export audit, rate-limit fail-open, & CLI usage bugs | Partial (`ADMIN_EMAIL=""` guard fixed) |
+| [M-14](#m-14) | Medium | Docs / Infra | Confirmed Defect | OpenAPI/env/deployment doc drift, unpinned Docker tags, root Caddy, `pause` backup drill | Partial (`.env.example` & OpenAPI route parity done; Docker digests pending) |
+| [L-01](#l-01) | Low | VPS Backend | Confirmed Defect | `s3Storage` XML/`+` key decoding & non-`us-east-1` bucket creation XML | Fixed (XML/`+` decoded & region XML added) |
+| [L-02](#l-02) | Low | Both Backends / Scripts | Confirmed Defect | Minor auth, family `days:"keep"`, export audit, rate-limit fail-open, & CLI usage bugs | Partial (`ADMIN_EMAIL`, `days:"keep"`, 404-before-VAPID, `waitUntil` catch, `media_uploaded` audit fixed) |
 | [L-03](#l-03) | Low | Frontend | Optional Improvement | `sw.js` `navigate()` catch, 6 missing Admin EN strings, Journal `<nav>`, native `confirm()` | Partial (`sw.js` fallback/catch & `<nav aria-label>` fixed) |
 | [I-01](#i-01) | Info | Cloudflare Backend | Optional Improvement | Dead SQL table `password_attempts` | Open |
 | [I-02](#i-02) | Info | Cloudflare Backend | Optional Improvement | Dead `saved.linkRejected` branch in compat path | Open |

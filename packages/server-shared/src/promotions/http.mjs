@@ -142,7 +142,7 @@ export async function routePromotions(
     if (!(await eventBudget(request))) {
       return reply({ error: "rate_limit" }, 429);
     }
-    waitUntil(promotions.count(id, event));
+    waitUntil(promotions.count(id, event).catch(() => {}));
     return new Response(null, { status: 204 });
   }
 
@@ -186,6 +186,7 @@ export async function routePromotions(
       media.type,
       request.headers.get("X-Medora-Filename"),
     );
+    if (result) waitUntil(audit(email, "media_uploaded"));
     return result ? reply(result, 201) : reply({ error: "media_limit" }, 409);
   }
   if (path === adminPath + "/media") {

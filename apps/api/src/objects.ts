@@ -104,7 +104,11 @@ export function s3Storage(
       const head = await request(base, { method: "HEAD" });
       if (head.ok) return;
       if (head.status !== 404) throw new Error("bucket_unavailable");
-      const r = await request(base, { method: "PUT" });
+      const body =
+        region === "us-east-1"
+          ? undefined
+          : `<CreateBucketConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LocationConstraint>${region}</LocationConstraint></CreateBucketConfiguration>`;
+      const r = await request(base, { method: "PUT", ...(body && { body }) });
       if (!r.ok && r.status !== 409) throw new Error("bucket_create");
     },
     async put(key, bytes) {

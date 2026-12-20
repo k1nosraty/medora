@@ -98,6 +98,12 @@ async function routeRequest(request, env, ctx) {
     return handleOperations(request, env, url, ctx);
   }
 
+  const pilotPath =
+    (url.pathname === "/api/config" && request.method === "GET") ||
+    ["/api/reminders", "/api/reminders/enroll", "/api/reminders/test"].includes(url.pathname) ||
+    (request.method === "POST" && ["/api/test", "/api/status"].includes(url.pathname));
+  if (!pilotPath) return reply({ error: "not_found" }, 404);
+
   const vapid = pilotConfig(env);
   if (!vapid) return reply({ error: "unconfigured" }, 503);
   if (url.pathname === "/api/config" && request.method === "GET") {
@@ -105,10 +111,6 @@ async function routeRequest(request, env, ctx) {
   }
   if (["/api/reminders", "/api/reminders/enroll", "/api/reminders/test"].includes(url.pathname)) {
     return handleMedicationReminders(request, env, url);
-  }
-
-  if (request.method !== "POST" || !["/api/test", "/api/status"].includes(url.pathname)) {
-    return reply({ error: "not_found" }, 404);
   }
 
   const authorization = request.headers.get("Authorization") ?? "";

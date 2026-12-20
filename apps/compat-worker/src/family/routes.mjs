@@ -298,8 +298,8 @@ export class Families extends DurableObject {
     const sections = data.all === true ? allFamilySections : data.sections;
     let expires = data.days === null ? null : [7, 30, 90].includes(data.days) ? Date.now() + data.days * oneDay : undefined;
     if (data.days === "keep" && target !== "all") {
-      expires = this.sql.exec("SELECT expires FROM family_grants WHERE group_id=? AND owner=? AND recipient=?",
-        group, actor.person, members[0].person).toArray()[0]?.expires;
+      expires = this.sql.exec("SELECT expires FROM family_grants WHERE group_id=? AND owner=? AND recipient=? AND (expires IS NULL OR expires>?)",
+        group, actor.person, members[0].person, Date.now()).toArray()[0]?.expires;
     }
     if (data.action === "share" && (!Array.isArray(sections) || !sections.length || !sections.every(value => familySections.includes(value)) ||
         typeof data.record !== "boolean" || typeof data.add !== "boolean" || expires === undefined)) return failure("invalid");
