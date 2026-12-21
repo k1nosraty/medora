@@ -70,6 +70,47 @@ export class MedicationReminders extends DurableObject {
     return retry ? "retry" : status;
   }
 
+  async sendCampaignNotice(id, title, body) {
+    const { storage } = this.ctx;
+    if (this.env.MEDORA_PAUSE_PUSH === "true") return "retry";
+    const sendKey = "campaign-send:" + id;
+    const sentKey = "campaign-sent:" + id;
+    const reservation = await storage.transaction(async (txn) => {
+      const previous = await txn.get(sendKey);
+      if (previous && previous.until > Date.now()) return null;
+      if (await txn.get(sentKey)) return null;
+      const current = await txn.get("state");
+      if (!current?.plan?.subscription) return null;
+      await txn.put(sendKey, { until: Date.now() + 20_000 });
+      return current;
+    });
+    if (!reservation) return;
+    const outcome = await sendPush(
+      this.env,
+      reservation.plan.subscription,
+      {
+        title,
+        body,
+        tag: "medora-campaign-" + id.slice(0, 8),
+        day: new Date().toISOString().slice(0, 10),
+      },
+      43_200,
+      async () =>
+        (await storage.get("state"))?.revision === reservation.revision,
+    );
+    const retry =
+      ["failed", "superseded", "paused"].includes(outcome.status) ||
+      outcome.providerStatus === 429 ||
+      outcome.providerStatus >= 500;
+    await storage.transaction(async (txn) => {
+      if (!retry) await txn.put(sentKey, true);
+      await txn.delete(sendKey);
+    });
+    const count = operations(this.env)?.count(["campaign-push:" + outcome.status]);
+    if (count) this.ctx.waitUntil(count.catch(() => {}));
+    return retry ? "retry" : outcome.status;
+  }
+
   async restoreReminder(state) {
     return this.ctx.storage.transaction(async (storage) => {
       const existing = await storage.get("state");

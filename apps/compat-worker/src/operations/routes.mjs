@@ -80,6 +80,19 @@ export async function handleOperations(request, env, url, ctx) {
     await store.audit(email, "operations_exported");
     return exportResponse({ promotion, credentials, store });
   }
+  if (path === "/api/admin/operations/campaign-push") {
+    if (method !== "POST") return result({ error: "method" }, 405);
+    const body = await smallJson(request, 2048);
+    const id = typeof body?.id === "string" && /^[a-f0-9-]{36}$/.test(body.id) ? body.id : "";
+    const title = clean(body?.title, 80);
+    const message = clean(body?.body, 160);
+    if (!id || !title || !message) return result({ error: "bad_request" }, 400);
+    const status = await store.publishCampaignNotice({ id, title, body: message });
+    if (status === "paused") return result({ error: "paused" }, 503);
+    if (status === "already_sent") return result({ error: "already_sent" }, 409);
+    await store.audit(email, "campaign_notified");
+    return result({ status });
+  }
   if (path !== "/api/admin/operations") return result({ error: "not_found" }, 404);
   if (method === "GET") {
     const [dashboard, promotions, accounts] = await Promise.all([store.dashboard(), promotion.getStorageSize(), credentials.getStorageSize()]);
@@ -146,45 +159,70 @@ export class Operations extends DurableObject {
     });
   }
 
+  async publishCampaignNotice({ id, title, body }) {
+    if (this.env.MEDORA_PAUSE_PUSH === "true" || this.env.MEDORA_MAINTENANCE === "true") return "paused";
+    return this.ctx.storage.transaction(async txn => {
+      if (await txn.get("campaign-notified:" + id)) return "already_sent";
+      const existing = await txn.get("campaign-batch");
+      if (existing && !existing.done) return "busy";
+      await txn.put("campaign-notified:" + id, Date.now());
+      await txn.put("campaign-batch", { id, title, body, after: "" });
+      await txn.setAlarm(Date.now() + 1000);
+      return "queued";
+    });
+  }
+
   async alarm() {
     const storage = this.ctx.storage;
-    const state = await storage.get("release-batch");
-    if (!state || state.done || Date.now() < (state.runningUntil ?? 0)) return;
     if (this.env.MEDORA_PAUSE_PUSH === "true" || this.env.MEDORA_MAINTENANCE === "true") {
-      await storage.setAlarm(Date.now() + 60_000);
+      if ((await storage.get("release-batch"))?.done === false || (await storage.get("campaign-batch"))?.done === false) {
+        await storage.setAlarm(Date.now() + 60_000);
+      }
       return;
     }
+    const releaseDone = await this.#drainBatch("release-batch", (id, state) =>
+      this.env.REMINDERS.getByName(id).sendRelease(state.version));
+    const campaignDone = await this.#drainBatch("campaign-batch", (id, state) =>
+      this.env.REMINDERS.getByName(id).sendCampaignNotice(state.id, state.title, state.body));
+    if (!releaseDone || !campaignDone) await storage.setAlarm(Date.now() + 1000);
+    else await storage.deleteAlarm();
+  }
+
+  async #drainBatch(key, send) {
+    const storage = this.ctx.storage;
+    const state = await storage.get(key);
+    if (!state || state.done) return true;
+    if (Date.now() < (state.runningUntil ?? 0)) return false;
     const claimId = crypto.randomUUID();
+    const idValue = state.version ?? state.id;
     const claimed = await storage.transaction(async txn => {
-      const current = await txn.get("release-batch");
-      if (current?.version !== state.version || current.done || current.after !== state.after ||
-          Date.now() < (current.runningUntil ?? 0)) return false;
+      const current = await txn.get(key);
+      if ((current?.version ?? current?.id) !== idValue || current?.done || current?.after !== state.after ||
+          Date.now() < (current?.runningUntil ?? 0)) return false;
       const runningUntil = Date.now() + 65_000;
-      await txn.put("release-batch", { ...state, runningUntil, claimId });
+      await txn.put(key, { ...state, runningUntil, claimId });
       await txn.setAlarm(runningUntil);
       return true;
     });
-    if (!claimed) return;
+    if (!claimed) return false;
     const ids = await this.reminderIds(state.after, 12);
     let retry = false;
-    // Keep outbound connections bounded and repeat this page on transient provider failures.
     for (let i = 0; i < ids.length; i += 3) {
-      const outcomes = await Promise.allSettled(ids.slice(i, i + 3).map(id =>
-        this.env.REMINDERS.getByName(id).sendRelease(state.version)));
+      const outcomes = await Promise.allSettled(ids.slice(i, i + 3).map(id => send(id, state)));
       retry ||= outcomes.some(outcome => outcome.status === "rejected" || outcome.value === "retry");
     }
+    let done = false;
     await storage.transaction(async txn => {
-      const latest = await txn.get("release-batch");
-      if (latest?.version !== state.version || latest?.claimId !== claimId) return;
+      const latest = await txn.get(key);
+      if ((latest?.version ?? latest?.id) !== idValue || latest?.claimId !== claimId) return;
       if (retry && (state.attempt ?? 0) < 2) {
-        await txn.put("release-batch", { version: state.version, after: state.after, attempt: (state.attempt ?? 0) + 1 });
-        await txn.setAlarm(Date.now() + 30_000);
+        await txn.put(key, { ...state, runningUntil: undefined, claimId: undefined, attempt: (state.attempt ?? 0) + 1 });
         return;
       }
-      await txn.put("release-batch", { version: state.version, after: ids.at(-1) ?? state.after, done: ids.length < 12 });
-      if (ids.length === 12) await txn.setAlarm(Date.now() + 1000);
-      else await txn.deleteAlarm();
+      done = ids.length < 12;
+      await txn.put(key, { ...state, runningUntil: undefined, claimId: undefined, after: ids.at(-1) ?? state.after, done });
     });
+    return done;
   }
 
   async migrationTargetEmpty() {

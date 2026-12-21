@@ -77,6 +77,13 @@
               <button type="button" class="secondary" id="promotion-delete" hidden>حذف کمپین آرشیوشده</button>
             </div>
             <p id="promotion-private-link" hidden><a href="/admin/preview/" target="_blank" rel="noopener">باز کردن پیش‌نمایش خصوصی</a><br><button type="button" class="secondary" id="promotion-copy">کپی لینک برای آیفون</button></p>
+            <details id="promotion-notify" class="admin-notify">
+              <summary>اعلان (Push) اختیاری برای این کمپین</summary>
+              <label>عنوان اعلان<input id="promotion-notify-title" dir="auto" maxlength="80" placeholder="مثلاً: یلداتون مبارک!"></label>
+              <label>متن کوتاه اعلان<textarea id="promotion-notify-body" dir="auto" maxlength="160" rows="2" placeholder="مثلاً: یه پیام یلدایی براتون داریم؛ برای دیدنش بزنید."></textarea></label>
+              <button type="button" class="secondary" id="promotion-notify-send">ارسال اعلان برای همه</button>
+              <p id="promotion-notify-status" role="status"></p>
+            </details>
             <p id="promotion-status" role="status"></p>
           </fieldset>
         </form>

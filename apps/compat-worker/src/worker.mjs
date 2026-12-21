@@ -97,7 +97,7 @@ async function routeRequest(request, env, ctx) {
   }
 
   if (url.pathname === "/api/support" || ["/api/operations", "/api/operations/activity"].includes(url.pathname) ||
-      ["/api/admin/operations", "/api/admin/operations/access", "/api/admin/operations/export", "/api/admin/operations/tickets"].includes(url.pathname)) {
+      ["/api/admin/operations", "/api/admin/operations/access", "/api/admin/operations/export", "/api/admin/operations/tickets", "/api/admin/operations/campaign-push"].includes(url.pathname)) {
     return handleOperations(request, env, url, ctx);
   }
 

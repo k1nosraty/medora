@@ -457,6 +457,39 @@ $("promotion-library").addEventListener("toggle", event => {
   if (event.currentTarget.open) void loadLibrary();
 });
 
+$("promotion-notify-send")?.addEventListener("click", async () => {
+  const id = currentCampaign?.id;
+  if (!id || currentCampaign?.archived) {
+    status("promotion-notify-status", "اول کمپین را ذخیره کنید.", true);
+    return;
+  }
+  const title = $("promotion-notify-title").value.trim();
+  const body = $("promotion-notify-body").value.trim();
+  if (!title || !body) {
+    status("promotion-notify-status", "عنوان و متن کوتاه اعلان را وارد کنید.", true);
+    return;
+  }
+  if (!window.confirm(t("این اعلان یک بار برای همهٔ دستگاه‌های فعال ارسال شود؟"))) return;
+  const sendButton = $("promotion-notify-send");
+  sendButton.disabled = true;
+  status("promotion-notify-status", "در حال ارسال…");
+  try {
+    const response = await accountTransport("/api/admin/operations/campaign-push", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, title, body })
+    });
+    if (response.status === 409) status("promotion-notify-status", "اعلان این کمپین قبلاً ارسال شده است.", true);
+    else if (response.status === 503) status("promotion-notify-status", "ارسال اعلان موقتاً متوقف است.", true);
+    else if (!response.ok) status("promotion-notify-status", "ارسال اعلان انجام نشد.", true);
+    else status("promotion-notify-status", "اعلان در صف ارسال قرار گرفت.");
+  } catch {
+    status("promotion-notify-status", "ارسال اعلان انجام نشد.", true);
+  } finally {
+    sendButton.disabled = false;
+  }
+});
+
 
 {
   const access = await accountTransport("/api/admin/operations/access").then(response => response.ok ? response.json() : null).catch(() => null);

@@ -9,7 +9,7 @@ const names = { dose: "دارو", water: "آب", routine: "روتین", appointm
 const outcomes = { accepted: "پذیرفته‌شده", rejected: "ردشده", failed: "خطای ارسال", gone: "اشتراک منقضی", expired: "مهلت گذشته" };
 const actions = { account_removed: "حذف حساب", sessions_revoked: "خروج از نشست‌ها", operations_updated: "ویرایش اطلاعیه یا قابلیت‌ها",
   ticket_updated: "به‌روزرسانی گزارش پشتیبانی", campaign_updated: "ویرایش کمپین", campaign_archived: "آرشیو کمپین",
-  campaign_removed: "حذف کمپین" };
+  campaign_removed: "حذف کمپین", campaign_notified: "ارسال اعلان کمپین" };
 function metricLabel(metric) {
   const [kind, key, status] = metric.split(":");
   if (kind === "push") return t(names[key] ?? key) + " · " + t(outcomes[status] ?? status);

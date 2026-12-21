@@ -416,5 +416,18 @@ export default {
   "حساب‌های پشتیبانی: {0}": "Support accounts: {0}",
   "متن اطلاعیه، تاریخ‌ها و درصدها را بررسی کنید.": "Check the announcement text, dates, and percentages.",
   "نسخهٔ سرویس: {0}": "Service version: {0}",
+  "اعلان (Push) اختیاری برای این کمپین": "Optional push notification for this campaign",
+  "عنوان اعلان": "Notification title",
+  "متن کوتاه اعلان": "Short notification message",
+  "ارسال اعلان برای همه": "Send notification to everyone",
+  "ارسال اعلان کمپین": "Campaign notification sent",
+  "اول کمپین را ذخیره کنید.": "Save the campaign first.",
+  "عنوان و متن کوتاه اعلان را وارد کنید.": "Enter both a notification title and a short message.",
+  "این اعلان یک بار برای همهٔ دستگاه‌های فعال ارسال شود؟": "Send this notification once to all active devices?",
+  "در حال ارسال…": "Sending…",
+  "اعلان در صف ارسال قرار گرفت.": "Notification queued for delivery.",
+  "اعلان این کمپین قبلاً ارسال شده است.": "A notification for this campaign has already been sent.",
+  "ارسال اعلان موقتاً متوقف است.": "Push notifications are temporarily paused.",
+  "ارسال اعلان انجام نشد.": "Could not send notification.",
 
 };
