@@ -14,7 +14,7 @@ import { fitDialogToViewport } from "../../../product-assets/public/medication/s
 import { setPressed } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import type { CareState, FamilyView } from "../productState";
 import type { installDeletion } from "../DeleteConfirmation";
-import { PlanDayCard, PlanOptions, Icon } from "../PlanCard";
+import { CareActionButton, PlanDayCard, PlanOptions } from "../PlanCard";
 import { clearFeature, mountCard, paintFeature } from "../renderer";
 import { RoutineArtwork, RoutineEditor } from "./RoutineEditor";
 import { RoutineLog } from "./RoutineLog";
@@ -303,9 +303,9 @@ export function installRoutines({
     if (!summaryOnly && view) {
       if (!manage && !readOnly && !completed && view.canRecord("routine", day))
         action = (
-          <button
-            type="button"
-            className="secondary care-record-action"
+          <CareActionButton
+            pending
+            featured={featured}
             onClick={() =>
               view.record({
                 kind: "routine",
@@ -316,9 +316,8 @@ export function installRoutines({
               })
             }
           >
-            {featured && <Icon name="check" />}
             {t(entry.mode === "done" ? "ثبت انجام" : "ثبت پیشرفت")}
-          </button>
+          </CareActionButton>
         );
     } else if (!summaryOnly) {
       if (manage) action = <PlanOptions label={menu}>{edit(plan)}</PlanOptions>;
@@ -334,20 +333,19 @@ export function installRoutines({
             ? t(completed ? "برگشت ثبت {0}" : "انجام دادم، {0}", entry.name)
             : t("ui.log-progress-for-value", entry.name);
         const logAction = writable && (
-          <button
-            type="button"
-            className={"secondary" + (!completed ? " care-record-action" : "")}
-            aria-pressed={entry.mode === "done" ? completed : undefined}
-            aria-label={label}
+          <CareActionButton
+            pending={!completed}
+            featured={featured}
+            pressed={entry.mode === "done" ? completed : undefined}
+            label={label}
             onClick={async () => {
               if (entry.mode !== "done") openLog(activity);
               else if (await saveLog(activity, !completed))
                 focusLogAction(entry.id);
             }}
           >
-            {featured && !completed && <Icon name="check" />}
             {logLabel}
-          </button>
+          </CareActionButton>
         );
         if (plan && (dayCard || !readOnly)) {
           const options = (

@@ -15,11 +15,6 @@
 .medora .visit-panel-row .badge { justify-self: start; }
 .medora .visit-panel-row .visit-next-label { color: var(--pill-ink); font-weight: 750; }
 .medora .visit-panel-row > button { min-block-size: 2.75rem; padding: .2rem .42rem; font-size: .78rem; }
-.medora :is(.dose-card, .visit-card, .routine-row):not(.day-card) .care-record-action {
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--dock-active) 52%, transparent);
-  color: var(--action);
-}
 .visit-when, .medora .fields.plan-dates, .slot-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

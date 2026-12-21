@@ -10,6 +10,41 @@ export function Icon({ name }: { name: string }) {
   );
 }
 
+export function CareActionButton({
+  pending = false,
+  featured = false,
+  disabled = false,
+  pressed,
+  label,
+  focusKey,
+  onClick,
+  children,
+}: {
+  pending?: boolean | undefined;
+  featured?: boolean | undefined;
+  disabled?: boolean | undefined;
+  pressed?: boolean | undefined;
+  label?: string | undefined;
+  focusKey?: string | undefined;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={"secondary" + (pending ? " care-record-action" : "")}
+      data-focus-key={focusKey}
+      aria-pressed={pressed}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {featured && pending && <Icon name="check" />}
+      {children}
+    </button>
+  );
+}
+
 export function PlanArtwork({
   id,
   color,

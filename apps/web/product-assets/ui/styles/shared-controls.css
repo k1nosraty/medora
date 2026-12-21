@@ -116,7 +116,7 @@ html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale:
 .medora .plan-panel-actions { display: grid; justify-items: end; gap: .2rem; min-inline-size: 0; max-inline-size: 6rem; }
 .medora .plan-panel-actions > .day-card-more { inline-size: auto; block-size: auto; }
 .medora .plan-panel-actions > .day-card-more > summary { inline-size: 2.75rem; color: var(--pill-ink); }
-.medora .plan-panel-actions > button {
+.medora :is(.day-card .day-card-actions, .plan-panel-actions) > button {
   display: grid;
   place-items: center;
   min-inline-size: 0;
@@ -125,7 +125,7 @@ html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale:
   border: 0;
   border-radius: .8rem;
   background: color-mix(in srgb, var(--panel) 65%, transparent);
-  color: var(--day-ink, var(--pill-ink, var(--ink)));
+  color: var(--action);
   font-size: .76rem;
   font-weight: 720;
   line-height: 1.2;
@@ -133,8 +133,8 @@ html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale:
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.medora .plan-panel-actions > .care-record-action {
-  background: color-mix(in srgb, var(--panel) 78%, var(--day-paint, var(--pill-base, var(--action))));
+.medora :is(.day-card .day-card-actions, .plan-panel-actions) > .care-record-action {
+  background: color-mix(in srgb, var(--panel) 78%, var(--action));
   box-shadow: inset 0 1px 0 var(--glass-glint);
 }
 @container (max-width: 16rem) {

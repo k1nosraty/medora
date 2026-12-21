@@ -8,7 +8,7 @@ import {
   type createCareIndex,
 } from "@medora/domain/browser/care-index";
 import { timeZoneCity } from "../../../product-assets/public/medication/shared/ui/time-zone-picker.js";
-import { Icon, PlanDayCard, PlanOptions } from "../PlanCard";
+import { CareActionButton, PlanDayCard, PlanOptions } from "../PlanCard";
 import { clearFeature, mountCard, paintFeature } from "../renderer";
 import type { CareState, FamilyView } from "../productState";
 import type { installDeletion } from "../DeleteConfirmation";
@@ -243,9 +243,9 @@ export function installAppointments(options: VisitOptions) {
           <>
             {hasNotes && <PlanOptions label={label}>{notes}</PlanOptions>}
             {canRecord && (
-              <button
-                className="secondary care-record-action"
-                type="button"
+              <CareActionButton
+                pending
+                featured={featured}
                 onClick={() =>
                   view.record({
                     kind: "visit",
@@ -255,26 +255,22 @@ export function installAppointments(options: VisitOptions) {
                   })
                 }
               >
-                {featured && <Icon name="check" />}
                 {t("ثبت حضور")}
-              </button>
+              </CareActionButton>
             )}
           </>
         );
     } else if (actionable) {
       const canAttend = !visit.cancelled && local.day <= today();
       const attendance = canAttend && (
-        <button
-          className={
-            "secondary" + (!visit.completed ? " care-record-action" : "")
-          }
-          type="button"
-          aria-pressed={Boolean(visit.completed)}
+        <CareActionButton
+          pending={!visit.completed}
+          featured={featured}
+          pressed={Boolean(visit.completed)}
           onClick={() => attend(visit)}
         >
-          {featured && !visit.completed && <Icon name="check" />}
           {visit.completed ? t("ui.undo-attendance") : t("حضور یافتم")}
-        </button>
+        </CareActionButton>
       );
       const menu = (
         <PlanOptions label={label}>

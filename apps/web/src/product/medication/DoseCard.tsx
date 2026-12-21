@@ -15,6 +15,7 @@ import {
   t,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import type { FamilyView } from "../productState";
+import { CareActionButton } from "../PlanCard";
 import { MedicineArt, medicineColor } from "./MedicineArt";
 import {
   doseStates,
@@ -152,16 +153,15 @@ export function DoseContents({
     dose.status === "taken" ? "ui.edit-intake" : "ui.mark-as-taken",
   );
   const taken = (
-    <button
-      className={"secondary" + (unresolved ? " care-record-action" : "")}
-      type="button"
-      data-focus-key={featured && unresolved ? "day-focus-record" : undefined}
+    <CareActionButton
+      pending={unresolved}
+      featured={featured}
+      focusKey={featured && unresolved ? "day-focus-record" : undefined}
       disabled={pending}
       onClick={() => void record("taken")}
     >
-      {featured && unresolved && <Icon name="check" />}
       {takenLabel}
-    </button>
+    </CareActionButton>
   );
   const snooze = (prominent: boolean) => (
     <button
@@ -288,10 +288,10 @@ export function DoseContents({
       view.canRecord("medicine", dose.day)
     ) {
       actions = (
-        <button
-          type="button"
-          className="secondary care-record-action"
-          data-focus-key={featured ? "day-focus-record" : undefined}
+        <CareActionButton
+          pending
+          featured={featured}
+          focusKey={featured ? "day-focus-record" : undefined}
           onClick={() =>
             view.record({
               kind: "medicine",
@@ -304,9 +304,8 @@ export function DoseContents({
             })
           }
         >
-          {featured && <Icon name="check" />}
           {t("ui.log-dose")}
-        </button>
+        </CareActionButton>
       );
     }
   } else if (
