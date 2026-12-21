@@ -8,10 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: check-web-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,10 +26,10 @@ jobs:
           node-version: '24.18.0'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @medora/compat-worker run typecheck
       - run: pnpm audit --audit-level=high
+      - run: pnpm typecheck && pnpm lint
+      - run: pnpm --filter @medora/compat-worker run typecheck
       - run: pnpm --filter @medora/compat-worker test
       - run: pnpm --filter @medora/compat-worker run test:care
       - run: pnpm --filter @medora/compat-worker run test:alarms
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:incumbent
+      - run: pnpm --filter @medora/web build

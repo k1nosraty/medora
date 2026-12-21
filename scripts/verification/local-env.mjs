@@ -10,6 +10,7 @@ writeFileSync(
     "MEDORA_STORAGE_SECRET=" + secret(),
     "MEDORA_CODE_KEY=" + secret(),
     "MEDORA_MAIL_KEY=" + secret(),
+    "MEDORA_PUBLIC_ORIGIN=http://127.0.0.1:8808",
     "MEDORA_PASSWORD_KEYS='" + JSON.stringify({ legacy: secret() }) + "'",
     "",
   ].join("\n"),

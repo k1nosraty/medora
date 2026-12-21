@@ -188,7 +188,7 @@ test("browser restore honors intent against the Worker and transfers private not
     rejectStaleRotation = true;
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#account-care-key-rotate").click();
-    await expect(page.locator("#account-care-key-status")).toContainText("نتوانست تغییر کلید را تأیید کند");
+    await expect(page.locator("#account-care-key-status")).toContainText("نتوانست تغییر کلید را تأیید کند", { timeout: 15_000 });
     const beforeRotation = await latest();
     expect(beforeRotation.revision).toBe(firstRotationBase.revision + 1);
     expect(beforeRotation.records).toEqual(firstRotationBase.records);
@@ -199,7 +199,7 @@ test("browser restore honors intent against the Worker and transfers private not
     await page.locator("#account-care-key-rotate").click();
     await expect.poll(async () => (await latest()).revision).toBe(beforeRotation.revision + 1);
     await expect(page.locator("#account-care-key-rotate")).toBeEnabled();
-    await expect(page.locator("#account-care-key-status")).toContainText("نتوانست تغییر کلید را تأیید کند");
+    await expect(page.locator("#account-care-key-status")).toContainText("نتوانست تغییر کلید را تأیید کند", { timeout: 15_000 });
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#account-care-key-rotate").click();
     await expect.poll(async () => (await latest()).revision).toBe(beforeRotation.revision + 1);

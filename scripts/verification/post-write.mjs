@@ -69,6 +69,7 @@ export async function verifyPostWrite({
       PATH: process.env.PATH,
       DATABASE_URL: url,
       HOST: "127.0.0.1",
+      PUBLIC_ORIGIN: origin,
       MEDORA_LEGACY_WRITES_FENCED: "true",
       EMAIL_SESSION_KEY: legacyKey,
       ADMIN_EMAIL: expected.people[1].credential[2],

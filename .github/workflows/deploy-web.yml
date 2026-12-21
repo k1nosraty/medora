@@ -11,15 +11,11 @@ concurrency:
   group: medora-web-production
   cancel-in-progress: false
 
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
 jobs:
   verify:
-    uses: ./.github/workflows/rebuild.yml
-    with:
-      publish_web_artifact: true
-
-  deploy:
-    needs: verify
-    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,24 +27,70 @@ jobs:
         with:
           node-version: '24.18.0'
           cache: pnpm
-      - name: Install deployment tools
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod --audit-level=high
+      - run: pnpm typecheck && pnpm lint
+      - run: pnpm test
+      - run: pnpm test:compat
+      - run: pnpm --filter @medora/web build
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - run: pnpm test:product --project=chromium --reporter=list,github
+      - run: pnpm test:e2e --project=chromium --reporter=list,github
+      - name: Build web checksum manifest
+        shell: bash
         run: |
-          pnpm install --frozen-lockfile
-          pnpm audit --audit-level=high
+          mkdir -p dist
+          grep -Fq "name=\"medora-release\" content=\"$GITHUB_SHA\"" apps/web/dist/medication/index.html
+          (cd apps/web/dist && find . -type f | sort | xargs sha256sum) > dist/medora-web.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medora-web-checksums
+          path: dist/medora-web.sha256
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medora-react-web
+          path: apps/web/dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    needs: verify
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+          cache: pnpm
+      - name: Install deployment tools
+        run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v4
         with:
           name: medora-react-web
           path: apps/web/dist
       - uses: actions/download-artifact@v4
         with:
-          name: release-manifest
+          name: medora-web-checksums
           path: dist
       - name: Check the verified React files for this commit
         shell: bash
         run: |
-          jq -e --arg sha "$GITHUB_SHA" '.commit == $sha and (.web | length > 0)' dist/release-manifest.json
-          jq -r '.web[] | "\(.sha256)  \(.name)"' dist/release-manifest.json > "$RUNNER_TEMP/medora-web.sha256"
-          (cd apps/web/dist && sha256sum --quiet -c "$RUNNER_TEMP/medora-web.sha256")
+          (cd apps/web/dist && sha256sum --quiet -c "$GITHUB_WORKSPACE/dist/medora-web.sha256")
           grep -Fq "name=\"medora-release\" content=\"$GITHUB_SHA\"" apps/web/dist/medication/index.html
       - name: Publish to Cloudflare Workers
         env:

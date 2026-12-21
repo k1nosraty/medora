@@ -1,14 +1,5 @@
 name: Verify Medora rebuild
 on:
-  workflow_call:
-    inputs:
-      publish_web_artifact:
-        description: Provide the verified React assets to the deployment job
-        type: boolean
-        default: false
-  pull_request:
-  push:
-    branches: ['codex/medora-2-full-rebuild']
   workflow_dispatch:
     inputs:
       archive_candidate:
