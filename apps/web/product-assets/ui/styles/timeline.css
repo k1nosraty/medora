@@ -77,18 +77,23 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
 .medora .timeline-sort {
   display: inline-flex;
   align-items: center;
-  gap: .25rem;
+  gap: .3rem;
   flex: none;
   margin: 0;
-  padding-inline-start: .55rem;
-  border-radius: .8rem;
+  padding-inline: .65rem .45rem;
+  border-radius: 999px;
   background: var(--dock-active);
   color: var(--action);
+  white-space: nowrap;
 }
-.medora .timeline-sort svg { inline-size: .95rem; block-size: .95rem; }
-.medora #timeline-order {
-  min-block-size: 2.5rem;
-  padding: 0 .4rem;
+.medora .timeline-sort svg { flex: none; inline-size: .95rem; block-size: .95rem; }
+.medora .timeline-sort select#timeline-order {
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: auto;
+  min-inline-size: 0;
+  min-block-size: 2.35rem;
+  padding: 0 .35rem;
   border: 0;
   background-color: transparent;
   background-image: none;
@@ -97,6 +102,7 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
   font-weight: 700;
   white-space: nowrap;
 }
+.medora .timeline-sort select#timeline-order::picker-icon { display: none; }
 .medora :is(#app, .gallery) .compact-card-list { display: grid; gap: .55rem; }
 .medora .daily-sheet .timeline article::before {
   content: "";

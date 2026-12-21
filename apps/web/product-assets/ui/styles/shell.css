@@ -66,19 +66,21 @@ html { scroll-padding-block-end: max(5.75rem, env(safe-area-inset-bottom)); }
   position: fixed;
   z-index: 2;
   inset-inline: 0;
-  inset-block-end: max(.55rem, env(safe-area-inset-bottom));
-  inline-size: min(calc(100% - 2rem), 15rem);
+  inset-block-end: max(.5rem, env(safe-area-inset-bottom));
+  inline-size: min(calc(100% - 2rem), 14.75rem);
   margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(3rem, max(48px, 18vw)) minmax(0, 1fr);
-  gap: .14rem;
-  padding: .18rem;
+  gap: .12rem;
+  padding: .15rem;
+  overflow: hidden;
   border: 1px solid var(--glass-rim);
-  border-radius: 2.3rem;
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: inset 0 1px 1px var(--glass-glint), 0 .45rem 1.4rem var(--glass-shadow);
+  border-radius: 999px;
+  clip-path: inset(0 round 999px);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 1px var(--glass-glint), 0 .35rem 1.1rem var(--glass-shadow);
 }
 .medora .dock button {
   min-block-size: 2.75rem;
