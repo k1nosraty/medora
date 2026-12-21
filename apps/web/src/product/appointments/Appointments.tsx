@@ -273,9 +273,7 @@ export function installAppointments(options: VisitOptions) {
           onClick={() => attend(visit)}
         >
           {featured && !visit.completed && <Icon name="check" />}
-          {visit.completed
-            ? t("ui.undo-attendance")
-            : t(day ? "حضور یافتم" : "ثبت حضور")}
+          {visit.completed ? t("ui.undo-attendance") : t("حضور یافتم")}
         </button>
       );
       const menu = (

@@ -327,26 +327,11 @@ export function installRoutines({
         const writable = !readOnly && day <= today() && Boolean(plan);
         const logLabel =
           entry.mode === "done"
-            ? t(
-                completed
-                  ? dayCard
-                    ? "برگشت ثبت"
-                    : "انجام شد"
-                  : dayCard
-                    ? "انجام دادم"
-                    : "ثبت انجام",
-              )
+            ? t(completed ? "برگشت ثبت" : "انجام دادم")
             : t(completed ? "ui.edit-progress" : "ui.log-progress");
         const label =
           entry.mode === "done"
-            ? t(
-                completed
-                  ? "برگشت ثبت {0}"
-                  : dayCard
-                    ? "انجام دادم، {0}"
-                    : "ثبت انجام {0}",
-                entry.name,
-              )
+            ? t(completed ? "برگشت ثبت {0}" : "انجام دادم، {0}", entry.name)
             : t("ui.log-progress-for-value", entry.name);
         const logAction = writable && (
           <button
