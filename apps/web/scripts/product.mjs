@@ -121,8 +121,6 @@ try {
   // Vite built the isolated journal first. Move only the product's known assets.
   const includeDesign = process.env.MEDORA_INCLUDE_DESIGN === "true";
   for (const name of await readdir(staging)) {
-    // Decision #3: remove legacy /pilot/ diagnostic tool from production dist/.
-    if (name === "pilot" || name === "pilot.js") continue;
     // Decision #4: gate the public /design/ gallery behind MEDORA_INCLUDE_DESIGN=true,
     // while keeping required runtime artwork directories (matte-3d, optical-glass).
     if (name === "design" && !includeDesign) {

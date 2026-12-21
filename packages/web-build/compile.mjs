@@ -11,8 +11,7 @@ export async function copyWebResources(publicDir) {
   const web = new URL("../../apps/web/", import.meta.url);
   const domain = new URL("../domain/src/", import.meta.url);
   await Promise.all([
-    ...["admin", "pilot", "design"].map((name) => cp(new URL(`tools/${name}/`, web), new URL(`${name}/`, publicDir), { recursive: true })),
-    cp(new URL("tools/pilot.js", web), new URL("pilot.js", publicDir)),
+    ...["admin", "design"].map((name) => cp(new URL(`tools/${name}/`, web), new URL(`${name}/`, publicDir), { recursive: true })),
     cp(new URL("browser/", domain), new URL("medication/domain/", publicDir), { recursive: true }),
     cp(new URL("crypto/", domain), new URL("medication/shared/crypto/", publicDir), { recursive: true }),
     emitArtworkPalettes(new URL("product-assets/artwork-palettes/", web), new URL("design/optical-glass/", publicDir)),

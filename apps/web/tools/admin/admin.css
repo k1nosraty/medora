@@ -63,6 +63,21 @@ html[dir="ltr"] .medora .admin select {
   background-position: right .8rem center;
 }
 .medora .admin input[type="file"] { padding: .45rem; }
+.medora .admin input[type="file"]::file-selector-button {
+  margin-inline-end: .6rem;
+  padding: .45rem .85rem;
+  border: 1px solid var(--outline);
+  border-radius: .65rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.medora .admin input[type="file"]::file-selector-button:hover {
+  border-color: var(--action);
+  color: var(--action);
+}
 .medora #admin-operations ul {
   padding-inline-start: 1.25rem;
   margin-block: .35rem .85rem;

@@ -167,7 +167,7 @@ export function installInsights({
         first = dates.monthStart(first - 1);
     paintFeature(
       get("reports-panel"),
-      <Suspense fallback={<p role="status">{t("ui.loading-medora")}</p>}>
+      <Suspense fallback={<p className="empty quiet" role="status">{t("ui.loading-medora")}</p>}>
         <Reports
           first={first}
           last={last}
