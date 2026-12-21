@@ -62,23 +62,38 @@ html { scroll-padding-block-end: max(5.75rem, env(safe-area-inset-bottom)); }
 }
 
 #app[hidden] + #app-dock { display: none; }
+#app:not([hidden]) ~ #app-dock::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: calc(5.25rem + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to top,
+    var(--stage) 0%,
+    color-mix(in srgb, var(--stage) 72%, transparent) 48%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
 .medora .dock {
   position: fixed;
   z-index: 2;
   inset-inline: 0;
-  inset-block-end: max(.45rem, env(safe-area-inset-bottom));
-  inline-size: min(calc(100% - 2rem), 14.75rem);
+  inset-block-end: max(.6rem, env(safe-area-inset-bottom));
+  inline-size: min(calc(100% - 2rem), 15.25rem);
   margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(3rem, max(48px, 18vw)) minmax(0, 1fr);
-  gap: .12rem;
-  padding: .15rem;
+  gap: .14rem;
+  padding: .18rem;
   border: 1px solid var(--glass-rim);
   border-radius: 2.3rem;
-  background: color-mix(in srgb, var(--panel) 74%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: inset 0 1px 1px var(--glass-glint), 0 .45rem 1.35rem var(--glass-shadow);
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px 1px var(--glass-glint), 0 .5rem 1.6rem var(--glass-shadow);
 }
 .medora .dock button {
   min-block-size: 2.75rem;
