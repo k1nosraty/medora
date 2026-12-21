@@ -227,6 +227,14 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
 .medora #water-summary .water-progress { inline-size: 100%; accent-color: var(--category-water-bar); }
 .medora #water-summary .quiet { margin-block: .2rem 0; }
 .medora #water-entry .water-quick { margin-block-start: .65rem; }
+@media (min-width: 34rem) {
+  .medora #water-entry .water-quick button {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: .28rem;
+  }
+}
 .medora #water-entry button { background: var(--surface-fill); color: var(--water-ink); border: 1px solid var(--accent-glass-rim); }
 .medora .water-history-entries .entry-row {
   padding: .4rem .55rem;

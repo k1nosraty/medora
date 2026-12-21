@@ -345,8 +345,9 @@ export function installSleep({
           row.end === null
             ? t("ui.sleep-in-progress")
             : t(row.kind === "main" ? "ui.sleep-main" : "ui.sleep-nap") +
-              " · " +
-              sleepDuration(sleepMinutes(row)),
+              " · \u2067" +
+              sleepDuration(sleepMinutes(row)) +
+              "\u2069",
         when:
           dates.formatDay(sleepDay(row), true) +
           " · " +
