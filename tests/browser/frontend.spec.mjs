@@ -640,7 +640,7 @@ test("notification deep links keep the requested date", async ({ page }) => {
 
 test("design gallery opens shared forms", async ({ page }) => {
   test.skip(
-    !process.env.MEDORA_INCUMBENT_BROWSER && process.env.MEDORA_INCLUDE_DESIGN !== "true",
+    process.env.MEDORA_INCLUDE_DESIGN !== "true",
     "Production dist gates /design/ gallery behind MEDORA_INCLUDE_DESIGN=true"
   );
   const errors = [];

@@ -22,8 +22,6 @@ jobs:
           - {suite: product, engine: chromium}
           - {suite: product, engine: webkit, shard: '1/2'}
           - {suite: product, engine: webkit, shard: '2/2'}
-          - {suite: incumbent, engine: chromium}
-          - {suite: incumbent, engine: webkit}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}

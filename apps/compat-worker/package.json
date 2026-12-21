@@ -14,8 +14,7 @@
     "test": "pnpm run build && node --test ../../tests/compatibility/*.test.mjs",
     "typecheck": "tsc -p jsconfig.json",
     "test:care": "node --test scripts/care-engine.check.mjs",
-    "test:alarms": "node scripts/reminder-alarm.check.mjs",
-    "test:browser": "pnpm -w run test:incumbent"
+    "test:alarms": "node scripts/reminder-alarm.check.mjs"
   },
   "dependencies": {
     "@medora/server-shared": "workspace:*",
