@@ -59,6 +59,10 @@
 .medora svg.settings-chevron { display: block; align-self: center; inline-size: .95rem; block-size: .95rem; color: var(--muted); transform: scaleX(-1); }
 html[dir="ltr"] .medora svg.settings-chevron { transform: none; }
 .medora .settings-panel { margin: 0; }
+.medora .settings-dialog, .medora .settings-dialog .sheet-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
+}
 .medora .settings-panel form { display: grid; gap: .55rem; padding: .8rem; border-radius: 1.2rem; }
 .medora .settings-panel form > label { margin-block: 0; }
 .medora .settings-panel :is(input:not([type]), input[type="password"], select) { display: block; inline-size: 100%; margin-block-start: .24rem; }

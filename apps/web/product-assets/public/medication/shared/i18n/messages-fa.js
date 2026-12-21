@@ -302,7 +302,7 @@ export default {
   "ui.reinstate-appointment": "فعال‌کردن قرار",
   "ui.cancel-appointment": "لغو قرار",
   "ui.later-appointments": "قرارهای بعدی",
-  "ui.past-and-cancelled": "گذشته و لغوشده",
+  "ui.past-and-cancelled": "گذشته و لغو‌شده",
   "ui.no-appointments-in-this-view": "در این بخش قراری ندارید.",
   "ui.show-more-appointments": "نمایش قرارهای بیشتر",
   "ui.choose-a-backup-file-no-larger-than-16-mb": "یک فایل پشتیبان با حجم حداکثر ۱۶ مگابایت انتخاب کنید.",
