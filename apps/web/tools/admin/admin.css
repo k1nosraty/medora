@@ -51,14 +51,18 @@
 .medora .admin select {
   appearance: none;
   -webkit-appearance: none;
+  display: inline-block;
   min-block-size: 3rem;
+  block-size: 3rem;
   line-height: 1.4;
   padding-inline: .85rem 2.35rem;
+  background-color: var(--field);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a5a70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-size: 1rem 1rem;
   background-position: left .8rem center;
 }
+.medora .admin select::picker-icon { display: none; }
 html[dir="ltr"] .medora .admin select {
   background-position: right .8rem center;
 }
