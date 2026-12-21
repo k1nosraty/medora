@@ -12,7 +12,6 @@
   #plans { grid-auto-columns: min(48%, 23rem); }
   .report-cards { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; }
   .medora .report-cards .water { grid-row: span 2; }
-  .medora .report-cards .visit { grid-column: 1 / -1; }
   #calendar-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   .medora #calendar-panel > section { margin-block: 0; }
   .calendar-agenda-head { margin-block-start: 0; }

@@ -79,6 +79,7 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
   align-items: center;
   gap: .3rem;
   flex: none;
+  block-size: 2.35rem;
   margin: 0;
   padding-inline: .65rem .45rem;
   border-radius: 999px;
@@ -86,13 +87,15 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
   color: var(--action);
   white-space: nowrap;
 }
-.medora .timeline-sort svg { flex: none; inline-size: .95rem; block-size: .95rem; }
+.medora .timeline-sort svg { display: block; flex: none; align-self: center; inline-size: .95rem; block-size: .95rem; }
 .medora .timeline-sort select#timeline-order {
   appearance: none;
   -webkit-appearance: none;
   inline-size: auto;
   min-inline-size: 0;
-  min-block-size: 2.35rem;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
   padding: 0 .35rem;
   border: 0;
   background-color: transparent;
@@ -100,6 +103,7 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
   color: inherit;
   font-size: .76rem;
   font-weight: 700;
+  line-height: 2.35rem;
   white-space: nowrap;
 }
 .medora .timeline-sort select#timeline-order::picker-icon { display: none; }
