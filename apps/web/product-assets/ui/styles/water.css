@@ -64,6 +64,7 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
 .water-glass[data-level="4"] .water-liquid-layer { transform: translateY(66px); }
 .water-glass[data-level="4"] { filter: drop-shadow(0 6px 14px color-mix(in srgb, #4ea4eb 34%, transparent)); }
 .water-glass:is([data-level="1"], [data-level="2"], [data-level="3"], [data-level="4"]) .water-liquid-surface { opacity: 1; }
+.water-glass-sheen { mix-blend-mode: screen; }
 .water-icon-matte { display: none; }
 .medora[data-finish="matte"] .water-icon-glass { display: none; }
 .medora[data-finish="matte"] .water-icon-matte { display: inline; }

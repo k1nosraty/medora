@@ -856,16 +856,16 @@ test("the medicine editor keeps a changed draft when dismissal is declined", asy
   await page.locator("#quick-dialog [data-open-medication]").click();
   await page.locator("#name").fill("Synthetic medicine draft");
   await page.locator("#editor-next").click();
-  page.once("dialog", async dialog => {
-    expect(dialog.message()).toContain("unsaved changes");
-    await dialog.dismiss();
-  });
   await page.keyboard.press("Escape");
+  await expect(page.locator("#confirm-dialog")).toBeVisible();
+  await expect(page.locator("#confirm-message")).toContainText("unsaved changes");
+  await page.locator("#confirm-cancel").click();
   await expect(page.locator("#medication-dialog")).toBeVisible();
   await page.locator("#editor-back").click();
   await expect(page.locator("#name")).toHaveValue("Synthetic medicine draft");
-  page.once("dialog", dialog => dialog.accept());
   await page.locator("#editor-close").click();
+  await expect(page.locator("#confirm-dialog")).toBeVisible();
+  await page.locator("#confirm-accept").click();
   await expect(page.locator("#medication-dialog")).toBeHidden();
 });
 
@@ -1210,8 +1210,9 @@ test("cycle bulk history exports and restores as a separate encrypted file", asy
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/\.medoracycle$/);
   await expect(page.locator("#cycle-backup-dialog")).toBeHidden();
-  page.once("dialog", dialog => dialog.accept());
   await page.locator("#cycle-private-delete").click();
+  await expect(page.locator("#confirm-dialog")).toBeVisible();
+  await page.locator("#confirm-accept").click();
   await expect(page.locator("#cycle-history article")).toHaveCount(0);
   await page.locator("#cycle-private-import-file").setInputFiles(await file.path());
   await page.locator("#cycle-backup-password").fill("separate-cycle-test-password");

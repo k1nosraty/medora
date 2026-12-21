@@ -83,11 +83,11 @@ export function WaterGlass({
             />
           </g>
           <image
+            className="water-glass-sheen"
             href="/design/optical-glass/water.webp"
             width="256"
             height="256"
             opacity=".26"
-            style={{ mixBlendMode: "screen" }}
           />
           <path
             d="M54 62 L67 188"

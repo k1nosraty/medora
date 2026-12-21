@@ -186,8 +186,9 @@ test("browser restore honors intent against the Worker and transfers private not
     expect(denied.status).toBe(422);
     await page.locator("#account-care-key").fill(rotated);
     rejectStaleRotation = true;
-    page.once("dialog", dialog => dialog.accept());
     await page.locator("#account-care-key-rotate").click();
+    await expect(page.locator("#confirm-dialog")).toBeVisible();
+    await page.locator("#confirm-accept").click();
     await expect(page.locator("#account-care-key-status")).toContainText("نتوانست تغییر کلید را تأیید کند", { timeout: 15_000 });
     const beforeRotation = await latest();
     expect(beforeRotation.revision).toBe(firstRotationBase.revision + 1);
@@ -195,13 +196,15 @@ test("browser restore honors intent against the Worker and transfers private not
     expect((await state(second)).visits.v.note).toBe(visit.note);
     await expect(page.locator("#account-sync-enable")).toBeEnabled();
     loseRotationAcknowledgement = true;
-    page.once("dialog", dialog => dialog.accept());
     await page.locator("#account-care-key-rotate").click();
+    await expect(page.locator("#confirm-dialog")).toBeVisible();
+    await page.locator("#confirm-accept").click();
     await expect.poll(async () => (await latest()).revision).toBe(beforeRotation.revision + 1);
     await expect(page.locator("#account-care-key-rotate")).toBeEnabled();
     await expect(page.locator("#account-care-key-status")).toContainText("نتوانست تغییر کلید را تأیید کند", { timeout: 15_000 });
-    page.once("dialog", dialog => dialog.accept());
     await page.locator("#account-care-key-rotate").click();
+    await expect(page.locator("#confirm-dialog")).toBeVisible();
+    await page.locator("#confirm-accept").click();
     await expect.poll(async () => (await latest()).revision).toBe(beforeRotation.revision + 1);
     await expect(page.locator("#account-care-key-status")).toContainText("کلید بازیابی عوض شد");
     const afterRotation = await latest();
@@ -218,13 +221,16 @@ test("browser restore honors intent against the Worker and transfers private not
 
     await page.locator('[data-account-shortcut="backup-settings"]').click();
     const form = page.locator("#android-restore");
-    const restore = async (mode, handleConfirmation = () => {}) => {
+    const restore = async (mode, handleConfirmation) => {
       await form.locator('input[type=file]').setInputFiles({ name: "synthetic.medora", mimeType: "application/octet-stream", buffer: Buffer.from(file) });
       await page.locator("#backup-restore-mode").selectOption(mode);
       await page.locator("#android-backup-password").fill(password);
       await page.locator("#android-backup-confirm").check();
-      handleConfirmation();
       await page.locator("#android-restore-submit").click();
+      if (handleConfirmation) {
+        await expect(page.locator("#confirm-dialog")).toBeVisible();
+        await handleConfirmation();
+      }
       await expect(page.locator("#android-restore-status")).toHaveAttribute("data-state", "success");
     };
     await restore("device");
@@ -232,14 +238,14 @@ test("browser restore honors intent against the Worker and transfers private not
     expect((await latest()).records.water).toEqual([fresh]);
     await restore("merge");
     await expect.poll(async () => (await latest()).records.water.map(row => row.id)).toEqual(["fresh", "old"]);
-    await restore("replace", () => page.once("dialog", async dialog => {
+    await restore("replace", async () => {
       const snapshot = await latest();
       const changed = { id: "newer-concurrent", day: 20002, time: "10:00", amount: 300 };
       const result = await dispatch(care, "PUT", JSON.stringify({ ...snapshot,
         records: { ...snapshot.records, water: [...snapshot.records.water, changed] } }));
       expect(result.status).toBe(200);
-      await dialog.accept();
-    }));
+      await page.locator("#confirm-accept").click();
+    });
     await expect.poll(async () => (await state(page)).accountCare?.restore?.mode).toBe("replace");
     await page.locator("#settings-dialog [data-close]").first().click();
     await page.locator(".app-bar [data-open-account]").click();
@@ -248,7 +254,9 @@ test("browser restore honors intent against the Worker and transfers private not
     await page.locator('[data-account-shortcut="backup-settings"]').click();
     const beforeReplacement = (await latest()).revision;
     loseReplacementAcknowledgement = true;
-    await restore("replace", () => page.once("dialog", dialog => dialog.accept()));
+    await restore("replace", async () => {
+      await page.locator("#confirm-accept").click();
+    });
     await expect.poll(async () => (await latest()).records.water).toEqual([old]);
     await expect.poll(async () => (await state(page)).accountCare?.restore?.mode).toBe("replace");
     await page.locator("#settings-dialog [data-close]").first().click();
@@ -295,11 +303,13 @@ test("browser restore honors intent against the Worker and transfers private not
         state.reminders = { token: "synthetic-clearing-token", revision: 3, synced: 3, enabled: false, details: true };
       });
     });
-    page.once("dialog", dialog => dialog.dismiss());
     await page.locator("#clear-device-records").click();
+    await expect(page.locator("#confirm-dialog")).toBeVisible();
+    await page.locator("#confirm-cancel").click();
     expect((await state(page)).water).toEqual([cloudEdit]);
-    page.once("dialog", dialog => dialog.accept());
     await page.locator("#clear-device-records").click();
+    await expect(page.locator("#confirm-dialog")).toBeVisible();
+    await page.locator("#confirm-accept").click();
     await expect.poll(async () => (await state(page)).water).toEqual([]);
     await expect.poll(async () => (await state(page)).reminders).toBeUndefined();
     expect(disabledReminder).toEqual({ enabled: false, revoke: true, revision: 4 });

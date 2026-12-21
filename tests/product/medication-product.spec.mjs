@@ -553,8 +553,9 @@ test("offline React medication changes survive reload and reconcile after a lost
     await createPlan(page, "Offline removal");
     await page.locator("#open-account").click();
     await expect(page.locator("#account-session")).toBeVisible();
-    page.once("dialog", (dialog) => dialog.accept());
     await page.locator("#account-sync-enable").click();
+    await expect(page.locator("#confirm-dialog")).toBeVisible();
+    await page.locator("#confirm-accept").click();
     await expect
       .poll(
         async () =>
