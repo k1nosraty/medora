@@ -79,8 +79,12 @@ function CareZone({ sync }: { sync: CareSync }) {
       </button>
       <p
         id="account-care-zone-status"
-        className="settings-message"
-        role="status"
+        className={
+          status === "ui.sync-zone-unavailable"
+            ? "settings-message error"
+            : "settings-message"
+        }
+        role={status === "ui.sync-zone-unavailable" ? "alert" : "status"}
       >
         {status && t(status)}
       </p>
@@ -199,7 +203,7 @@ export function AccountSync({
       <button
         id="account-sync-enable"
         type="button"
-        className="secondary"
+        className="block-action account-primary"
         disabled={view.running}
         onClick={() =>
           void sync.activate(() =>
@@ -229,7 +233,25 @@ export function AccountSync({
             )
           : ""}
       </p>
-      <p id="account-sync-status" className="quiet" role="status">
+      <p
+        id="account-sync-status"
+        className={
+          view.status &&
+          !["سوابق با حساب همگام شدند.", "همگام‌سازی این دستگاه متوقف شد."].includes(
+            view.status,
+          )
+            ? "quiet error"
+            : "quiet"
+        }
+        role={
+          view.status &&
+          !["سوابق با حساب همگام شدند.", "همگام‌سازی این دستگاه متوقف شد."].includes(
+            view.status,
+          )
+            ? "alert"
+            : "status"
+        }
+      >
         {view.status && t(view.status)}
       </p>
       {view.review ? (

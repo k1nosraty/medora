@@ -20,7 +20,7 @@
 #today-sleep-detail { margin: 0; font-size: .78rem; overflow-wrap: anywhere; }
 .medora [data-screen="sleep"] { inline-size: var(--today-rail-width); margin-inline: auto; display: grid; gap: .65rem; }
 .medora .sleep-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; width: 100%; }
-.medora .sleep-actions > button { min-block-size: 44px; padding-inline: .3rem; font-size: .85rem; }
+.medora .sleep-actions > button { min-block-size: 2.75rem; block-size: 2.75rem; padding-inline: .3rem; font-size: .85rem; }
 .medora #sleep-manual, .medora #sleep-start-now[hidden] + #sleep-wake-now { grid-column: 1 / -1; }
 .medora .sleep-actions .block-action { --action: #81511f; }
 .sleep-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }

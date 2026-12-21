@@ -4,10 +4,14 @@
   padding: 0;
   background: var(--panel);
   border: 1px solid var(--outline);
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
 }
 .medora #account-dialog::before { display: none; }
 .account-cover {
-  position: relative;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
   isolation: isolate;
   overflow: hidden;
   padding: 1.05rem 1.2rem .9rem;
@@ -88,20 +92,93 @@
   .account-mark { display: none; }
   .account-cover h2 { padding-inline-end: 3rem; }
 }
-.medora .account-sync { margin-block: .45rem; padding: .65rem; border: 1px solid var(--outline); border-radius: 1rem; }
-.medora .account-sync p { margin-block: .25rem; }
-.medora .account-sync button { margin-block-start: .3rem; }
+.medora .account-sync {
+  display: grid;
+  gap: .5rem;
+  margin-block: .45rem;
+  padding: .8rem;
+  border: 1px solid var(--outline);
+  border-radius: 1.1rem;
+  background: var(--stage);
+}
+.medora .account-sync p { margin: 0; line-height: 1.55; }
+.medora .account-sync details {
+  padding: .2rem .65rem;
+  border: 1px solid var(--outline);
+  border-radius: .9rem;
+  background: var(--panel);
+}
+.medora .account-sync summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-block-size: 2.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.medora .account-sync summary::-webkit-details-marker { display: none; }
+.medora .account-sync summary::after {
+  content: "";
+  inline-size: .5rem;
+  block-size: .5rem;
+  flex: none;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform .18s ease;
+}
+.medora .account-sync details[open] > summary::after { transform: rotate(-135deg); }
+.medora .account-sync label { display: block; margin-block: .45rem .25rem; font-weight: 650; }
+.medora .account-sync input { display: block; inline-size: 100%; margin-block-start: .25rem; }
+.medora .account-sync button { min-block-size: 2.75rem; margin-block-start: .3rem; }
+.medora .account-sync details > button.secondary { inline-size: 100%; }
+.medora #account-care-key-reveal { justify-self: start; min-block-size: 2.75rem; padding-inline: .35rem; }
+.medora #account-care-zone-save { inline-size: 100%; }
+.medora #account-dialog .secondary,
+.medora #account-dialog .block-action,
+.medora #account-dialog .account-modes button,
+.medora #account-dialog #open-admin {
+  min-block-size: 2.75rem;
+}
+.medora #account-dialog #open-admin {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: 100%;
+  box-sizing: border-box;
+  font-weight: 700;
+  text-decoration: none;
+}
+.medora .account-sync .settings-message.error,
+.medora #account-sync-status.error {
+  margin-block-start: .25rem;
+  padding: .45rem .65rem;
+  border-radius: .75rem;
+  background: var(--error-bg);
+  color: var(--error);
+}
 .medora #account-care-zone-picker { border: 0; padding: 0; margin: .45rem 0; min-inline-size: 0; }
-.account-identity { display: flex; align-items: center; gap: .65rem; padding: .55rem .7rem; border-radius: 1rem; background: var(--surface-fill); border: 1px solid var(--surface-edge); }
+.account-identity { display: flex; align-items: center; gap: .65rem; padding: .6rem .75rem; border-radius: 1rem; background: var(--surface-fill); border: 1px solid var(--surface-edge); }
 .account-identity bdi { display: block; color: var(--muted); font-size: .84rem; }
 .account-avatar { display: grid; place-items: center; flex: 0 0 2.75rem; aspect-ratio: 1; border-radius: 50%; background: var(--dock-active); color: var(--action); font-weight: 800; }
 .account-sync-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem; }
-#account-sync-badge { border-radius: 2rem; background: var(--stage); color: var(--muted); padding: .1rem .45rem; font-size: .75rem; }
-#account-sync-badge[data-enabled="true"] { background: var(--dock-active); color: var(--action); }
+#account-sync-badge { border-radius: 2rem; background: var(--panel); border: 1px solid var(--outline); color: var(--muted); padding: .15rem .55rem; font-size: .75rem; font-weight: 650; }
+#account-sync-badge[data-enabled="true"] { background: var(--dock-active); border-color: transparent; color: var(--action); }
 #account-sync-status:empty { display: none; }
-.account-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
-.medora .account-shortcuts button { display: flex; justify-content: center; align-items: center; gap: .3rem; padding-inline: .2rem; }
+.account-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.medora .account-shortcuts button { display: flex; justify-content: center; align-items: center; gap: .3rem; min-block-size: 2.75rem; padding-inline: .35rem; }
 .medora .account-shortcuts svg { inline-size: 1rem; block-size: 1rem; }
+.medora #email-logout {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 35%, var(--outline));
+}
+.medora #email-logout:hover { background: var(--error-bg); }
+.medora #account-session .buttons { display: grid; gap: .45rem; }
+.medora #account-session .buttons > * { margin: 0; }
 
 #account-sync-review h4 { margin-block: .5rem .15rem; }
 #account-sync-differences > div {

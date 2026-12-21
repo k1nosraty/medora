@@ -69,7 +69,7 @@ export function renderSleepHistory(host: HTMLElement, entries: Night[]) {
             </button>
             <button
               type="button"
-              className="text-button"
+              className="text-button danger-link"
               onClick={night.actions.remove}
             >
               {night.actions.removeLabel}

@@ -208,7 +208,10 @@ export function createCareSync({ reload, remindersChanged, readCare = accessCare
         const snapshot = normalizePrivateCare(deviceOnly ? withoutCycle(fullSnapshot) : fullSnapshot);
         const result = mergeCare(deviceOnly ? withoutCycle(restored ?? original) : restored ?? original, snapshot,
           deviceOnly ? withoutCycle(confirmed.records) : confirmed.records, choose);
-        edited = !same(result, mergeCare(null, confirmed.records, null));
+        edited = !same(
+          result,
+          mergeCare(null, deviceOnly ? withoutCycle(confirmed.records) : confirmed.records, null),
+        );
         changed = !same(result, mergeCare(null, snapshot, null));
         linkChanged = !current?.enabled || current.sessionValid === false || current.owner !== remote.owner;
         if (changed) {
