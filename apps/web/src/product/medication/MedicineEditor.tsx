@@ -231,7 +231,7 @@ export function MedicineEditor({
           }
           width={256}
           height={256}
-          loading="lazy"
+          decoding="async"
           alt=""
         />
         <h2 id="editor-title">

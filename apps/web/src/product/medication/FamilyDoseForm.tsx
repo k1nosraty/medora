@@ -79,7 +79,6 @@ export function FamilyDoseForm({
           width={256}
           height={256}
           decoding="async"
-          loading="lazy"
           src={artworkPath("bottle", document.body.dataset.finish, undefined)}
           alt=""
         />

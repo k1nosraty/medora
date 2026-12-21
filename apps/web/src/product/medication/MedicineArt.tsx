@@ -49,7 +49,6 @@ export function MedicineArt({
         width={256}
         height={256}
         decoding="async"
-        loading="lazy"
         alt=""
         style={filter ? { filter } : undefined}
         onError={(event) => {

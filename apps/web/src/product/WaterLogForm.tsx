@@ -138,7 +138,7 @@ export function WaterLogForm({
           src="/design/optical-glass/water.webp"
           width={256}
           height={256}
-          loading="lazy"
+          decoding="async"
           alt=""
         />
         <h2 id="water-dialog-title">

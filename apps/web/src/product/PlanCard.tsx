@@ -15,7 +15,7 @@ export function PlanArtwork({
   color,
   fallback,
   className,
-  eager = false,
+  eager = true,
 }: {
   id: string;
   color?: string | undefined;
