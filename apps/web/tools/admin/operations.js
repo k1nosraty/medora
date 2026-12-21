@@ -53,16 +53,17 @@ export async function loadOperations() {
   $("operations-activity").replaceChildren();
   $("operations-storage").replaceChildren();
   try {
-    const { notice, flags, configured, counters, audit, activity = [], storage = {} } = await api("");
+    const { notice, flags, configured, counters, audit, activity = [], storage = {}, version } = await api("");
     for (const [name, value] of Object.entries({ title: notice?.title, message: notice?.message,
       start: local(notice?.start), end: local(notice?.end) })) form.elements[name].value = value ?? "";
     for (const name of audienceNames) audience(name, flags[name]);
     form.elements.enabled.checked = notice?.enabled ?? false;
     $("operations-config").textContent = [
+      version ? t("نسخهٔ سرویس: {0}", version.slice(0, 7)) : "",
       t(configured.push ? "ارسال Push پیکربندی شده است." : "ارسال Push پیکربندی نشده است."),
       t(configured.email ? "ارسال ایمیل پیکربندی شده است." : "ارسال ایمیل پیکربندی نشده است."),
       t("حساب‌های پشتیبانی: {0}", configured.supportAccounts)
-    ].join(" · ");
+    ].filter(Boolean).join(" · ");
     $("operations-metrics").replaceChildren(...counters.filter(row => row.metric !== "activity:open").map(row => element("li",
       metricLabel(row.metric) + " · " + new Intl.NumberFormat(locale).format(row.count))));
     if (!counters.length) $("operations-metrics").append(element("li", t("هنوز آماری ثبت نشده است.")));

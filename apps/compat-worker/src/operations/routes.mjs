@@ -83,7 +83,7 @@ export async function handleOperations(request, env, url, ctx) {
   if (path !== "/api/admin/operations") return result({ error: "not_found" }, 404);
   if (method === "GET") {
     const [dashboard, promotions, accounts] = await Promise.all([store.dashboard(), promotion.getStorageSize(), credentials.getStorageSize()]);
-    return result({ ...dashboard, storage: { promotions, accounts, operations: dashboard.storage }, configured: {
+    return result({ ...dashboard, version: /^[a-f0-9]{40}$/.test(env.MEDORA_RELEASE ?? "") ? env.MEDORA_RELEASE : null, storage: { promotions, accounts, operations: dashboard.storage }, configured: {
       push: Boolean(pilotConfig(env)), email: Boolean(env.EMAIL_FROM && env.RESEND_API_KEY),
       analytics: Boolean(env.OPERATIONS), supportAccounts: (env.SUPPORT_EMAILS ?? "").split(",").filter(entry => entry.trim()).length
     } });

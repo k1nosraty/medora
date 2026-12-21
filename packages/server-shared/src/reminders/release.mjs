@@ -3,10 +3,10 @@ export async function sendReleaseNotice(send, plan, version, stillCurrent) {
   const outcome = await send(
     plan.subscription,
     {
-      title: english ? "Happy Yalda Night!" : "یلداتون مبارک!",
+      title: english ? "Medora has been updated" : "مدورا به‌روز شد",
       body: english
-        ? "Tap to open Medora’s Yalda greeting."
-        : "یه پیام یلدایی براتون داریم؛ برای دیدنش بزنید.",
+        ? "Tap to open the latest version."
+        : "برای باز کردن نسخهٔ تازه، روی اعلان بزنید.",
       tag: "medora-release",
       release: version,
       day: new Date().toISOString().slice(0, 10),

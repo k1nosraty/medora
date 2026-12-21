@@ -415,5 +415,6 @@ export default {
   "اعلان انتشار": "Release notification",
   "حساب‌های پشتیبانی: {0}": "Support accounts: {0}",
   "متن اطلاعیه، تاریخ‌ها و درصدها را بررسی کنید.": "Check the announcement text, dates, and percentages.",
+  "نسخهٔ سرویس: {0}": "Service version: {0}",
 
 };
