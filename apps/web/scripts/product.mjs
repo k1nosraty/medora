@@ -119,18 +119,7 @@ try {
       await rm(join(output, name), { recursive: true, force: true });
   }
   // Vite built the isolated journal first. Move only the product's known assets.
-  const includeDesign = process.env.MEDORA_INCLUDE_DESIGN === "true";
   for (const name of await readdir(staging)) {
-    // Decision #4: gate the public /design/ gallery behind MEDORA_INCLUDE_DESIGN=true,
-    // while keeping required runtime artwork directories (matte-3d, optical-glass).
-    if (name === "design" && !includeDesign) {
-      const designDir = join(staging, "design");
-      for (const entry of await readdir(designDir)) {
-        if (entry !== "matte-3d" && entry !== "optical-glass") {
-          await rm(join(designDir, entry), { recursive: true, force: true });
-        }
-      }
-    }
     await rename(join(staging, name), join(output, name));
   }
 } finally {

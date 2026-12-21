@@ -11,7 +11,7 @@ export async function copyWebResources(publicDir) {
   const web = new URL("../../apps/web/", import.meta.url);
   const domain = new URL("../domain/src/", import.meta.url);
   await Promise.all([
-    ...["admin", "design"].map((name) => cp(new URL(`tools/${name}/`, web), new URL(`${name}/`, publicDir), { recursive: true })),
+    cp(new URL("tools/admin/", web), new URL("admin/", publicDir), { recursive: true }),
     cp(new URL("browser/", domain), new URL("medication/domain/", publicDir), { recursive: true }),
     cp(new URL("crypto/", domain), new URL("medication/shared/crypto/", publicDir), { recursive: true }),
     emitArtworkPalettes(new URL("product-assets/artwork-palettes/", web), new URL("design/optical-glass/", publicDir)),
@@ -217,10 +217,6 @@ export async function compileWeb({
       worker
         .replaceAll("{{version}}", version)
         .replace("{{assets}}", JSON.stringify(shell, null, 2)),
-    ),
-    emit(
-      new URL("design/index.html", publicDir),
-      translateMarkup(messagesFa, await render(ui, "gallery/index.html")),
     ),
   ]);
   for (const name of await readdir(assetDirectory)) {
