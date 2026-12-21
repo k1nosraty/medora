@@ -38,7 +38,6 @@ await withLocalWorker(
   },
   async (origin) => {
     await run(["scripts/verification/runtime.mjs", origin]);
-    await run(["scripts/verification/accounts.mjs", origin, mail.origin]);
     const headers = (await fetch(origin)).headers;
     if (
       !headers

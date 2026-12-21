@@ -34,7 +34,6 @@ if (project) {
     ["/medication/?view=insights", true],
     ["/admin/", true],
     ["/admin/preview/", true],
-    ["/journal/", false],
     ["/medication/sw.js", false],
   ]) {
     const response = await fetch(new URL(path, origin), { method: "HEAD", redirect: "error" });

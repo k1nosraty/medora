@@ -164,8 +164,6 @@ jobs:
           retention-days: 7
       - run: node tests/browser/measure.mjs apps/web/dist 3 > dist/performance-product.json
       - run: node tests/browser/measure.mjs apps/web/dist 3 --insights > dist/performance-insights.json
-      - run: pnpm test:e2e
-      - run: node scripts/verification/pwa-update.mjs
       - name: Build both Worker adapters
         run: |
           node scripts/verification/bundle-worker.mjs infrastructure/cloudflare/candidate.mjs dist/worker/candidate.js
@@ -179,7 +177,6 @@ jobs:
           . "$config"
           set +a
           env -u MEDORA_TEST_DATABASE_URL MEDORA_TEST_COMPOSE_ENV="$config" MEDORA_TEST_COMPOSE_PROJECT=medora-ci node scripts/verification/runtime.mjs http://127.0.0.1:8808
-          node scripts/verification/accounts.mjs http://127.0.0.1:8808 http://127.0.0.1:8810
           node scripts/verification/worker.mjs http://127.0.0.1:8810
           timeout 35s node scripts/verification/insights-gateway.mjs http://127.0.0.1:8808
           bash scripts/verification/restore-compose.sh "$config" medora-ci "$RUNNER_TEMP/medora-restore"

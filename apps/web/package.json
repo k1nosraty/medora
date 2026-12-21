@@ -3,9 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build --outDir dist/journal && node scripts/product.mjs",
-    "dev": "pnpm run build && vite preview --host 127.0.0.1",
-    "dev:journal": "vite"
+    "build": "node scripts/product.mjs",
+    "dev": "pnpm run build && vite preview --outDir dist --host 127.0.0.1"
   },
   "dependencies": {
     "@medora/contracts": "workspace:*",

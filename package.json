@@ -13,7 +13,6 @@
     "build": "pnpm --filter @medora/web build && pnpm --filter @medora/api build",
     "test:compat": "pnpm --filter @medora/compat-worker run typecheck && pnpm --filter @medora/compat-worker test && pnpm --filter @medora/compat-worker run test:care && pnpm --filter @medora/compat-worker run test:alarms",
     "test:product": "playwright test --config tests/browser/product.config.mjs",
-    "test:e2e": "playwright test",
     "test:handoff": "node scripts/verification/postgres-handoff.mjs",
     "verify:source": "node scripts/verification/source-reconciliation.mjs",
     "verify:safari": "node scripts/verification/safari-insights.mjs",

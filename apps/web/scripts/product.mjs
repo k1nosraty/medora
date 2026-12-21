@@ -115,10 +115,8 @@ try {
   });
   await mkdir(output, { recursive: true });
   for (const name of await readdir(output)) {
-    if (name !== "journal")
-      await rm(join(output, name), { recursive: true, force: true });
+    await rm(join(output, name), { recursive: true, force: true });
   }
-  // Vite built the isolated journal first. Move only the product's known assets.
   for (const name of await readdir(staging)) {
     await rename(join(staging, name), join(output, name));
   }
