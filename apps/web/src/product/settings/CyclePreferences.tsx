@@ -6,6 +6,7 @@ import {
   writeCycleArchive,
 } from "../../../product-assets/public/medication/features/cycle/archive.js";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
+import { confirmAction } from "../ConfirmDialog";
 import { today } from "../../../product-assets/public/medication/shared/ui/dates.js";
 import { Icon } from "../PlanCard";
 import type { CareState } from "../productState";
@@ -258,10 +259,17 @@ export function CyclePreferences({
           type="button"
           className="text-button danger-link"
           id="cycle-private-delete"
-          onClick={(event) => {
-            if (!confirm(t("ui.cycle-delete-all"))) return;
+          onClick={async (event) => {
+            const button = event.currentTarget;
+            if (
+              !(await confirmAction(t("ui.cycle-delete-all"), {
+                confirmLabel: t("ui.delete"),
+                danger: true,
+              }))
+            )
+              return;
             void save(
-              event.currentTarget,
+              button,
               (current) => {
                 delete current.cycleRecords;
                 delete current.cycleDays;

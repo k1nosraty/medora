@@ -15,6 +15,7 @@ import {
   t,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import type { installPickers } from "../Pickers";
+import { confirmAction } from "../ConfirmDialog";
 import { paintFeature } from "../renderer";
 import { MedicineArt, medicineColor, medicineShape } from "./MedicineArt";
 import {
@@ -95,11 +96,11 @@ export function MedicineEditor({
   const appearanceSession = useRef(0);
   const tracked = medicine?.stock != null;
 
-  function dismiss() {
+  async function dismiss() {
+    if (pending.current) return false;
     return (
-      !pending.current &&
-      (initialDraft === draftSignature(draft) ||
-        confirm(t("ui.discard-medicine-draft")))
+      initialDraft === draftSignature(draft) ||
+      confirmAction(t("ui.discard-medicine-draft"), { danger: true })
     );
   }
   const dismissRef = useRef(dismiss);
@@ -108,7 +109,10 @@ export function MedicineEditor({
   });
   useLayoutEffect(() => {
     const cancel = (event: Event) => {
-      if (!dismissRef.current()) event.preventDefault();
+      event.preventDefault();
+      void dismissRef.current().then((ok) => {
+        if (ok && dialog.open) dialog.close();
+      });
     };
     dialog.addEventListener("cancel", cancel);
     return () => dialog.removeEventListener("cancel", cancel);
@@ -247,7 +251,9 @@ export function MedicineEditor({
           id="editor-close"
           aria-label={t("ui.close")}
           onClick={() => {
-            if (dismiss()) dialog.close();
+            void dismiss().then((ok) => {
+              if (ok && dialog.open) dialog.close();
+            });
           }}
         >
           <svg aria-hidden="true">

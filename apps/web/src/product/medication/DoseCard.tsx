@@ -15,7 +15,7 @@ import {
   t,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import type { FamilyView } from "../productState";
-import { CareActionButton } from "../PlanCard";
+import { CareActionButton, Icon } from "../PlanCard";
 import { MedicineArt, medicineColor } from "./MedicineArt";
 import {
   doseStates,
@@ -422,13 +422,5 @@ export function DoseContents({
       {content}
       {actionBar}
     </>
-  );
-}
-
-function Icon({ name }: { name: string }) {
-  return (
-    <svg aria-hidden="true">
-      <use href={"#i-" + name} />
-    </svg>
   );
 }

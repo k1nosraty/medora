@@ -290,7 +290,7 @@ export function createCareSync({ reload, remindersChanged, readCare = accessCare
   async function activate(allowActivation) {
     if (running) return;
     const state = await readCare();
-    if (running || (!state.accountCare?.enabled && !allowActivation())) return;
+    if (running || (!state.accountCare?.enabled && !(await allowActivation()))) return;
     retryCount = retryAt = 0;
     void sync(!state.accountCare?.enabled);
   }
@@ -336,7 +336,7 @@ export function createCareSync({ reload, remindersChanged, readCare = accessCare
       publish({ recoveryStatus: "ui.sync-recovery-key-required" });
       return;
     }
-    if (!confirmRotation()) return;
+    if (!(await confirmRotation())) return;
     recoveryAttempt++;
     running = true;
     publish({ running, rotating: true });

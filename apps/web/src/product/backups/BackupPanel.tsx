@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
+import { confirmAction } from "../ConfirmDialog";
 import { isoDay } from "@medora/domain/browser/care-index";
 import {
   isRestoreMode,
@@ -287,7 +288,10 @@ function RestoreForm({
       if (!confirmed()) return;
       if (
         target.mode === "replace" &&
-        !confirm(t("ui.restore-replace-confirm", target.revision))
+        !(await confirmAction(
+          t("ui.restore-replace-confirm", target.revision),
+          { danger: true },
+        ))
       )
         return;
       const id = crypto.randomUUID();

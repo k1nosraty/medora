@@ -48,6 +48,7 @@ export default {
   "برنامهٔ {0}": "{0}’s schedule",
   "دارو را دادم": "Gave the medication",
   "مقدار انجام‌شده": "Amount completed",
+  "تأیید": "Confirm",
   "تأیید ثبت": "Confirm entry",
   "ثبت انجام شد.": "Entry saved.",
   "مقدار برنامه": "Scheduled amount",

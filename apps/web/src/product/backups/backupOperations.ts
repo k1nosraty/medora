@@ -3,6 +3,7 @@ import { portable } from "@medora/domain/browser/care-records";
 import { changeReminderRevision } from "../../../product-assets/public/medication/features/reminders/service.js";
 import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
+import { confirmAction } from "../ConfirmDialog";
 import { localZone } from "@medora/domain/browser/care-plan";
 import type {
   RestoreMode,
@@ -103,7 +104,14 @@ export function restoreBackup(
   };
 }
 export async function clearDevice({ mutate, clearRecovery }: BackupOperations) {
-  if (!confirm(t("ui.clear-device-confirm"))) return false;
+  if (
+    !(await confirmAction(t("ui.clear-device-confirm"), {
+      title: t("ui.clear-device-button"),
+      confirmLabel: t("ui.delete"),
+      danger: true,
+    }))
+  )
+    return false;
   const saved = await mutate(
     (state) => {
       const reminders:

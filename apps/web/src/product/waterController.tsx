@@ -9,6 +9,7 @@ import { localClock } from "../../product-assets/public/medication/shared/ui/inp
 import { renderEntries, type WaterEntry } from "./WaterEntries";
 import { WaterLogForm, type WaterTarget } from "./WaterLogForm";
 import { paintFeature } from "./renderer";
+import { confirmAction } from "./ConfirmDialog";
 import { TodayWater, type TodayWaterProps } from "./TodayWater";
 
 interface WaterState {
@@ -200,14 +201,19 @@ export function installWater({
         ),
       edit: (entry) => openWater(entry),
       remove: (entry) => {
-        if (confirm(t("ui.delete-this-water-entry")))
-          void mutateWater(
-            (data) => {
-              data.water = data.water!.filter((item) => item.id !== entry.id);
-            },
-            t("ui.water-entry-deleted"),
-            entry.day,
-          );
+        void confirmAction(t("ui.delete-this-water-entry"), {
+          confirmLabel: t("ui.delete"),
+          danger: true,
+        }).then((ok) => {
+          if (ok)
+            void mutateWater(
+              (data) => {
+                data.water = data.water!.filter((item) => item.id !== entry.id);
+              },
+              t("ui.water-entry-deleted"),
+              entry.day,
+            );
+        });
       },
     });
   }
