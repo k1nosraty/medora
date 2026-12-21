@@ -48,19 +48,27 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
   block-size: 100%;
 }
 .water-glass {
-  transition: filter .35s ease, opacity .35s ease, transform .35s ease;
-  opacity: .68;
-  filter: saturate(.55);
+  transition: filter .35s ease;
 }
-.water-glass[data-level="1"] { opacity: .8; filter: saturate(.72); }
-.water-glass[data-level="2"] { opacity: .9; filter: saturate(.88); }
-.water-glass[data-level="3"] { opacity: .96; filter: saturate(1); }
-.water-glass[data-level="4"] { opacity: 1; filter: saturate(1.12) drop-shadow(0 6px 14px color-mix(in srgb, #4ea4eb 35%, transparent)); }
+.water-liquid-layer {
+  transform: translateY(222px);
+  transition: transform .48s cubic-bezier(.22, 1, .36, 1);
+}
+.water-liquid-surface {
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+.water-glass[data-level="1"] .water-liquid-layer { transform: translateY(166px); }
+.water-glass[data-level="2"] .water-liquid-layer { transform: translateY(130px); }
+.water-glass[data-level="3"] .water-liquid-layer { transform: translateY(96px); }
+.water-glass[data-level="4"] .water-liquid-layer { transform: translateY(66px); }
+.water-glass[data-level="4"] { filter: drop-shadow(0 6px 14px color-mix(in srgb, #4ea4eb 34%, transparent)); }
+.water-glass:is([data-level="1"], [data-level="2"], [data-level="3"], [data-level="4"]) .water-liquid-surface { opacity: 1; }
 .water-icon-matte { display: none; }
 .medora[data-finish="matte"] .water-icon-glass { display: none; }
 .medora[data-finish="matte"] .water-icon-matte { display: inline; }
 @media (prefers-reduced-motion: reduce) {
-  .water-glass { transition: none; }
+  .water-glass, .water-liquid-layer, .water-liquid-surface { transition: none; }
 }
 .tracker-body { min-inline-size: 0; padding: .16rem .13rem .08rem; }
 .medora #today-water .water-info {

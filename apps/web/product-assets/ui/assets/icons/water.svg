@@ -25,9 +25,4 @@
       <use href="#art-water-overlay"/>
     </symbol>
 
-    <symbol id="art-water-progress" viewBox="0 0 256 256">
-              <image class="water-icon-glass" href="/design/optical-glass/water.webp" width="256" height="256"/>
-              <g class="water-icon-matte">
-                <image href="/design/matte-3d/water.webp" width="256" height="256"/>
-              </g>
-                </symbol>
+

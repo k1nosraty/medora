@@ -6,6 +6,7 @@ import {
 } from "../../product-assets/public/medication/shared/i18n/locale.js";
 import { CareInputError } from "../../product-assets/public/medication/shared/ui/care-error.js";
 import { Icon } from "./PlanCard";
+import { WaterGlass } from "./WaterGlass";
 import type { WaterEntry } from "./WaterEntries";
 
 const number = new Intl.NumberFormat(locale).format;
@@ -140,14 +141,7 @@ export function TodayWater({
   return (
     <>
       <span className="tracker-art today-water-art">
-        <svg
-          className="water-glass"
-          viewBox="0 0 256 256"
-          aria-hidden="true"
-          data-level={Math.min(4, Math.floor(progress * 4))}
-        >
-          <use href="#art-water-progress" />
-        </svg>
+        <WaterGlass level={Math.min(4, Math.floor(progress * 4))} />
       </span>
       <div className="tracker-body">
         <div className="water-info">

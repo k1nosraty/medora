@@ -1,1 +1,23 @@
-            <svg class="water-glass" viewBox="0 0 256 256" aria-hidden="true" data-level="0"><use href="#art-water-progress"/></svg>
+            <svg class="water-glass" viewBox="0 0 256 256" aria-hidden="true" data-level="0">
+              <defs>
+                <clipPath id="summary-water-clip"><path d="M44 50 Q128 70 212 50 L197 192 Q192 206 128 211 Q64 206 59 192 Z"/></clipPath>
+                <linearGradient id="summary-water-empty" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b0cde8" stop-opacity=".9"/><stop offset=".28" stop-color="#e4f0fb" stop-opacity=".9"/><stop offset=".72" stop-color="#cfe3f5" stop-opacity=".88"/><stop offset="1" stop-color="#abc8e6" stop-opacity=".9"/></linearGradient>
+                <linearGradient id="summary-water-liquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#84d0ff" stop-opacity=".88"/><stop offset=".42" stop-color="#459fea" stop-opacity=".93"/><stop offset="1" stop-color="#246ebc" stop-opacity=".97"/></linearGradient>
+                <radialGradient id="summary-water-surface" cx="50%" cy="38%" r="54%"><stop offset="0" stop-color="#f5fcff" stop-opacity=".98"/><stop offset=".58" stop-color="#9cd9ff" stop-opacity=".88"/><stop offset="1" stop-color="#5aaef2" stop-opacity=".76"/></radialGradient>
+              </defs>
+              <g class="water-icon-glass">
+                <image href="/design/optical-glass/water.webp" width="256" height="256"/>
+                <g clip-path="url(#summary-water-clip)">
+                  <rect x="30" y="30" width="196" height="200" fill="url(#summary-water-empty)" stroke="none"/>
+                  <g class="water-liquid-layer">
+                    <rect x="30" y="0" width="196" height="220" fill="url(#summary-water-liquid)" stroke="none"/>
+                    <ellipse class="water-liquid-surface" cx="128" cy="0" rx="86" ry="12" fill="url(#summary-water-surface)" stroke="none"/>
+                    <ellipse class="water-liquid-surface" cx="128" cy="0" rx="86" ry="12" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="1.5"/>
+                  </g>
+                  <image href="/design/optical-glass/water.webp" width="256" height="256" opacity=".26" style="mix-blend-mode:screen"/>
+                  <path d="M54 62 L67 188" fill="none" stroke="#ffffff" stroke-opacity=".52" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M200 64 L188 186" fill="none" stroke="#e8f6ff" stroke-opacity=".34" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+              </g>
+              <g class="water-icon-matte"><image href="/design/matte-3d/water.webp" width="256" height="256"/></g>
+            </svg>
