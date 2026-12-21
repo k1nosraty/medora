@@ -7,14 +7,8 @@
     "dev": "pnpm run build && vite preview --outDir dist --host 127.0.0.1"
   },
   "dependencies": {
-    "@medora/contracts": "workspace:*",
-    "@tanstack/react-query": "^5",
-    "dexie": "^4",
-    "lucide-react": "^0.577.0",
     "react": "^19",
     "react-dom": "^19",
-    "react-hook-form": "^7",
-    "react-router-dom": "^7",
     "@medora/domain": "workspace:*"
   },
   "devDependencies": {

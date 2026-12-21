@@ -142,7 +142,7 @@
 .medora #account-dialog #open-admin {
   min-block-size: 2.75rem;
 }
-.medora #account-dialog #open-admin {
+.medora #account-dialog #open-admin:not([hidden]) {
   display: flex;
   justify-content: center;
   align-items: center;
