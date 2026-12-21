@@ -66,6 +66,9 @@ export default {
 async function routeRequest(request, env, ctx) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+  if (url.pathname === "/api/v2/product-writer" && request.method === "GET") {
+    return reply({ writer: legacyWritesFenced(env) ? "frozen" : "legacy" });
+  }
   if (legacyWritesFenced(env)) return Response.json({ error: "legacy_writer_fenced" }, {
     status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" }
   });
