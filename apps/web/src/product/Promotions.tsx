@@ -17,44 +17,6 @@ interface Promotion {
   endsAt?: number;
 }
 
-function PromotionBanner({
-  title,
-  select,
-}: {
-  title: string;
-  select(open: boolean): void;
-}) {
-  return (
-    <>
-      <p id="today-promotion-label" className="quiet">
-        {t("ui.sponsored-message")}
-      </p>
-      <p id="today-promotion-title" dir="auto">
-        {title}
-      </p>
-      <div className="buttons">
-        <button
-          id="today-promotion-open"
-          type="button"
-          className="secondary"
-          aria-haspopup="dialog"
-          onClick={() => select(true)}
-        >
-          {t("ui.promotion-open")}
-        </button>
-        <button
-          id="today-promotion-dismiss"
-          type="button"
-          className="text-button"
-          onClick={() => select(false)}
-        >
-          {t("ui.promotion-dismiss")}
-        </button>
-      </div>
-    </>
-  );
-}
-
 function PromotionDialog({
   promotion,
   close,
@@ -256,12 +218,7 @@ export function installPromotion(loadOperations: () => Promise<boolean>) {
         day,
         expires: promotion.endsAt ?? Infinity,
       };
-      paintFeature(
-        hosts.banner,
-        <PromotionBanner title={promotion.title} select={selectOffer} />,
-      );
-      hosts.banner.hidden = false;
-      schedule();
+      selectOffer(true);
     } catch {
       retryAfter = Date.now() + 15_000;
       if (++retries <= 2) schedule();

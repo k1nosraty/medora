@@ -933,7 +933,7 @@ test("the admin account list offers a retry after the initial response fails", a
 
 test.describe("promotion without a service worker", () => {
   test.use({ serviceWorkers: "block" });
-  test("a sponsored message stays inline until the user opens it", async ({ page }) => {
+  test("a sponsored message auto-opens once per day", async ({ page }) => {
     const events = [];
     await page.route("**/api/operations", route => route.fulfill({ json: { flags: { promotions: 100 }, notice: null } }));
     await page.route("**/api/promotion", route => route.fulfill({ json: { promotion: {
@@ -945,14 +945,14 @@ test.describe("promotion without a service worker", () => {
     });
     await page.goto("/medication/");
     await page.locator("#welcome-start").click();
-    await expect(page.locator("#today-promotion")).toBeVisible();
-    await expect(page.locator("#promotion-dialog")).toBeHidden();
-    expect(events).toEqual([]);
-    await page.locator("#today-promotion-open").click();
     await expect(page.locator("#promotion-dialog")).toBeVisible();
+    await expect(page.locator("#today-promotion")).toBeHidden();
     await expect.poll(() => events).toEqual(["impression"]);
     await page.keyboard.press("Escape");
-    await expect(page.locator("#today-promotion")).toBeHidden();
+    await expect(page.locator("#promotion-dialog")).toBeHidden();
+    await page.reload();
+    await expect(page.locator("#promotion-dialog")).toBeHidden();
+    expect(events).toEqual(["impression"]);
   });
 });
 

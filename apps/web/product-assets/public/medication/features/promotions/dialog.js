@@ -82,9 +82,7 @@ export function installPromotion(loadOperations) {
       const previous = Object.hasOwn(seen, creativeId) ? seen[creativeId] : 0;
       if (seen.day === day || previous >= (promotion.frequency ?? 1)) return;
       offer = { promotion, creativeId, day, expires: promotion.endsAt ?? Infinity };
-      $("today-promotion-title").textContent = promotion.title;
-      banner.hidden = false;
-      schedule();
+      selectOffer(true);
     } catch {
       retryAfter = Date.now() + 15_000;
       if (++retries <= 2) schedule();
