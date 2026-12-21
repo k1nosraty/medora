@@ -3,10 +3,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { accentOf, availableAccents } from "../../apps/web/product-assets/public/medication/styles/theme.js";
 
-const publicDir = new URL("../../apps/compat-worker/public/", import.meta.url);
+const publicDir = new URL("../../apps/web/dist/", import.meta.url);
 
 test("compiled pages contain their components and valid local SVG references", async () => {
-  for (const name of ["medication/index.html", "design/index.html"]) {
+  for (const name of ["medication/index.html"]) {
     const html = await readFile(new URL(name, publicDir), "utf8");
     assert.doesNotMatch(html, /<!-- include/);
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);

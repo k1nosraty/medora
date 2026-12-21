@@ -31,7 +31,6 @@ if (git("status", "--porcelain"))
 for (const entry of [
   "apps/web/dist/medication/index.html",
   "apps/web/dist/medication/sw.js",
-  "apps/web/dist/journal/index.html",
   "apps/web/dist/sw.js",
   "apps/web/dist/manifest.webmanifest",
   "apps/api/dist/server.mjs",

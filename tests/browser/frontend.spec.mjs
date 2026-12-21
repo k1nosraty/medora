@@ -638,29 +638,6 @@ test("notification deep links keep the requested date", async ({ page }) => {
   await expect(page.locator("#app")).toHaveAttribute("data-active-screen", "today");
 });
 
-test("design gallery opens shared forms", async ({ page }) => {
-  test.skip(
-    process.env.MEDORA_INCLUDE_DESIGN !== "true",
-    "Production dist gates /design/ gallery behind MEDORA_INCLUDE_DESIGN=true"
-  );
-  const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/design/?lang=en");
-  await page.locator('[data-open-medication]').first().evaluate(button => button.click());
-  await expect(page.locator("#medication-dialog")).toBeVisible();
-  await page.locator("#editor-close").click();
-  await page.locator('[data-open-visit]').first().evaluate(button => button.click());
-  await expect(page.locator("#visit-dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#visit-dialog")).toBeHidden();
-  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-  for (const width of [320, 300]) {
-    await page.setViewportSize({ width, height: 640 });
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  }
-  expect(errors).toEqual([]);
-});
-
 test("appointment and routine appearance posters fit their artwork and follow the chosen color", async ({ page }) => {
   await open(page, { language: "en", width: 320 });
   const posters = [

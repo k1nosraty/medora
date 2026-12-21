@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 test("the installed shell serves a coherent offline page and does not intercept APIs", async () => {
-  const publicDir = new URL("../../apps/compat-worker/public/", import.meta.url);
+  const publicDir = new URL("../../apps/web/dist/", import.meta.url);
   const source = await readFile(new URL("medication/sw.js", publicDir), "utf8");
   const workbox = await readFile(new URL("medication/workbox.js", publicDir), "utf8");
   const origin = "https://medora.example";
