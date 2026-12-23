@@ -254,8 +254,8 @@ html[dir="ltr"] .medora #today-dates .day-controls {
     radial-gradient(ellipse 105% 95% at 70% 0%, #fff4, transparent 78%),
     linear-gradient(170deg, #fff1 35%, #0001));
   box-shadow: var(--pressed-shadow, inset 0 1px 1px #fff5, inset 0 -1px 1px #0001, 0 .14rem .35rem #0002);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
   pointer-events: none;
 }
 .medora[data-finish="glass"] .today-tracker .tracker-actions > button::before {

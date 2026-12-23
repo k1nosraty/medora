@@ -352,7 +352,7 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   overflow: visible;
 }
 .medora :is(#app, .gallery) .compact-card-list .day-card:has(.day-card-more[open]) {
-  z-index: 10;
+  z-index: var(--z-menu-open);
 }
 html[dir="rtl"] .medora :is(#app, .gallery) .compact-card-list .day-card { --day-art-origin: 27%; }
 @media (max-width: 360px) {

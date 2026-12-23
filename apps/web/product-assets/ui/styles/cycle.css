@@ -123,7 +123,7 @@
 .cycle-record-heading h3 { margin: 0; font-size: .95rem; min-inline-size: 0; overflow-wrap: anywhere; }
 .medora .cycle-record .day-card-more { inline-size: auto; block-size: auto; }
 .medora .cycle-record .day-card-more > summary { inline-size: 2.75rem; }
-.medora .cycle-record:has(.day-card-more[open]) { z-index: 2; }
+.medora .cycle-record:has(.day-card-more[open]) { z-index: var(--z-menu-open); }
 .cycle-record-facts { display: flex; flex-wrap: wrap; gap: .35rem; }
 .cycle-record-facts > span {
   padding: .1rem .4rem;
@@ -216,7 +216,7 @@
   --tracker-rim: color-mix(in srgb, var(--cycle-ink) 29%, var(--outline));
   position: relative;
 }
-.medora #cycle-today-card:has(.day-card-more[open]) { z-index: 2; }
+.medora #cycle-today-card:has(.day-card-more[open]) { z-index: var(--z-menu-open); }
 .medora #cycle-today-card:has(.day-card-more:not([hidden])) .tracker-body > :is(h2, p) { padding-inline-end: 2.6rem; }
 .medora #cycle-today-card .day-card-more {
   position: absolute;

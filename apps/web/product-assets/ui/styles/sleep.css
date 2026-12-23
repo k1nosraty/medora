@@ -1,8 +1,3 @@
-.medora { --category-sleep-ink: #79501f; --category-sleep-fill: #f0dfc7; --category-sleep-bar: #a36824; }
-.medora[data-theme="dark"] { --category-sleep-ink: #ffdaa7; --category-sleep-fill: #493629; --category-sleep-bar: #db9f54; }
-@media (prefers-color-scheme:dark) {
-  .medora:is([data-theme="system"], :not([data-theme])) { --category-sleep-ink: #ffdaa7; --category-sleep-fill: #493629; --category-sleep-bar: #db9f54; }
-}
 .medora .program-sleep { --program-ink: var(--category-sleep-ink); --program-fill: var(--category-sleep-fill); }
 .medora :is(.program-card.program-sleep, .quick-item.program-sleep, #sleep-dialog .sheet-header) {
   color: var(--category-sleep-ink);

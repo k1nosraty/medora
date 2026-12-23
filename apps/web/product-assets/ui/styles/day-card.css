@@ -140,7 +140,7 @@ html[dir="rtl"] .day-card { --day-art-origin: 88%; }
 }
 .medora .day-card-more > summary::-webkit-details-marker { display: none; }
 .medora .day-card-more[open] > summary { background: var(--dock-active); }
-.medora :is(.day-card, .dose-card):has(.day-card-more[open]) { z-index: 2; }
+.medora :is(.day-card, .dose-card):has(.day-card-more[open]) { z-index: var(--z-menu-open); }
 .medora .day-card-menu {
   position: absolute;
   inset-block-start: 2.75rem;

@@ -617,8 +617,8 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
   gap: .65rem;
 }
 .medora .health-bp-pulse { grid-column: 1 / -1; }
-.medora .health-error { margin: 0; font-size: .84rem; color: #b42318; }
-.medora .danger-text { color: #b42318; }
+.medora .health-error { margin: 0; font-size: .84rem; color: var(--error); }
+.medora .danger-text { color: var(--error); }
 .medora #report-health-breakdown {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -639,8 +639,8 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
 .medora #report-health-breakdown:has(> :nth-child(5):last-child) > div:nth-child(n+4) {
   grid-column: span 3;
 }
-.medora #report-health-breakdown > div[data-tone="bmi-under"] dd { color: #2563eb; }
-.medora #report-health-breakdown > div[data-tone="bmi-normal"] dd { color: #0f8a7a; }
-.medora #report-health-breakdown > div[data-tone="bmi-over"] dd { color: #d97706; }
-.medora #report-health-breakdown > div[data-tone="bmi-obese"] dd { color: #dc2626; }
+.medora #report-health-breakdown > div[data-tone="bmi-under"] dd { color: var(--status-info-ink); }
+.medora #report-health-breakdown > div[data-tone="bmi-normal"] dd { color: var(--status-ok-ink); }
+.medora #report-health-breakdown > div[data-tone="bmi-over"] dd { color: var(--status-warn-ink); }
+.medora #report-health-breakdown > div[data-tone="bmi-obese"] dd { color: var(--status-danger-ink); }
 .medora .health-row .settings-icon { color: var(--health-ink); }
