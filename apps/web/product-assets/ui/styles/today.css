@@ -38,6 +38,18 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
 .medora .story-label { display: inline-block; padding: .12rem .45rem; border: 1px solid #fff5; background: var(--cover-badge); border-radius: .7rem; font-size: .72rem; }
 .medora .story-copy h2 { margin: .35rem 0 .15rem; font-weight: 850; font-size: clamp(1.55rem, 6.5vw, 2.85rem); line-height: 1.18; text-wrap: balance; }
 .medora #story-summary { margin-block: .3rem 0; color: var(--cover-text); font-size: clamp(.75rem, 2.8vw, .95rem); }
+.medora .story-note {
+  display: inline-block;
+  margin-block: .4rem 0;
+  padding: .18rem .65rem;
+  border: 1px solid #fff3;
+  border-radius: 999px;
+  background: #fff2;
+  color: var(--cover-text);
+  font-size: clamp(.7rem, 2.3vw, .8rem);
+  font-weight: 650;
+  line-height: 1.45;
+}
 .medora #today-story[data-story-period] {
   --scene-image: url("/medication/assets/illustrations/today-scenes.webp");
   --scene-height: 300%;

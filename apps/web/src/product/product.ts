@@ -8,6 +8,7 @@ import { routeFromLocation } from "./routes";
 import { createCareSync } from "../../product-assets/public/medication/features/sync/service.js";
 import {
   language,
+  localDigits,
   localizeMarkup,
   selectLanguage,
   t,
@@ -38,6 +39,7 @@ import {
   syncReminders,
 } from "../../product-assets/public/medication/features/reminders/service.js";
 import { installMedication, type RenderDose } from "./medication/Medication";
+import { computeMedicationStreak } from "./medication/streak";
 import { installFamilyDialog } from "./family/FamilyDialog";
 import { showFamilyNotice } from "./family/FamilyNotice";
 import { installSupport, loadOperations, reportDailyOpen } from "./Operations";
@@ -157,7 +159,20 @@ function paint() {
       routines.todayCard,
       familyView,
     );
-    dashboard.renderTodayHeader(day, summary.storySummary);
+    const streak =
+      !familyView && day === viewToday()
+        ? computeMedicationStreak(index.dosesOn, day)
+        : null;
+    const dailyNote = !streak
+      ? null
+      : streak.streak >= 2
+        ? t("ui.streak-days-all-taken", localDigits(streak.streak))
+        : streak.allTakenToday
+          ? t("ui.streak-today-complete")
+          : streak.hasDueToday
+            ? t("ui.streak-gentle-tip")
+            : null;
+    dashboard.renderTodayHeader(day, summary.storySummary, dailyNote);
   }
 }
 

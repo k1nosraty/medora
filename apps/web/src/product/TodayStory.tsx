@@ -18,6 +18,7 @@ export function TodayStory({
   dateLabel,
   title,
   summary,
+  note,
 }: {
   host: HTMLElement;
   date: string;
@@ -25,6 +26,7 @@ export function TodayStory({
   dateLabel: string;
   title: string;
   summary: string;
+  note?: string | undefined;
 }) {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -68,6 +70,11 @@ export function TodayStory({
         </time>
         <h2 id="story-title">{title}</h2>
         <p id="story-summary">{summary}</p>
+        {note && (
+          <p id="story-streak" className="story-note">
+            {note}
+          </p>
+        )}
       </div>
       <img
         className="story-art"
@@ -87,6 +94,7 @@ export function renderStory(
   dateLabel: string,
   title: string,
   summary: string,
+  note?: string | null,
 ) {
   paintFeature(
     host,
@@ -97,6 +105,7 @@ export function renderStory(
       dateLabel={dateLabel}
       title={title}
       summary={summary}
+      note={note ?? undefined}
     />,
   );
 }

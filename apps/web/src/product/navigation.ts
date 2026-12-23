@@ -248,7 +248,11 @@ export function installNavigation({
     }
   }
 
-  function renderTodayHeader(day: number, summary: string) {
+  function renderTodayHeader(
+    day: number,
+    summary: string,
+    note?: string | null,
+  ) {
     const view = getFamilyView();
     const title = view
       ? t(day === today() ? "امروزِ {0}" : "برنامهٔ {0}", view.firstName)
@@ -263,6 +267,7 @@ export function installNavigation({
       label,
       title,
       summary,
+      note,
     );
     $("header-date").textContent = label;
   }
