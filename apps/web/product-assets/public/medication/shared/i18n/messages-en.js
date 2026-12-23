@@ -955,7 +955,6 @@ export default {
   "ui.restore-from-backup": "Restore from backup",
   "ui.design-style": "Design style",
   "ui.glass": "Glass",
-  "ui.matte-3d": "Matte 3D",
   "ui.appearance": "Appearance",
   "ui.accent-color": "Accent color",
   "ui.green": "Green",

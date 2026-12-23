@@ -955,7 +955,6 @@ export default {
   "ui.restore-from-backup": "بازیابی از فایل پشتیبان",
   "ui.design-style": "سبک طراحی",
   "ui.glass": "شیشه‌ای",
-  "ui.matte-3d": "سه‌بعدی مات",
   "ui.appearance": "ظاهر",
   "ui.accent-color": "رنگ تأکیدی",
   "ui.green": "سبز",
