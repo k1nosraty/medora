@@ -83,6 +83,11 @@
   --status-warn-ink: #92400e;
   --status-danger-bg: #fee2e2;
   --status-danger-ink: #991b1b;
+  --cycle-fill: #f5e4eb;
+  --cycle-ink: #832d53;
+  --category-health-ink: #0f686b;
+  --category-health-fill: #c7eae8;
+  --category-health-bar: #128a8e;
   --mint: #dcf0bf;
   --mint-ink: #233d2c;
   background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--action) 10%, transparent), transparent 34rem), var(--page);
@@ -118,6 +123,11 @@
     --status-warn-ink: #fde68a;
     --status-danger-bg: #4c1d1d;
     --status-danger-ink: #fecaca;
+    --cycle-fill: #3d2431;
+    --cycle-ink: #f7b8d2;
+    --category-health-ink: #9bf0ec;
+    --category-health-fill: #1c3f42;
+    --category-health-bar: #49c4c0;
     background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
   }
 }
@@ -140,5 +150,10 @@
   --status-warn-ink: #fde68a;
   --status-danger-bg: #4c1d1d;
   --status-danger-ink: #fecaca;
+  --cycle-fill: #3d2431;
+  --cycle-ink: #f7b8d2;
+  --category-health-ink: #9bf0ec;
+  --category-health-fill: #1c3f42;
+  --category-health-bar: #49c4c0;
   background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
 }

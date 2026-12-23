@@ -1,23 +1,8 @@
 /* Health & vitals module — One UI / Samsung Health inspired, Medora teal accent */
 .medora {
-  --category-health-ink: #0f686b;
-  --category-health-fill: #c7eae8;
-  --category-health-bar: #128a8e;
   --health-ink: var(--category-health-ink);
   --health-soft: color-mix(in srgb, var(--category-health-bar) 11%, var(--panel));
   --health-border: color-mix(in srgb, var(--category-health-bar) 24%, var(--outline));
-}
-.medora[data-theme="dark"] {
-  --category-health-ink: #9bf0ec;
-  --category-health-fill: #1c3f42;
-  --category-health-bar: #49c4c0;
-}
-@media (prefers-color-scheme: dark) {
-  .medora:is([data-theme="system"], :not([data-theme])) {
-    --category-health-ink: #9bf0ec;
-    --category-health-fill: #1c3f42;
-    --category-health-bar: #49c4c0;
-  }
 }
 
 .medora .program-health {
