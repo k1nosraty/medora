@@ -88,7 +88,7 @@ export default {
   "ui.sleep": "Sleep",
   "ui.my-sleep": "My sleep",
   "ui.amber": "Amber",
-  "ui.sleep-start-now": "Going to bed now",
+  "ui.sleep-start-now": "Sleeping now",
   "ui.sleep-quick-start": "Start sleep",
   "ui.sleep-wake-now": "I just woke up",
   "ui.sleep-manual": "Enter times",

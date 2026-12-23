@@ -1,5 +1,6 @@
 import { TodaySleep } from "./TodaySleep";
-import { renderSleepChart, renderSleepHistory } from "./SleepHistory";
+import { renderSleepHistory } from "./SleepHistory";
+import { SleepCharts, type SleepCandle } from "./SleepCharts";
 import { equalCareValues } from "@medora/domain/browser/care-contract";
 import { localZone } from "@medora/domain/browser/care-plan";
 import { isoDay } from "@medora/domain/browser/care-index";
@@ -69,7 +70,7 @@ export function installSleep({
 }: Options) {
   const dialog = $<HTMLDialogElement>("sleep-dialog");
   let formKey = 0;
-  let period: "week" | "month" = "week";
+  let period: "day" | "week" | "month" = "week";
   let selection: number | undefined;
   let chartDay: number | undefined;
 
@@ -231,18 +232,26 @@ export function installSleep({
     const cursor = selection ?? today();
     const dates = getDates();
     const first =
-      period === "week" ? cursor - weekIndex(cursor) : dates.monthStart(cursor);
+      period === "day"
+        ? cursor
+        : period === "week"
+          ? cursor - weekIndex(cursor)
+          : dates.monthStart(cursor);
     const last =
-      period === "week" ? first + 6 : dates.monthStart(first + 32) - 1;
+      period === "day"
+        ? cursor
+        : period === "week"
+          ? first + 6
+          : dates.monthStart(first + 32) - 1;
     return { first, last, ...sleepReport(state?.sleepRecords, first, last) };
   }
-  for (const mode of ["week", "month"] as const)
+  for (const mode of ["day", "week", "month"] as const)
     $(`sleep-${mode}`).addEventListener("click", () => {
       period = mode;
       selection = undefined;
       chartDay = undefined;
       setPressed(
-        [$("sleep-week"), $("sleep-month")],
+        [$("sleep-day"), $("sleep-week"), $("sleep-month")],
         (control: HTMLElement) => control.id === `sleep-${period}`,
       );
       render();
@@ -281,18 +290,19 @@ export function installSleep({
     $("sleep-actions").hidden = Boolean(getFamilyView());
     $("sleep-start-now").hidden = Boolean(active);
     const draft = !getFamilyView() ? state.sleepDraftWake : null;
-    $("sleep-manual").textContent = t(
+    const manualLabel = t(
       draft && !active ? "ui.sleep-finish-draft" : "ui.sleep-manual",
     );
+    $("sleep-manual").setAttribute("aria-label", manualLabel);
+    $("sleep-manual").setAttribute("title", manualLabel);
     const { first, last, nights, average, naps } = range(state);
     const dates = getDates();
     const chart = $("sleep-chart");
     chart.dataset.period = period;
-    $("sleep-range").textContent = t(
-      "ui.sleep-range",
-      dates.shortDate(first),
-      dates.shortDate(last),
-    );
+    $("sleep-range").textContent =
+      period === "day"
+        ? dates.formatDay(first, true)
+        : t("ui.sleep-range", dates.shortDate(first), dates.shortDate(last));
     $<HTMLButtonElement>("sleep-next").disabled = last >= today();
     const metrics = [];
     if (average !== null)
@@ -305,28 +315,40 @@ export function installSleep({
         t("ui.sleep-goal-value", sleepDuration(state.sleepSettings.goal)),
       );
     $("sleep-average").textContent = metrics.join(" · ") || t("ui.sleep-empty");
-    const scale = Math.max(600, ...nights.values());
-    const cells = Array.from({ length: last - first + 1 }, (_, index) => {
-      const day = first + index,
-        minutes = nights.get(day);
-      return {
-        day,
-        number: dates.dayNumber(day),
-        selected: day === chartDay,
-        size: ((minutes ?? 0) / scale) * 100 + "%",
-        label:
-          dates.formatDay(day, true) +
-          " · " +
-          (minutes === undefined
-            ? t("ui.sleep-no-record")
-            : sleepDuration(minutes)),
-        choose() {
-          chartDay = chartDay === day ? undefined : day;
-          render();
-        },
-      };
-    });
-    renderSleepChart(chart, cells);
+    const candles: SleepCandle[] = Object.entries(rows)
+      .filter(([, row]) => {
+        if (row.end === null) return false;
+        const startDay = sleepDay({ start: row.start, end: row.start, zone: row.zone });
+        const endDay = sleepDay(row);
+        return endDay >= first && startDay <= last;
+      })
+      .map(([id, row]) => {
+        const end = row.end!;
+        const day = sleepDay(row);
+        return {
+          id,
+          day,
+          startMs: row.start,
+          endMs: end,
+          zone: row.zone,
+          kind: row.kind === "nap" ? "nap" : "main",
+          durationMin: Math.max(1, Math.round((end - row.start) / 60000)),
+          startLabel: timeOf(row.start, row.zone),
+          endLabel: timeOf(end, row.zone),
+          dayLabel: dates.formatDay(day, true),
+        };
+      });
+    paintFeature(
+      chart,
+      <SleepCharts
+        candles={candles}
+        first={first}
+        last={last}
+        period={period}
+        goalMin={state.sleepSettings?.goal}
+        formatDay={dates.formatDay}
+      />,
+    );
     const entries = Object.entries(rows)
       .sort((a, b) => (b[1].end ?? b[1].start) - (a[1].end ?? a[1].start))
       .filter(([, row]) =>

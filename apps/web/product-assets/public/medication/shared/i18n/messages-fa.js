@@ -88,7 +88,7 @@ export default {
   "ui.sleep": "خواب",
   "ui.my-sleep": "خواب من",
   "ui.amber": "کهربایی",
-  "ui.sleep-start-now": "الان می‌رم بخوابم",
+  "ui.sleep-start-now": "الان می‌خوابم",
   "ui.sleep-quick-start": "شروع خواب",
   "ui.sleep-wake-now": "الان بیدار شدم",
   "ui.sleep-manual": "وارد کردن ساعت‌ها",
