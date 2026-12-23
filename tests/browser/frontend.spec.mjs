@@ -1,10 +1,10 @@
 import { expect, test } from "./runner.mjs";
 
-async function open(page, { language = "fa", theme = "light", medicine = false, sleepEnabled, width = 390, height = 844 } = {}) {
+async function open(page, { language = "fa", theme = "light", medicine = false, sleepEnabled, healthEnabled, width = 390, height = 844 } = {}) {
   await page.setViewportSize({ width, height });
   await page.goto("/medication/");
   await expect(page.locator("#welcome-start")).toBeVisible();
-  await page.evaluate(async ({ language, theme, medicine, sleepEnabled }) => {
+  await page.evaluate(async ({ language, theme, medicine, sleepEnabled, healthEnabled }) => {
     localStorage.setItem("medora-language", language);
     const { accessCare } = await import("/medication/shared/storage.js");
     const { today } = await import("/medication/shared/ui/dates.js");
@@ -12,13 +12,14 @@ async function open(page, { language = "fa", theme = "light", medicine = false, 
       state.intro = "done";
       state.theme = theme;
       if (sleepEnabled !== undefined) state.sleepEnabled = sleepEnabled;
+      if (healthEnabled !== undefined) state.healthEnabled = healthEnabled;
       if (medicine) state.medicines.sample = {
         id: "sample", name: "Sample tablet", unit: "قرص", stock: 15000, threshold: 2000,
         icon: "bottle", color: "purple", revision: 1,
         phases: [{ start: today(), end: null, interval: 1, mask: 127, slots: [{ minute: 480, amount: 1000 }] }]
       };
     });
-  }, { language, theme, medicine, sleepEnabled });
+  }, { language, theme, medicine, sleepEnabled, healthEnabled });
   await page.reload();
   await expect(page.locator("#app")).toBeVisible();
 }
@@ -108,8 +109,8 @@ test("Today’s cover follows local time and reacts to the selected accent", asy
   expect(green.rim).toBe(blue.rim);
 });
 
-test("the next dose and its action fit the first mobile view with sleep turned off", async ({ page }) => {
-  await open(page, { medicine: true, sleepEnabled: false });
+test("the next dose and its action fit the first mobile view with sleep and health turned off", async ({ page }) => {
+  await open(page, { medicine: true, sleepEnabled: false, healthEnabled: false });
   const calendar = page.locator("#today-dates");
   await expect(calendar).toBeVisible();
   expect(await calendar.evaluate(node => {
@@ -933,7 +934,7 @@ test.describe("promotion without a service worker", () => {
   });
 });
 
-test("appearance stays glass and fits six accents when the cycle is enabled", async ({ page }) => {
+test("appearance stays glass and fits all accents", async ({ page }) => {
   await open(page, { language: "en", width: 320 });
   async function setPreferences(cycleEnabled) {
     await page.evaluate(async enabled => {
@@ -951,7 +952,7 @@ test("appearance stays glass and fits six accents when the cycle is enabled", as
     await page.locator(".header-tools [data-destination=settings]").click();
     await page.locator("[data-settings-panel=display-settings]").click();
     await expect(page.locator("#settings-finish")).toHaveCount(0);
-    await expect(accents.locator("label:visible")).toHaveCount(enabled ? 6 : 5);
+    await expect(accents.locator("label:visible")).toHaveCount(enabled ? 7 : 6);
     const rowSizes = await accents.locator("label:visible").evaluateAll(labels => {
       const rows = new Map();
       for (const label of labels) {
@@ -960,7 +961,7 @@ test("appearance stays glass and fits six accents when the cycle is enabled", as
       }
       return [...rows.values()];
     });
-    expect(rowSizes).toEqual(enabled ? [3, 3] : [5]);
+    expect(rowSizes).toEqual(enabled ? [3, 3, 1] : [3, 3]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.locator('[data-close="settings-dialog"]').click();
   }
@@ -1002,7 +1003,7 @@ test("sleep settings expose amber, quick logging survives a restart, and the rep
   await expect(page.locator("#sleep-dialog")).toBeVisible();
   await expect(page.locator("#sleep-end-time")).toHaveValue("07:00");
   await page.reload();
-  await expect(page.locator("#sleep-manual")).toHaveText("Finish logging sleep");
+  await expect(page.locator("#sleep-manual")).toHaveAttribute("aria-label", "Finish logging sleep");
   await page.locator("#sleep-manual").click();
   await expect(page.locator("#sleep-end-time")).toHaveValue("07:00");
 });
@@ -1035,8 +1036,8 @@ test("sleep and cycle card sizes are independent settings that survive a reload"
   await closeSettings();
   await expect(sleepWide).toBeHidden();
   await expect(cycleWide).toBeVisible();
-  await expect(grid.locator(".program-card:visible")).toHaveCount(4);
-  expect(await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length)).toBe(2);
+  await expect(grid.locator(".program-card:visible")).toHaveCount(5);
+  expect(await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length)).toBe(6);
   await openSettings();
   await page.locator("#settings-open-cycle").click();
   await page.locator("#cycle-card-size").selectOption("compact");
@@ -1044,7 +1045,7 @@ test("sleep and cycle card sizes are independent settings that survive a reload"
   await closeSettings();
   await page.reload();
   await expect(cycleWide).toBeHidden();
-  await expect(grid.locator(".program-card:visible")).toHaveCount(5);
+  await expect(grid.locator(".program-card:visible")).toHaveCount(6);
   await expect(page.locator("#program-cycle-compact")).toBeVisible();
   await openSettings();
   await page.locator("[data-settings-panel=sleep-settings]").click();
@@ -1054,7 +1055,7 @@ test("sleep and cycle card sizes are independent settings that survive a reload"
   await closeSettings();
   await expect(page.locator("#program-sleep")).toBeHidden();
   await expect(sleepWide).toBeHidden();
-  await expect(grid.locator(".program-card:visible")).toHaveCount(4);
+  await expect(grid.locator(".program-card:visible")).toHaveCount(5);
 });
 
 test("cycle daily log, past dates, estimate, print and privacy controls work in the browser", async ({ page }) => {
@@ -1074,7 +1075,7 @@ test("cycle daily log, past dates, estimate, print and privacy controls work in 
   });
   await page.reload();
   const cycleCard = page.locator("#cycle-today-card");
-  await expect(page.locator("#today-programs .program-card:visible")).toHaveCount(3);
+  await expect(page.locator("#today-programs .program-card:visible")).toHaveCount(4);
   await expect(page.locator("#today-sleep")).toBeVisible();
   const waterBox = await page.locator("#today-water").boundingBox();
   const cycleBox = await cycleCard.boundingBox();
