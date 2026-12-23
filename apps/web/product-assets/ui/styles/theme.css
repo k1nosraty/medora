@@ -65,9 +65,24 @@
   --filled-button-reflection: radial-gradient(ellipse 105% 95% at 70% 0%, #ffffff16, transparent 78%), linear-gradient(170deg, #fff1 35%, #0001);
   --filled-button-rim: #fff3;
   --filled-button-shadow: inset 0 1px 0 #fff2, 0 .14rem .35rem #0002;
-  --glass-card-blur: blur(16px) saturate(145%);
+  --glass-blur-sm: blur(10px);
+  --glass-blur-md: blur(16px) saturate(145%);
+  --glass-blur-lg: blur(20px) saturate(150%);
+  --glass-card-blur: var(--glass-blur-md);
   --glass-card-fill: color-mix(in srgb, var(--panel) 22%, transparent);
   --glass-card-fill-strong: color-mix(in srgb, var(--panel) 40%, transparent);
+  --radius-sm: .75rem;
+  --radius-md: .95rem;
+  --radius-lg: 1.4rem;
+  --radius-pill: 999px;
+  --status-info-bg: #dbeafe;
+  --status-info-ink: #1e40af;
+  --status-ok-bg: #dcfce7;
+  --status-ok-ink: #166534;
+  --status-warn-bg: #fef3c7;
+  --status-warn-ink: #92400e;
+  --status-danger-bg: #fee2e2;
+  --status-danger-ink: #991b1b;
   --mint: #dcf0bf;
   --mint-ink: #233d2c;
   background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--action) 10%, transparent), transparent 34rem), var(--page);
@@ -95,6 +110,14 @@
     --glass-shadow: #0006;
     --mint: #d0e8b2;
     --mint-ink: #243b29;
+    --status-info-bg: #1e3a5f;
+    --status-info-ink: #bfdbfe;
+    --status-ok-bg: #143528;
+    --status-ok-ink: #bbf7d0;
+    --status-warn-bg: #452e0d;
+    --status-warn-ink: #fde68a;
+    --status-danger-bg: #4c1d1d;
+    --status-danger-ink: #fecaca;
     background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
   }
 }
@@ -109,5 +132,13 @@
   --glass-shadow: #0006;
   --mint: #d0e8b2;
   --mint-ink: #243b29;
+  --status-info-bg: #1e3a5f;
+  --status-info-ink: #bfdbfe;
+  --status-ok-bg: #143528;
+  --status-ok-ink: #bbf7d0;
+  --status-warn-bg: #452e0d;
+  --status-warn-ink: #fde68a;
+  --status-danger-bg: #4c1d1d;
+  --status-danger-ink: #fecaca;
   background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
 }

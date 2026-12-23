@@ -119,8 +119,8 @@ html[dir="ltr"] .medora #today-story[data-story-period]::before { transform: sca
   border: 1px solid var(--glass-rim);
   background: linear-gradient(132deg, var(--glass-glint), transparent 43%), color-mix(in srgb, var(--glass) 78%, transparent);
   box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -1px 0 var(--glass-rim), 0 .42rem 1.25rem var(--glass-shadow);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  backdrop-filter: var(--glass-blur-lg);
 }
 .medora :is(#today-dates .day-controls, .day-controls.compact-day) {
   display: grid;
@@ -166,8 +166,8 @@ html[dir="ltr"] .medora #today-dates .day-controls {
     linear-gradient(148deg, color-mix(in srgb, var(--glass-glint) 66%, transparent), transparent 50%),
     linear-gradient(180deg, color-mix(in srgb, var(--calendar-header) 64%, transparent), color-mix(in srgb, var(--calendar-surface) 86%, transparent));
   box-shadow: inset 0 1px 1px var(--glass-glint), inset 0 -1px 0 var(--calendar-rim), 0 .42rem 1.25rem var(--glass-shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  backdrop-filter: var(--glass-blur-lg);
 }
 .medora :is(#today-dates, .compact-day) .day-arrow { color: var(--action); }
 .medora .day-controls .date-field { color: var(--action); }
@@ -191,7 +191,7 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   min-block-size: 1.65rem;
   padding: .05rem .5rem;
   border: 0;
-  border-radius: 100vw;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--action) 11%, var(--calendar-surface));
   color: var(--action);
   font-size: .72rem;
@@ -224,8 +224,8 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   background: radial-gradient(ellipse 105% 82% at 34% 0%, #fff2, transparent 65%),
     linear-gradient(180deg, transparent 56%, #0001), var(--accent-glass-fill);
   box-shadow: var(--pressed-shadow, inset 0 1px 1px #fff6, inset 0 -1px 1px #0002, 0 .18rem .46rem var(--glass-shadow));
-  -webkit-backdrop-filter: blur(8px) saturate(125%);
-  backdrop-filter: blur(8px) saturate(125%);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
 }
 .medora #today-dates .day-week button[aria-pressed="true"]:focus-visible { outline-color: var(--on-action); }
 .medora #today-dates .day-week button[aria-pressed="true"] span { color: inherit; }

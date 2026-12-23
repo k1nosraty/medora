@@ -19,8 +19,8 @@
   padding-block: .4rem .55rem;
   border-radius: .85rem .85rem 0 0;
   background: color-mix(in srgb, var(--page) 90%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
 }
 .medora .plan-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .24rem; }
 .medora .plan-mode :is(legend, input), .medora .phase .weekdays input {

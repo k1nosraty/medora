@@ -18,8 +18,8 @@
     var(--family-surface);
   box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -2px 0 color-mix(in srgb, var(--glass-rim) 38%, transparent),
     0 .28rem .95rem var(--glass-shadow);
-  -webkit-backdrop-filter: blur(19px) saturate(150%);
-  backdrop-filter: blur(19px) saturate(150%);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  backdrop-filter: var(--glass-blur-lg);
   color: var(--ink);
   text-align: start;
 }
@@ -36,8 +36,8 @@
   gap: .55rem;
   padding-block: .24rem .65rem;
   border-radius: 1.1rem;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
 }
 .medora [data-family-member] #insights-header :is(.family-context, .insights-tabs) { margin: 0; }
 .family-context-copy { display: grid; flex: 1; gap: .06rem; min-inline-size: 0; text-align: start; }
@@ -58,7 +58,7 @@
 .medora .family-switcher {
   min-block-size: 3.6rem;
   padding-inline: .42rem .54rem;
-  border-radius: 100vw;
+  border-radius: var(--radius-pill);
   border-color: color-mix(in srgb, var(--action) 26%, var(--glass-rim));
   background:
     linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 74%, transparent), transparent 62%),
@@ -123,7 +123,7 @@
   border: 0;
   color: var(--action);
   box-shadow: none;
-  border-radius: 100vw;
+  border-radius: var(--radius-pill);
   padding: .2rem .58rem;
   flex: none;
   white-space: nowrap;

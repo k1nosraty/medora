@@ -194,7 +194,7 @@
 .medora .report-water-details > summary svg { inline-size: .9rem; block-size: .9rem; }
 .medora .report-water-details[open] > summary svg { rotate: 180deg; }
 .medora .report-water-details .report-stats { margin-block-start: 0; }
-.report-progress { display: block; inline-size: 100%; block-size: .44rem; margin: .55rem 0; border: 0; border-radius: 100vw; overflow: hidden; appearance: none; -webkit-appearance: none; color: var(--report-color); background: var(--outline); }
+.report-progress { display: block; inline-size: 100%; block-size: .44rem; margin: .55rem 0; border: 0; border-radius: var(--radius-pill); overflow: hidden; appearance: none; -webkit-appearance: none; color: var(--report-color); background: var(--outline); }
 .report-progress::-webkit-progress-bar { background: var(--outline); }
-.report-progress::-webkit-progress-value { background: var(--report-color); border-radius: 100vw; }
-.report-progress::-moz-progress-bar { background: var(--report-color); border-radius: 100vw; }
+.report-progress::-webkit-progress-value { background: var(--report-color); border-radius: var(--radius-pill); }
+.report-progress::-moz-progress-bar { background: var(--report-color); border-radius: var(--radius-pill); }

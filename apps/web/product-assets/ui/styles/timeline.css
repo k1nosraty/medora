@@ -21,7 +21,7 @@
   --day-progress-direction: to right;
   --day-progress-fill: color-mix(in srgb, var(--action) 23%, var(--dock-active));
   padding: .2rem .45rem;
-  border-radius: 100vw;
+  border-radius: var(--radius-pill);
   background: linear-gradient(var(--day-progress-direction), var(--day-progress-fill) var(--day-progress), var(--dock-active) var(--day-progress));
   color: var(--action);
   font-size: .75rem;
@@ -259,7 +259,7 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 .medora #today-focus .day-card-time { font-size: 1rem; line-height: 1.2; }
 .medora #today-focus .day-focus-status {
   padding: .12rem .43rem;
-  border-radius: 100vw;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--panel) 54%, transparent);
   font-weight: 740;
 }

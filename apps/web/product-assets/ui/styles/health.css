@@ -162,8 +162,8 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--panel) 32%, transparent);
   box-shadow: inset 0 1px 0 var(--glass-glint);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
   color: var(--category-health-ink);
   cursor: pointer;
   line-height: 1;
@@ -255,9 +255,9 @@
   background: var(--health-soft);
   color: var(--category-health-ink);
 }
-.medora .sh-badge.is-over { background: #fef3c7; color: #92400e; }
-.medora .sh-badge.is-obese { background: #fee2e2; color: #991b1b; }
-.medora .sh-badge.is-under { background: #dbeafe; color: #1e40af; }
+.medora .sh-badge.is-over { background: var(--status-warn-bg); color: var(--status-warn-ink); }
+.medora .sh-badge.is-obese { background: var(--status-danger-bg); color: var(--status-danger-ink); }
+.medora .sh-badge.is-under { background: var(--status-info-bg); color: var(--status-info-ink); }
 
 .medora .sh-period-bar {
   display: flex;
