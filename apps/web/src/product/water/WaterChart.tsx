@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { waterChartModel } from "./waterChartModel";
-import { clearFeature, paintFeature } from "./renderer";
+import { clearFeature, paintFeature } from "../renderer";
 
 function chartTarget(
   key: string,

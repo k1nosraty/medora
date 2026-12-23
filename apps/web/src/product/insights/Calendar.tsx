@@ -15,7 +15,7 @@ import { clockMinute } from "@medora/domain/browser/care-plan";
 import { renderMonthGrid } from "../MonthGrid";
 import { Icon, PlanArtwork, PlanDayCard, PlanOptions } from "../PlanCard";
 import { disposeCards, mountCard } from "../renderer";
-import { describeCycleDay } from "../cycleLabels";
+import { describeCycleDay } from "../cycle/cycleLabels";
 import type { CalendarInput } from "./Insights";
 import type { CareState } from "../productState";
 

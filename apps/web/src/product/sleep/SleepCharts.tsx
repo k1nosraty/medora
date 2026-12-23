@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { smoothPath } from "./shared/chart";
-import { EmptyState } from "./shared/EmptyState";
+import { smoothPath } from "../shared/chart";
+import { EmptyState } from "../shared/EmptyState";
 import {
   localDigits,
   t,
-} from "../../product-assets/public/medication/shared/i18n/locale.js";
-import { sleepDuration } from "../../product-assets/public/medication/features/sleep/presentation.js";
+} from "../../../product-assets/public/medication/shared/i18n/locale.js";
+import { sleepDuration } from "../../../product-assets/public/medication/features/sleep/presentation.js";
 
 export interface SleepCandle {
   id: string;

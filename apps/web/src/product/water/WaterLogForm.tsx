@@ -3,12 +3,12 @@ import { isoDay } from "@medora/domain/browser/care-index";
 import {
   localDigits,
   t,
-} from "../../product-assets/public/medication/shared/i18n/locale.js";
+} from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import { dayMs } from "@medora/domain/browser/wall-clock";
 import {
   integer,
   localClock,
-} from "../../product-assets/public/medication/shared/ui/input-values.js";
+} from "../../../product-assets/public/medication/shared/ui/input-values.js";
 import type { WaterEntry } from "./WaterEntries";
 
 type WaterValues = Pick<WaterEntry, "day" | "time" | "amount">;

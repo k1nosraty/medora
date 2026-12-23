@@ -11,14 +11,14 @@ import { applyDisplay } from "../../product-assets/public/medication/styles/disp
 import { installSettingsDialog } from "./settings/SettingsDialog";
 import type { BackupOperations } from "./backups/backupOperations";
 import { installAppointments } from "./appointments/Appointments";
-import { installWater } from "./waterController";
+import { installWater } from "./water/waterController";
 import { calendarFormat } from "../../product-assets/public/medication/shared/ui/calendar-format.js";
 import { isoDay as iso } from "@medora/domain/browser/care-index";
 import { cycleIsEnabled } from "@medora/domain/browser/profile";
 import { familyPlacementOf } from "@medora/domain/browser/family";
 import { sleepIsEnabled } from "@medora/domain/browser/sleep";
 import { healthIsEnabled } from "@medora/domain/browser/health";
-import { installSleep } from "./sleepController";
+import { installSleep } from "./sleep/sleepController";
 import { installHealth } from "./health/healthController";
 import { renderCycleToday, renderCycleDaily } from "./cycle/CycleDaily";
 import { installCycle } from "./cycle/PeriodEditor";

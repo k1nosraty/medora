@@ -1,16 +1,16 @@
-import { CareInputError } from "../../product-assets/public/medication/shared/ui/care-error.js";
+import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
 import {
   locale,
   t,
-} from "../../product-assets/public/medication/shared/i18n/locale.js";
+} from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import { waterGoalReached } from "@medora/domain/browser/care-plan";
-import { changeReminderRevision } from "../../product-assets/public/medication/features/reminders/service.js";
-import { localClock } from "../../product-assets/public/medication/shared/ui/input-values.js";
+import { changeReminderRevision } from "../../../product-assets/public/medication/features/reminders/service.js";
+import { localClock } from "../../../product-assets/public/medication/shared/ui/input-values.js";
 import { renderEntries, type WaterEntry } from "./WaterEntries";
 import { WaterLogForm, type WaterTarget } from "./WaterLogForm";
-import { paintFeature } from "./renderer";
-import { confirmAction } from "./ConfirmDialog";
-import { TodayWater, type TodayWaterProps } from "./TodayWater";
+import { paintFeature } from "../renderer";
+import { confirmAction } from "../ConfirmDialog";
+import { TodayWater, type TodayWaterProps } from "../TodayWater";
 
 interface WaterState {
   water?: WaterEntry[];

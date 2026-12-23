@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { paintFeature } from "./renderer";
+import { paintFeature } from "../renderer";
 
 interface Cell {
   day: number;

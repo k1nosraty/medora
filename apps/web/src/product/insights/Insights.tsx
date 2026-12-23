@@ -14,7 +14,7 @@ import { clearFeature, disposeCards, paintFeature } from "../renderer";
 import { CalendarShell, paintCalendar } from "./Calendar";
 import { lazy, Suspense } from "react";
 import { SegmentedControl } from "../shared/SegmentedControl";
-import { clearWaterChart } from "../WaterChart";
+import { clearWaterChart } from "../water/WaterChart";
 import type { Period } from "./Reports";
 
 const Reports = lazy(async () => ({ default: (await import("./Reports")).Reports }));

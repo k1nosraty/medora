@@ -1,6 +1,6 @@
-import { paintFeature } from "./renderer";
-import { EmptyState } from "./shared/EmptyState";
-import { t } from "../../product-assets/public/medication/shared/i18n/locale.js";
+import { paintFeature } from "../renderer";
+import { EmptyState } from "../shared/EmptyState";
+import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 
 export interface WaterEntry {
   id: string;

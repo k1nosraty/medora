@@ -5,7 +5,7 @@ import { cycleSymptoms } from "@medora/domain/browser/cycle";
 import { equalCareValues } from "@medora/domain/browser/care-contract";
 import { cycleIsEnabled } from "@medora/domain/browser/profile";
 import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
-import { describeCycleDay, type CycleDayLabel } from "../cycleLabels";
+import { describeCycleDay, type CycleDayLabel } from "./cycleLabels";
 import { clearFeature, paintFeature } from "../renderer";
 import type { CareState } from "../productState";
 import type { installDeletion } from "../DeleteConfirmation";

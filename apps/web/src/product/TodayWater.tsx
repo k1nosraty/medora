@@ -6,8 +6,8 @@ import {
 } from "../../product-assets/public/medication/shared/i18n/locale.js";
 import { CareInputError } from "../../product-assets/public/medication/shared/ui/care-error.js";
 import { Icon } from "./PlanCard";
-import { WaterGlass } from "./WaterGlass";
-import type { WaterEntry } from "./WaterEntries";
+import { WaterGlass } from "./water/WaterGlass";
+import type { WaterEntry } from "./water/WaterEntries";
 
 const number = new Intl.NumberFormat(locale).format;
 const percent = new Intl.NumberFormat(locale, { style: "percent" }).format;

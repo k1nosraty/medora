@@ -19,7 +19,7 @@ import type { createCareIndex } from "@medora/domain/browser/care-index";
 import { Icon, PlanArtwork, PlanOptions } from "../PlanCard";
 import type { CareState } from "../productState";
 import { paintFeature } from "../renderer";
-import { describeCycleDay } from "../cycleLabels";
+import { describeCycleDay } from "./cycleLabels";
 import type { MutateSettings } from "../settings/CyclePreferences";
 import type { CyclePeriod } from "./PeriodEditor";
 

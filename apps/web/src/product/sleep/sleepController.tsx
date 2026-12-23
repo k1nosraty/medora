@@ -1,4 +1,4 @@
-import { TodaySleep } from "./TodaySleep";
+import { TodaySleep } from "../TodaySleep";
 import { renderSleepHistory } from "./SleepHistory";
 import { SleepCharts, type SleepCandle } from "./SleepCharts";
 import { equalCareValues } from "@medora/domain/browser/care-contract";
@@ -18,15 +18,15 @@ import {
   locale,
   t,
   weekIndex,
-} from "../../product-assets/public/medication/shared/i18n/locale.js";
-import { CareInputError } from "../../product-assets/public/medication/shared/ui/care-error.js";
-import { setPressed } from "../../product-assets/public/medication/shared/ui/controls.js";
-import { sleepDuration } from "../../product-assets/public/medication/features/sleep/presentation.js";
+} from "../../../product-assets/public/medication/shared/i18n/locale.js";
+import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
+import { setPressed } from "../../../product-assets/public/medication/shared/ui/controls.js";
+import { sleepDuration } from "../../../product-assets/public/medication/features/sleep/presentation.js";
 import { SleepForm, type SleepRecord, type WakeDraft } from "./SleepForm";
-import { paintFeature } from "./renderer";
-import type { CareState } from "./productState";
-import type { installDeletion } from "./DeleteConfirmation";
-import type { calendarFormat } from "../../product-assets/public/medication/shared/ui/calendar-format.js";
+import { paintFeature } from "../renderer";
+import type { CareState } from "../productState";
+import type { installDeletion } from "../DeleteConfirmation";
+import type { calendarFormat } from "../../../product-assets/public/medication/shared/ui/calendar-format.js";
 
 type Records = Record<string, SleepRecord>;
 interface Options {

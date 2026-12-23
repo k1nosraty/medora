@@ -1,12 +1,12 @@
 import { useLayoutEffect, useState, type FormEvent } from "react";
-import { t } from "../../product-assets/public/medication/shared/i18n/locale.js";
+import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import {
   sleepInstant,
   sleepMinutes,
   sleepWall,
   validSleepRecord,
 } from "@medora/domain/browser/sleep";
-import { sleepDuration } from "../../product-assets/public/medication/features/sleep/presentation.js";
+import { sleepDuration } from "../../../product-assets/public/medication/features/sleep/presentation.js";
 
 export interface SleepRecord {
   start: number;

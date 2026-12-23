@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Icon, PlanArtwork } from "./PlanCard";
-import { clearFeature, paintFeature } from "./renderer";
+import { Icon, PlanArtwork } from "../PlanCard";
+import { clearFeature, paintFeature } from "../renderer";
 import { cycleEstimate } from "@medora/domain/browser/cycle";
 import {
   localDigits,
   t,
   weekIndex,
-} from "../../product-assets/public/medication/shared/i18n/locale.js";
+} from "../../../product-assets/public/medication/shared/i18n/locale.js";
 
 interface Entry {
   day: number;

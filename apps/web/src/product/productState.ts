@@ -1,9 +1,9 @@
 import type { FamilyDoseRecord, MedicationCare } from "./medication/model";
-import type { SleepRecord, WakeDraft } from "./SleepForm";
-import type { WaterEntry } from "./WaterEntries";
+import type { SleepRecord, WakeDraft } from "./sleep/SleepForm";
+import type { WaterEntry } from "./water/WaterEntries";
 import type { RoutineCare, RoutineEntry } from "./routines/model";
 import type { CyclePeriod } from "./cycle/PeriodEditor";
-import type { CycleDayLabel } from "./cycleLabels";
+import type { CycleDayLabel } from "./cycle/cycleLabels";
 import type { VisitCare } from "./appointments/model";
 import type { PersonalProfile } from "./settings/Preferences";
 import type { EntryKind } from "./entryActions";

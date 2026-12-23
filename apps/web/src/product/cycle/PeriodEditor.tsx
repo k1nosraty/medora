@@ -4,7 +4,7 @@ import { isoDay } from "@medora/domain/browser/care-index";
 import { dayNumber } from "../../../product-assets/public/medication/shared/ui/dates.js";
 import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
 import { cycleIsEnabled } from "@medora/domain/browser/profile";
-import { installCycleOverview } from "../CycleOverview";
+import { installCycleOverview } from "./CycleOverview";
 import { clearFeature, paintFeature } from "../renderer";
 import { Icon, PlanArtwork } from "../PlanCard";
 import type { installDeletion } from "../DeleteConfirmation";
