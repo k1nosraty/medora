@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { localZone, visitInstant } from "@medora/domain/browser/care-plan";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import { searchKey } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import { timeZoneCity } from "../../../product-assets/public/medication/shared/ui/time-zone-picker.js";
@@ -6,6 +7,7 @@ import { appearanceColors } from "../../../product-assets/public/medication/feat
 import { Icon, PlanArtwork } from "../PlanCard";
 import { clearFeature, paintFeature } from "../renderer";
 import { categoryGroups, categoryLabel } from "./categories";
+import { downloadVisitIcs } from "./calendarExport";
 import {
   initialVisit,
   readVisit,
@@ -178,6 +180,7 @@ export function VisitEditor({
     "footer",
   );
   const [pending, setPending] = useState(false);
+  const [exportCalendar, setExportCalendar] = useState(false);
   const saving = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const name = useRef<HTMLInputElement>(null);
@@ -225,8 +228,22 @@ export function VisitEditor({
     setPending(true);
     try {
       if (target) await target.save(plan);
-      else if (await save(plan, Boolean(visit))) dialog.close();
-      else setError(failure() || t("ui.could-not-save-try-again"));
+      else if (await save(plan, Boolean(visit))) {
+        if (exportCalendar) {
+          const instant = visitInstant(
+            plan,
+            plan.zone ?? state.clinicTimeZone ?? localZone() ?? "UTC",
+          );
+          if (instant != null)
+            downloadVisitIcs({
+              visit: plan,
+              day: plan.day,
+              instant,
+              time: plan.time,
+            });
+        }
+        dialog.close();
+      } else setError(failure() || t("ui.could-not-save-try-again"));
     } catch (problem) {
       setError(
         problem instanceof Error
@@ -470,6 +487,18 @@ export function VisitEditor({
         <p id="visit-reminder-summary" className="quiet" aria-live="polite">
           {reminderSummary(draft, visit, state, formatDay)}
         </p>
+        {!target && (
+          <label className="feature-head editor-switch">
+            {t("ui.add-to-calendar-after-save")}
+            <input
+              id="visit-export-calendar"
+              type="checkbox"
+              role="switch"
+              checked={exportCalendar}
+              onChange={(event) => setExportCalendar(event.target.checked)}
+            />
+          </label>
+        )}
         {errorAnchor === "footer" && errorNode}
         <button type="submit" className="block-action" disabled={pending}>
           {target

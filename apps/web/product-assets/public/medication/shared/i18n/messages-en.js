@@ -302,6 +302,7 @@ export default {
   "ui.reinstate-appointment": "Reinstate appointment",
   "ui.cancel-appointment": "Cancel appointment",
   "ui.add-to-calendar": "Add to phone calendar",
+  "ui.add-to-calendar-after-save": "Add to phone calendar after saving",
   "ui.later-appointments": "Later appointments",
   "ui.past-and-cancelled": "Past and cancelled",
   "ui.no-appointments-in-this-view": "No appointments in this view.",
