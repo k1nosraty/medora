@@ -7,6 +7,7 @@ const screens = new Set([
   "water",
   "cycle",
   "sleep",
+  "health",
 ] as const);
 
 export type Screen = typeof screens extends Set<infer Value> ? Value : never;

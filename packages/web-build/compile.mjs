@@ -175,7 +175,6 @@ export async function compileWeb({
     "/medication/assets/illustrations/today-noon.webp",
     "/medication/assets/illustrations/today-late-afternoon.webp",
     "/medication/assets/illustrations/today-sleep.webp",
-    "/design/matte-3d/water.webp",
     "/design/optical-glass/bottle.webp",
     "/design/optical-glass/control-calendar.webp",
     "/design/optical-glass/cycle.webp",

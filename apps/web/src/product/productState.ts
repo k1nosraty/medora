@@ -7,6 +7,7 @@ import type { CycleDayLabel } from "./cycleLabels";
 import type { VisitCare } from "./appointments/model";
 import type { PersonalProfile } from "./settings/Preferences";
 import type { EntryKind } from "./entryActions";
+import type { HealthProfile, HealthRecord } from "./health/model";
 
 export type CareState = MedicationCare &
   VisitCare &
@@ -45,6 +46,9 @@ export type CareState = MedicationCare &
       paused?: boolean;
     };
     sleepEnabled?: boolean;
+    healthEnabled?: boolean;
+    healthProfile?: HealthProfile;
+    healthRecords?: Record<string, HealthRecord>;
     personalProfile?: PersonalProfile;
     accountCare?: { enabled?: boolean };
     gender?: string;

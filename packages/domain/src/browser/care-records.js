@@ -1,5 +1,6 @@
 import { cycleFlows, cycleSymptoms } from "./cycle.js";
 import { validSleepRecord, validSleepSettings, validSleepTimeline } from "./sleep.js";
+import { validHealthProfile, validHealthRecord } from "./health.js";
 import { boundedCarePayload, boundedText } from "./care-contract.js";
 import { isRecoveryKeyId, privateFields, privateRows, validPrivateText } from "./private-fields.js";
 import { maxRoutineAmount, maxRoutineSteps } from "./routine-plan.js";
@@ -45,6 +46,8 @@ const settings = {
   sleepEnabled: flag,
   sleepCardSize: value => value === "wide" || value === "compact",
   sleepSettings: value => object(value) && validSleepSettings(value),
+  healthEnabled: flag,
+  healthProfile: validHealthProfile,
   calendar: value => ["persian", "gregory"].includes(value),
   waterGoal: value => integer(value, 1, 20000),
   waterReminders: value => object(value) && flag(value.enabled) && clock(value.start) && clock(value.end) &&
@@ -61,6 +64,7 @@ export function portable(state) {
     routines: state.routines ?? {}, routineLogs: state.routineLogs ?? {},
     ...(Object.keys(state.scheduleHistory ?? {}).length ? { scheduleHistory: state.scheduleHistory } : {}),
     ...(state.sleepRecords !== undefined ? { sleepRecords: state.sleepRecords } : {}),
+    ...(state.healthRecords !== undefined ? { healthRecords: state.healthRecords } : {}),
     ...(state.cycleDays !== undefined ? { cycleDays: state.cycleDays } : {}),
     ...(state.cycleRecords !== undefined ? { cycleRecords: state.cycleRecords } : {}),
     ...(state.careSchemaVersion !== undefined && { careSchemaVersion: state.careSchemaVersion }),
@@ -160,6 +164,7 @@ export function validatePortable(data, validatePhases) {
         offsets.every(offset => integer(offset, 0, 43200)))) ||
     !record(data.routines, (row, id) => row.id === id && validRoutinePlan(row)) ||
     !optional(data.sleepRecords, records => record(records, validSleepRecord) && validSleepTimeline(records)) ||
+    !optional(data.healthRecords, records => record(records, validHealthRecord)) ||
     !optional(data.cycleDays, records => record(records, (row, id) =>
       day(Number(id)) && String(Number(id)) === id && cycleFlows.includes(row.flow) && object(row.symptoms) &&
       Object.entries(row.symptoms).every(([key, value]) => cycleSymptoms.includes(key) && integer(value, 1, 3)) &&

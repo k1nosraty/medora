@@ -25,6 +25,7 @@ import {
 } from "../../../product-assets/public/medication/styles/theme.js";
 import { cycleIsEnabled } from "@medora/domain/browser/profile";
 import { sleepIsEnabled } from "@medora/domain/browser/sleep";
+import { healthIsEnabled } from "@medora/domain/browser/health";
 import { fitDialogToViewport } from "../../../product-assets/public/medication/shared/ui/dom.js";
 import { BackupPanel } from "../backups/BackupPanel";
 import type { BackupOperations } from "../backups/backupOperations";
@@ -63,6 +64,7 @@ const panels = {
     "cycle",
   ],
   "sleep-settings": ["ui.sleep", "ui.sleep-settings-subtitle", "sleep"],
+  "health-settings": ["ui.health", "ui.health-settings-subtitle", "health-main"],
   "water-settings": ["ui.water", "ui.daily-goal-and-reminder-times", "water"],
   "snooze-settings": [
     "ui.medication-reminder-snooze",
@@ -215,6 +217,15 @@ function SettingsHome({
           { className: "sleep-row" },
         )}
         {row(
+          "health-settings",
+          t(
+            !state || healthIsEnabled(state)
+              ? "ui.health-settings-subtitle"
+              : "ui.health-disabled",
+          ),
+          { className: "health-row" },
+        )}
+        {row(
           "snooze-settings",
           t("ui.value-min", number(state?.medicationSnoozeMinutes ?? 10)),
           { className: "medicine-row" },
@@ -235,14 +246,14 @@ function SettingsHome({
           ].join(" · "),
           { className: "visit-row" },
         )}
-      </div>
-      <h3>{t("ui.app-and-data")}</h3>
-      <div className="settings-group">
-        {row("profile-settings", t("ui.gender-and-cycle-visibility"))}
         {row("cycle-settings", t("ui.cycle-share-summary"), {
           linkId: "settings-open-cycle",
           hide: !cycleEnabled,
         })}
+      </div>
+      <h3>{t("ui.app-and-data")}</h3>
+      <div className="settings-group">
+        {row("profile-settings", t("ui.gender-and-cycle-visibility"))}
         {row(
           "display-settings",
           [

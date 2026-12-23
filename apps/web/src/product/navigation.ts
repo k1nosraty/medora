@@ -17,7 +17,9 @@ import { isoDay as iso } from "@medora/domain/browser/care-index";
 import { cycleIsEnabled } from "@medora/domain/browser/profile";
 import { familyPlacementOf } from "@medora/domain/browser/family";
 import { sleepIsEnabled } from "@medora/domain/browser/sleep";
+import { healthIsEnabled } from "@medora/domain/browser/health";
 import { installSleep } from "./sleepController";
+import { installHealth } from "./health/healthController";
 import { renderCycleToday, renderCycleDaily } from "./cycle/CycleDaily";
 import { installCycle } from "./cycle/PeriodEditor";
 import { installCycleDayEditor } from "./cycle/DayEditor";
@@ -48,6 +50,7 @@ const titles: Record<Screen, string> = {
   water: t("ui.water"),
   cycle: t("ui.cycle"),
   sleep: t("ui.sleep"),
+  health: t("ui.health"),
 };
 
 type Entry = (kind: EntryKind, control?: HTMLElement) => void;
@@ -195,6 +198,22 @@ export function installNavigation({
     refreshFields,
     render,
   });
+  const health = installHealth({
+    today,
+    getDates: () => dates,
+    mutate,
+    requestDeletion,
+    formatDay,
+    refreshFields,
+    openHealthSettings: () => {
+      settings(false);
+      queueMicrotask(() => {
+        document
+          .querySelector<HTMLButtonElement>('[data-settings-panel="health-settings"]')
+          ?.click();
+      });
+    },
+  });
   const canUseCycle = () =>
     !getFamilyView() && Boolean(getState() && cycleIsEnabled(getState()));
   let cycleToolsInstalled = false;
@@ -229,7 +248,8 @@ export function installNavigation({
     canOpen: (destination) =>
       (getFamilyView()?.canView(destination) ?? true) &&
       (destination !== "cycle" || cycleIsEnabled(getState())) &&
-      (destination !== "sleep" || sleepIsEnabled(getState())),
+      (destination !== "sleep" || sleepIsEnabled(getState())) &&
+      (destination !== "health" || (!getFamilyView() && healthIsEnabled(getState()))),
     activate(destination, previous, mode) {
       days.activate(destination, mode, actionDay());
       if (previous === "insights" && destination !== previous) insights.stop();
@@ -300,6 +320,7 @@ export function installNavigation({
       refreshArtwork(document.body.dataset.finish);
     const cycleEnabled = cycleIsEnabled(state);
     const sleepEnabled = sleepIsEnabled(state) && (!view || view.has("sleep"));
+    const healthEnabled = !view && healthIsEnabled(state);
     const cycleShortcut =
       cycleEnabled &&
       (view ? view.canView("cycle") : !state.cycleOptions?.hideToday);
@@ -339,6 +360,10 @@ export function installNavigation({
       show("today");
       return;
     }
+    if (!healthEnabled && screen === "health") {
+      show("today");
+      return;
+    }
     if (!cycleEnabled) {
       $<HTMLDialogElement>("cycle-dialog").close();
       cycleDaily.close();
@@ -364,6 +389,8 @@ export function installNavigation({
           cycleCompact,
           sleepEnabled,
           sleepCompact,
+          healthEnabled,
+          healthSummary: healthEnabled ? health.summaryText(state) : undefined,
           counts: [
             index.dosesOn(day).length,
             visits.filter((item) => !item.visit.cancelled).length,
@@ -402,6 +429,8 @@ export function installNavigation({
           },
         });
       } else water.renderWater(day, index, total, goal, progress);
+    } else if (screen === "health") {
+      health.renderPanel(state);
     } else if (screen === "cycle") {
       if (canUseCycle() && !cycleToolsInstalled) {
         installCycleTools($("cycle-tools-react"), $("cycle-print-view"), {

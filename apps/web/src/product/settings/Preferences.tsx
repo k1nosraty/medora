@@ -25,6 +25,7 @@ import {
   AppointmentPreferences,
   WaterPreferences,
 } from "./ReminderPreferences";
+import { HealthPreferences } from "../health/HealthPreferences";
 import { clearFeature, paintFeature } from "../renderer";
 
 export interface PersonalProfile {
@@ -116,7 +117,7 @@ function Display({ state, save }: PanelProps) {
       <fieldset className="settings-themes settings-accents">
         <legend>{t("ui.accent-color")}</legend>
         <div className="settings-accent-options">
-          {["blue", "green", "lilac", "coral", "amber", "berry"].map(
+          {["blue", "teal", "green", "lilac", "coral", "amber", "berry"].map(
             (accent) => {
               const unavailable = accent === "berry" && !berry;
               return (
@@ -529,6 +530,7 @@ function SleepPreferences({
 export const components = {
   "display-settings": Display,
   "profile-settings": Profile,
+  "health-settings": HealthPreferences,
   "sleep-settings": SleepPreferences,
   "appointment-settings": AppointmentPreferences,
   "water-settings": WaterPreferences,

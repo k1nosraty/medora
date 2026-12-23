@@ -13,4 +13,4 @@ Planned product features to build incrementally after the audit/cleanup phase, o
 | 5 | Pending | **Global in-app search** | None | Simple client-side search across medications, appointments, routines, and past notes. |
 | 6 | Pending | **Printable full-care doctor report (PDF / print)** | None | Clean visit summary covering active medications, adherence rate, average sleep & water intake, and user-selected notes (extending the existing cycle visit report approach). |
 | 7 | Pending | **Bedtime wind-down reminder (30 min before)** | Low (push only if enabled) | Optional gentle reminder 30 minutes before the user's usual bedtime, wired into the existing sleep reminder schedule. |
-| 8 | Pending | **Optional basic health measurements** | None (local-first) | Optional logs for weight, blood pressure, and blood glucose with backward-compatible storage/backup support. |
+| 8 | Done | **Optional basic health measurements** | None (local-first) | Optional logs for weight, height/BMI, blood pressure, blood glucose, temperature, blood group, allergies, and conditions with teal accent, Settings toggle, 3D icons, calendar-based period charts, and Insights summary card. |

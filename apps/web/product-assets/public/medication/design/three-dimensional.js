@@ -3,15 +3,11 @@ const colorAngles = {
   indigo: 237, blue: 211, green: 155, pistachio: 90, slate: 222
 };
 const familyAngles = { medicine: 267, visit: 155, routine: 17 };
-const accentAngles = { blue: 211, green: 153, lilac: 267, coral: 8, berry: 330, amber: 38 };
+const accentAngles = { blue: 211, teal: 180, green: 153, lilac: 267, coral: 8, berry: 330, amber: 38 };
 
 const isActivityItem = id => /^(?:visit|routine)(?:$|-)/.test(id) && !id.endsWith("-main");
 
-export function artworkPath(id, finish, color) {
-  if (finish === "matte") {
-    const matteId = id === "visit-main" || id === "routine-main" ? id.slice(0, -5) : id;
-    return "/design/matte-3d/" + matteId + ".webp";
-  }
+export function artworkPath(id, _finish, color) {
   const palette = isActivityItem(id) && Object.hasOwn(colorAngles, color) ? "colors/" + color + "/" : "";
   return "/design/optical-glass/" + palette + id + ".webp";
 }

@@ -17,6 +17,7 @@ const shortcuts = [
   ["appointments", "visit", "ui.visit-shortcut", "visit-main"],
   ["routines", "routine", "ui.routine", "routine-main"],
   ["sleep", "sleep", "ui.sleep", "sleep"],
+  ["health", "health", "ui.health", "health-main"],
   ["cycle", "cycle", "ui.cycle", "cycle"],
 ] as const;
 
@@ -28,6 +29,8 @@ interface Options {
   cycleCompact: boolean;
   sleepEnabled: boolean;
   sleepCompact: boolean;
+  healthEnabled?: boolean;
+  healthSummary?: string;
   counts: [number, number, number];
   formatDay(day: number): string;
   show(screen: Screen): void;
@@ -43,10 +46,12 @@ const labels = [
 function Programs({
   visible,
   counts,
+  healthSummary,
   show,
 }: {
   visible: boolean[];
   counts: Options["counts"];
+  healthSummary?: string | undefined;
   show: Options["show"];
 }) {
   return (
@@ -59,7 +64,9 @@ function Programs({
             ? "program-cycle-compact"
             : screen === "sleep"
               ? "program-sleep"
-              : undefined;
+              : screen === "health"
+                ? "program-health"
+                : undefined;
         return (
           <button
             key={screen}
@@ -86,9 +93,11 @@ function Programs({
             )}
             <strong>{t(caption)}</strong>
             <small id={"program-" + screen + (id ? "-summary" : "")}>
-              {counter && count !== undefined
-                ? t(count === 1 ? counter[0] : counter[1], localDigits(count))
-                : undefined}
+              {screen === "health"
+                ? healthSummary
+                : counter && count !== undefined
+                  ? t(count === 1 ? counter[0] : counter[1], localDigits(count))
+                  : undefined}
             </small>
           </button>
         );
@@ -162,6 +171,8 @@ export function renderTodayShortcuts({
   cycleCompact,
   sleepEnabled,
   sleepCompact,
+  healthEnabled = false,
+  healthSummary,
   counts,
   formatDay,
   show,
@@ -173,18 +184,30 @@ export function renderTodayShortcuts({
       ? cycleShortcut && cycleCompact
       : screen === "sleep"
         ? sleepEnabled && sleepCompact
-        : view?.canView(screen) !== false,
+        : screen === "health"
+          ? !view && healthEnabled
+          : view?.canView(screen) !== false,
   );
   const count = visible.filter(Boolean).length;
+  const coreThreeAndTwo =
+    count === 5 && Boolean(visible[0] && visible[1] && visible[2]);
   programs.hidden = !count;
-  programs.toggleAttribute("data-two-column", count > 3);
+  programs.toggleAttribute("data-three-two", coreThreeAndTwo);
+  programs.toggleAttribute("data-two-column", count > 3 && !coreThreeAndTwo);
   programs.style.setProperty(
     "--program-columns",
-    String(count > 3 ? 2 : Math.max(1, count)),
+    String(
+      coreThreeAndTwo ? 6 : count > 3 ? 2 : Math.max(1, count),
+    ),
   );
   paintFeature(
     programs,
-    <Programs visible={visible} counts={counts} show={show} />,
+    <Programs
+      visible={visible}
+      counts={counts}
+      healthSummary={healthSummary}
+      show={show}
+    />,
   );
 
   const companion = document.getElementById("cycle-companion-card")!;

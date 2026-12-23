@@ -228,11 +228,7 @@ export function MedicineEditor({
         <img
           className="glass-object add-sheet-icon"
           data-art="bottle"
-          src={
-            document.body.dataset.finish === "matte"
-              ? "/design/matte-3d/bottle.webp"
-              : "/design/optical-glass/bottle.webp"
-          }
+          src="/design/optical-glass/bottle.webp"
           width={256}
           height={256}
           decoding="async"

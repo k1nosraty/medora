@@ -1,0 +1,564 @@
+/* Health & vitals module — One UI / Samsung Health inspired, Medora teal accent */
+.medora {
+  --category-health-ink: #0f686b;
+  --category-health-fill: #c7eae8;
+  --category-health-bar: #128a8e;
+  --health-ink: var(--category-health-ink);
+  --health-soft: color-mix(in srgb, var(--category-health-bar) 11%, var(--panel));
+  --health-border: color-mix(in srgb, var(--category-health-bar) 24%, var(--outline));
+}
+.medora[data-theme="dark"] {
+  --category-health-ink: #9bf0ec;
+  --category-health-fill: #1c3f42;
+  --category-health-bar: #49c4c0;
+}
+@media (prefers-color-scheme: dark) {
+  .medora:is([data-theme="system"], :not([data-theme])) {
+    --category-health-ink: #9bf0ec;
+    --category-health-fill: #1c3f42;
+    --category-health-bar: #49c4c0;
+  }
+}
+
+.medora .program-health {
+  --program-ink: var(--category-health-ink);
+  --program-fill: var(--category-health-fill);
+  --day-ink: var(--category-health-ink);
+}
+.medora :is(.program-card.program-health, .quick-item.program-health, #health-dialog .sheet-header) {
+  color: var(--category-health-ink);
+  background: linear-gradient(155deg, var(--glass-glint), transparent 65%), var(--category-health-fill);
+  border-color: color-mix(in srgb, var(--category-health-bar) 28%, var(--outline));
+}
+
+.medora #app[data-active-screen="health"] .page-heading {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.medora .health-screen {
+  display: grid;
+  gap: .65rem;
+  padding-block-end: 2rem;
+}
+
+.medora .health-banner.program-health {
+  padding: .95rem 1rem;
+  border-radius: 1.4rem;
+  color: var(--category-health-ink);
+  background:
+    radial-gradient(ellipse at 90% 10%, var(--glass-glint), transparent 58%),
+    linear-gradient(155deg, var(--glass-glint), transparent 68%),
+    var(--category-health-fill);
+  border: 1px solid color-mix(in srgb, var(--category-health-bar) 30%, var(--outline));
+}
+.medora .health-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.medora .health-banner-copy { min-inline-size: 0; }
+.medora .health-banner-art { inline-size: 5rem; block-size: 5rem; object-fit: contain; flex-shrink: 0; }
+.medora .health-banner h2 { margin: 0; font-size: 1.35rem; font-weight: 820; color: var(--category-health-ink); }
+.medora .health-kicker {
+  margin: .2rem 0 .7rem;
+  font-size: .82rem;
+  color: color-mix(in srgb, var(--category-health-ink) 78%, var(--muted));
+}
+.medora .health-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.35rem;
+  padding: .35rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 720;
+  background: var(--category-health-bar);
+  color: #fff;
+  cursor: pointer;
+}
+.medora[data-theme="dark"] .health-banner-cta { color: #0e2629; }
+
+.medora .health-snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+}
+@media (max-width: 360px) {
+  .medora .health-snapshot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.medora .health-snap-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--outline);
+  overflow: hidden;
+}
+.medora .health-snap-card.is-selected {
+  border-color: var(--category-health-bar);
+  background: linear-gradient(155deg, var(--glass-glint), transparent 72%), var(--health-soft);
+}
+.medora .health-snap-main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+  gap: .16rem;
+  text-align: start;
+  padding: .75rem .72rem .68rem;
+  padding-inline-end: 2.1rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.medora .health-snap-bg-art {
+  position: absolute;
+  inset-block-end: -.38rem;
+  inset-inline-end: -.32rem;
+  inline-size: 4.1rem;
+  block-size: 4.1rem;
+  object-fit: contain;
+  opacity: .42;
+  -webkit-mask-image: radial-gradient(circle at 75% 75%, #000 54%, transparent 98%);
+  mask-image: radial-gradient(circle at 75% 75%, #000 54%, transparent 98%);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity .18s ease;
+}
+.medora .health-snap-card.is-selected .health-snap-bg-art {
+  opacity: .56;
+}
+.medora .health-snap-label { font-size: .72rem; font-weight: 660; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.medora .health-snap-value { font-size: .92rem; font-weight: 820; color: var(--ink); overflow-wrap: anywhere; }
+.medora .health-snap-sub { font-size: .66rem; color: var(--muted); }
+.medora button.health-snap-add {
+  position: absolute;
+  inset-block-start: .42rem;
+  inset-inline-end: .42rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--health-border);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--category-health-bar) 10%, var(--panel));
+  color: var(--category-health-ink);
+  cursor: pointer;
+  line-height: 1;
+}
+.medora button.health-snap-add svg { inline-size: .82rem; block-size: .82rem; }
+
+/* One UI report card — spacious, no nested boxes */
+.medora .sh-report-card,
+.medora .sh-card {
+  display: grid;
+  gap: .85rem;
+  padding: .95rem 1rem;
+  border-radius: 1.4rem;
+  background: var(--panel);
+  border: 1px solid var(--outline);
+}
+.medora .sh-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.medora .sh-card-head h3 { margin: 0; font-size: 1.02rem; font-weight: 790; }
+
+.medora .sh-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .15rem;
+  padding: .24rem;
+  border-radius: 999px;
+  background: var(--stage);
+}
+.medora .sh-segmented button {
+  min-block-size: 2.15rem;
+  padding: .2rem .25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 680;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.medora .sh-segmented button.is-active {
+  background: var(--panel);
+  color: var(--category-health-ink);
+  box-shadow: 0 2px 8px #00000012;
+}
+
+.medora .sh-hero-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.medora .sh-hero-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .38rem;
+}
+.medora .sh-hero-value strong {
+  font-size: clamp(2rem, 8vw, 2.5rem);
+  font-weight: 860;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.medora .sh-hero-value span {
+  font-size: .92rem;
+  font-weight: 640;
+  color: var(--muted);
+}
+
+.medora .sh-badge {
+  font-style: normal;
+  font-size: .76rem;
+  font-weight: 720;
+  padding: .24rem .68rem;
+  border-radius: 999px;
+  background: var(--health-soft);
+  color: var(--category-health-ink);
+}
+.medora .sh-badge.is-over { background: #fef3c7; color: #92400e; }
+.medora .sh-badge.is-obese { background: #fee2e2; color: #991b1b; }
+.medora .sh-badge.is-under { background: #dbeafe; color: #1e40af; }
+
+.medora .sh-period-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.medora .sh-period-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+.medora button.sh-period-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  background: var(--stage);
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.medora button.sh-period-arrow:disabled {
+  opacity: .35;
+  cursor: default;
+}
+.medora .sh-period-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  background: var(--stage);
+  cursor: pointer;
+}
+.medora .sh-period-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  pointer-events: none;
+}
+.medora .sh-period-label {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.medora button.sh-period-trigger {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+}
+.medora .sh-period-toggle {
+  display: inline-flex;
+  gap: .15rem;
+  padding: .18rem;
+  border-radius: 999px;
+  background: var(--stage);
+}
+.medora .sh-period-toggle button {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: .24rem .62rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 680;
+  cursor: pointer;
+}
+.medora .sh-period-toggle button.is-active {
+  background: var(--panel);
+  color: var(--category-health-ink);
+  box-shadow: 0 1px 4px #00000014;
+}
+
+.medora .sh-chart-shell { display: grid; gap: .35rem; }
+.medora .sh-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-inline: .15rem;
+  font-size: .82rem;
+}
+.medora .sh-readout-date { color: var(--muted); }
+.medora .sh-readout-val { font-size: .92rem; font-weight: 800; color: var(--category-health-ink); }
+
+.medora svg.sh-svg:not(.icon-library) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  flex: 1 1 auto;
+  fill: none;
+  stroke: none;
+  stroke-width: 0;
+  overflow: visible;
+  direction: ltr;
+}
+.medora .sh-grid { stroke: color-mix(in srgb, var(--outline) 70%, transparent); stroke-width: 1; }
+.medora .sh-axis { fill: var(--muted); font-size: 11.5px; }
+.medora .sh-x-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-inline: .25rem;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--muted);
+  direction: ltr;
+}
+.medora .sh-guide { stroke: color-mix(in srgb, var(--category-health-bar) 45%, transparent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.medora .sh-temp-ref { stroke: #d97706; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.medora .sh-curve {
+  fill: none;
+  stroke: var(--category-health-bar);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.medora .sh-hit { cursor: pointer; }
+.medora .sh-halo { fill: color-mix(in srgb, var(--category-health-bar) 22%, transparent); }
+.medora .sh-dot { fill: var(--panel); stroke: var(--category-health-bar); stroke-width: 2.4; }
+.medora .sh-dot.is-active { fill: var(--category-health-bar); stroke: var(--panel); stroke-width: 2.2; }
+.medora .sh-bp-capsule { fill: color-mix(in srgb, var(--category-health-bar) 45%, var(--panel)); }
+.medora .sh-bp-capsule.is-active { fill: var(--category-health-bar); }
+
+.medora .sh-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  font-size: .74rem;
+  color: var(--muted);
+}
+.medora .legend-ctx::before {
+  content: "";
+  display: inline-block;
+  inline-size: .5rem;
+  block-size: .5rem;
+  border-radius: 999px;
+  margin-inline-end: .3rem;
+  vertical-align: middle;
+}
+.medora .legend-ctx.ctx-fasting::before,
+.medora .sh-dot.ctx-fasting { background: #128a8e; stroke: #128a8e; }
+.medora .sh-dot.ctx-fasting.is-active { fill: #128a8e; stroke: var(--panel); }
+.medora .legend-ctx.ctx-after_meal::before,
+.medora .sh-dot.ctx-after_meal { background: #d97706; stroke: #d97706; }
+.medora .sh-dot.ctx-after_meal.is-active { fill: #d97706; stroke: var(--panel); }
+.medora .legend-ctx.ctx-random::before,
+.medora .sh-dot.ctx-random { background: #6366f1; stroke: #6366f1; }
+.medora .sh-dot.ctx-random.is-active { fill: #6366f1; stroke: var(--panel); }
+.medora .sh-halo.ctx-after_meal { fill: color-mix(in srgb, #d97706 24%, transparent); }
+.medora .sh-halo.ctx-random { fill: color-mix(in srgb, #6366f1 24%, transparent); }
+
+.medora .sh-empty-chart {
+  display: grid;
+  place-items: center;
+  min-block-size: 8.5rem;
+}
+.medora .sh-empty-chart p { margin: 0; font-size: .86rem; }
+
+.medora .sh-divider { block-size: 1px; background: var(--outline); }
+.medora .sh-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  text-align: center;
+}
+.medora .sh-summary-row > div + div {
+  border-inline-start: 1px solid var(--outline);
+}
+.medora .sh-summary-row dt { font-size: .72rem; color: var(--muted); }
+.medora .sh-summary-row dd { margin: .18rem 0 0; font-size: .96rem; font-weight: 800; color: var(--ink); }
+
+.medora .sh-bmi { display: grid; gap: .5rem; }
+.medora .sh-bmi.is-large { padding-block: .4rem .2rem; }
+.medora .sh-bmi-head { display: flex; align-items: center; justify-content: space-between; font-size: .85rem; }
+.medora .sh-bmi-head strong { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.05rem; font-weight: 820; color: var(--ink); }
+.medora .sh-bmi-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 17.5% 32.5% 25% 25%;
+  block-size: .68rem;
+  border-radius: 999px;
+}
+.medora .sh-bmi.is-large .sh-bmi-track { block-size: .86rem; }
+.medora .sh-bmi-track span:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
+.medora .sh-bmi-track span:nth-child(4) { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+.medora .bmi-under { background: #60a5fa; }
+.medora .bmi-normal { background: #22b8a7; }
+.medora .bmi-over { background: #f59e0b; }
+.medora .bmi-obese { background: #ef4444; }
+.medora .sh-bmi-pin {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  transform: translate(50%, -50%);
+  box-shadow: 0 2px 6px #0003;
+}
+html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
+.medora .sh-bmi-ticks { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); }
+.medora .sh-ideal-note { margin: .1rem 0 0; font-size: .82rem; font-weight: 650; color: var(--category-health-ink); }
+
+.medora .health-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+}
+.medora .health-profile-tile {
+  padding: .68rem .78rem;
+  border-radius: 1rem;
+  background: var(--stage);
+  display: grid;
+  gap: .2rem;
+  text-align: start;
+  border: 0;
+}
+.medora .health-profile-tile.is-action {
+  cursor: pointer;
+  border: 1px dashed color-mix(in srgb, var(--category-health-bar) 38%, var(--outline));
+}
+.medora .health-profile-tile span { font-size: .74rem; color: var(--muted); }
+.medora .health-profile-tile strong { font-size: .92rem; color: var(--ink); }
+.medora .health-profile-notes { display: grid; gap: .25rem; font-size: .84rem; color: var(--muted); }
+.medora .health-profile-notes p { margin: 0; }
+
+.medora .health-history { list-style: none; padding: 0; margin: 0; display: grid; }
+.medora .sh-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .68rem 0;
+}
+.medora .sh-history-row + .sh-history-row { border-top: 1px solid var(--outline); }
+.medora .health-row-main { display: grid; gap: .12rem; min-inline-size: 0; }
+.medora .health-row-main strong { font-size: .95rem; color: var(--ink); }
+.medora .health-row-main small { font-size: .75rem; color: var(--muted); }
+.medora .health-row-note { margin: .1rem 0 0; font-size: .79rem; color: var(--muted); }
+.medora .health-row-actions { display: flex; gap: .35rem; flex-shrink: 0; }
+.medora .health-empty { margin: .1rem 0; font-size: .84rem; }
+
+.medora .health-form { display: grid; gap: .85rem; padding: 1rem; }
+.medora .health-kind-tabs { display: flex; flex-wrap: wrap; gap: .38rem; }
+.medora .health-chip {
+  border: 1px solid var(--outline);
+  background: var(--field);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: .28rem .72rem;
+  font-size: .8rem;
+  font-weight: 660;
+  cursor: pointer;
+}
+.medora .health-chip.is-active {
+  background: var(--category-health-bar);
+  border-color: var(--category-health-bar);
+  color: #fff;
+}
+.medora[data-theme="dark"] .health-chip.is-active { color: #0e2629; }
+.medora .health-bp-grid,
+.medora .health-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+.medora .health-bp-pulse { grid-column: 1 / -1; }
+.medora .health-error { margin: 0; font-size: .84rem; color: #b42318; }
+.medora .danger-text { color: #b42318; }
+.medora #report-health-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.medora #report-health-breakdown:has(> :nth-child(1):last-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.medora #report-health-breakdown:has(> :nth-child(2):last-child),
+.medora #report-health-breakdown:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.medora #report-health-breakdown:has(> :nth-child(5):last-child) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.medora #report-health-breakdown:has(> :nth-child(5):last-child) > div:nth-child(-n+3) {
+  grid-column: span 2;
+}
+.medora #report-health-breakdown:has(> :nth-child(5):last-child) > div:nth-child(n+4) {
+  grid-column: span 3;
+}
+.medora #report-health-breakdown > div[data-tone="bmi-under"] dd { color: #2563eb; }
+.medora #report-health-breakdown > div[data-tone="bmi-normal"] dd { color: #0f8a7a; }
+.medora #report-health-breakdown > div[data-tone="bmi-over"] dd { color: #d97706; }
+.medora #report-health-breakdown > div[data-tone="bmi-obese"] dd { color: #dc2626; }
+.medora .health-row .settings-icon { color: var(--health-ink); }

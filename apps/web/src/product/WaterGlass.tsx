@@ -107,9 +107,6 @@ export function WaterGlass({
           />
         </g>
       </g>
-      <g className="water-icon-matte">
-        <image href="/design/matte-3d/water.webp" width="256" height="256" />
-      </g>
     </svg>
   );
 }

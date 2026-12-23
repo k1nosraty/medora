@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
 import {
+  localDigits,
   locale,
   t,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
@@ -9,6 +10,12 @@ import {
   sleepIsEnabled,
   sleepReport,
 } from "@medora/domain/browser/sleep";
+import {
+  computeBmi,
+  healthIsEnabled,
+  healthSeries,
+  latestOfKind,
+} from "@medora/domain/browser/health";
 import { sleepDuration } from "../../../product-assets/public/medication/features/sleep/presentation.js";
 import type { calendarFormat } from "../../../product-assets/public/medication/shared/ui/calendar-format.js";
 import type { createCareIndex } from "@medora/domain/browser/care-index";
@@ -17,7 +24,11 @@ import { clearWaterChart, renderWaterChart } from "../WaterChart";
 import type { CareState, FamilyView } from "../productState";
 
 export type Period = "week" | "month" | "year";
-type StatsRow = [label: string, value: string, tone?: "done" | "partial"];
+type StatsRow = [
+  label: string,
+  value: string,
+  tone?: "done" | "partial" | "bmi-under" | "bmi-normal" | "bmi-over" | "bmi-obese",
+];
 const numbers = new Intl.NumberFormat(locale);
 const percent = new Intl.NumberFormat(locale, {
   style: "percent",
@@ -108,7 +119,9 @@ function ReportValue({
               ? "report-doses"
               : id === "routine"
                 ? "report-routines"
-                : "report-visits"
+                : id === "visit"
+                  ? "report-visits"
+                  : `report-${id}-caption`
           }
           className="report-caption"
         >
@@ -166,6 +179,62 @@ export function Reports({
   const hasVisits = Object.values(visits).some(Boolean);
   const sleep = sleepIsEnabled(state);
   const nights = sleep ? sleepReport(state.sleepRecords, first, last) : null;
+  const health = !view && healthIsEnabled(state);
+  const healthRows: StatsRow[] = [];
+  if (health) {
+    const records = state.healthRecords ?? {};
+    const weightPts = healthSeries(records, "weight", first, last);
+    const bpPts = healthSeries(records, "bp", first, last);
+    const glucosePts = healthSeries(records, "glucose", first, last);
+    const tempPts = healthSeries(records, "temp", first, last);
+    if (weightPts.length) {
+      const latestW = weightPts[weightPts.length - 1]!.value;
+      healthRows.push([
+        t("ui.health-kind-weight"),
+        `${number(Math.round(latestW * 10) / 10)} ${t("ui.health-unit-kg")}`,
+      ]);
+      const bmi = computeBmi(latestW, state.personalProfile?.heightCm);
+      if (bmi) {
+        healthRows.push([
+          t("ui.health-metric-bmi"),
+          localDigits(bmi.rounded),
+          `bmi-${bmi.category}` as NonNullable<StatsRow[2]>,
+        ]);
+      }
+    }
+    if (bpPts.length) {
+      const lastBp = bpPts[bpPts.length - 1]!;
+      healthRows.push([
+        t("ui.health-kind-bp"),
+        localDigits(`${Math.round(lastBp.value)}/${Math.round(lastBp.secondary ?? 0)}`),
+      ]);
+    }
+    if (glucosePts.length) {
+      const lastG = glucosePts[glucosePts.length - 1]!;
+      const ctx = lastG.row.context
+        ? ` ${t(`ui.health-context-${lastG.row.context}`)}`
+        : "";
+      healthRows.push([
+        t("ui.health-kind-glucose"),
+        `${number(Math.round(lastG.value))}${ctx}`,
+      ]);
+    }
+    if (tempPts.length) {
+      healthRows.push([
+        t("ui.health-kind-temp"),
+        number(Math.round(tempPts[tempPts.length - 1]!.value * 10) / 10),
+      ]);
+    }
+    if (!healthRows.length) {
+      const anyLatest = latestOfKind(records, "weight");
+      if (anyLatest?.weightKg !== undefined) {
+        healthRows.push([
+          t("ui.health-kind-weight"),
+          `${number(Math.round(anyLatest.weightKg * 10) / 10)} ${t("ui.health-unit-kg")}`,
+        ]);
+      }
+    }
+  }
   const cycle = cycleIsEnabled(state);
   const cycles = cycle
     ? cycleTotals(state.cycleRecords, first, last, state.cycleDays)
@@ -462,6 +531,21 @@ export function Reports({
           </div>
           <OpenReport id="sleep" destination="sleep" />
         </section>
+        <ReportValue
+          id="health"
+          value={number(healthRows.length)}
+          title={t("ui.health")}
+          art="health-main"
+          caption={
+            healthRows.length
+              ? t("ui.health-settings-subtitle")
+              : t("ui.health-card-empty-report")
+          }
+          destination="health"
+          hidden={!health}
+          className="feature health report-card program-health"
+          rows={healthRows}
+        />
         <section
           id="report-cycle-card"
           className="feature report-card program-cycle"

@@ -13,6 +13,13 @@
   --accent-dark-cover: #2b404a;
   --accent-glow: #a5e0a7;
 }
+.medora[data-accent="teal"], .accent-sample[data-accent-sample="teal"] {
+  --accent-light: #0f7679;
+  --accent-dark: #8ee3e0;
+  --accent-cover: #117b7e;
+  --accent-dark-cover: #1d3f44;
+  --accent-glow: #9ef0ec;
+}
 .medora[data-accent="lilac"], .accent-sample[data-accent-sample="lilac"] {
   --accent-light: #734092;
   --accent-dark: #e6b9ff;
