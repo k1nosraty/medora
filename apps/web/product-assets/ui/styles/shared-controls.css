@@ -124,6 +124,7 @@ html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale:
   overflow-wrap: anywhere;
 }
 .medora .plan-panel-add svg { inline-size: 1rem; block-size: 1rem; flex: none; }
+.medora .empty-state { margin: 0; font-size: .88rem; color: var(--muted); }
 .medora .plan-panel-row { position: relative; }
 .medora .plan-panel-row:has(.day-card-more[open]) { z-index: 2; }
 .medora .plan-panel-actions { display: grid; justify-items: end; gap: .2rem; min-inline-size: 0; max-inline-size: 6rem; }

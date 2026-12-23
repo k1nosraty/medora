@@ -3,6 +3,7 @@ import {
   t,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import { smoothPath, timeMinutes } from "../shared/chart";
+import { EmptyState } from "../shared/EmptyState";
 import {
   formatNumber,
   metricUnit,
@@ -35,7 +36,7 @@ export function OneUiChart({
   if (points.length === 0) {
     return (
       <div className="sh-empty-chart">
-        <p className="quiet">{t("ui.health-empty-range")}</p>
+        <EmptyState message={t("ui.health-empty-range")} />
       </div>
     );
   }

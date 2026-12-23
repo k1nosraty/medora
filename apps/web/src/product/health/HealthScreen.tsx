@@ -21,12 +21,12 @@ import { SegmentedControl } from "../shared/SegmentedControl";
 import { BmiGauge } from "./BmiGauge";
 import {
   formatNumber,
-  formatValue,
   metricUnit,
   type HealthPoint as Point,
   type PeriodMode,
 } from "./format";
 import { OneUiChart } from "./HealthChart";
+import { HealthHistory } from "./HealthHistory";
 import type { HealthEntryTab } from "./HealthForm";
 import type { HealthKind, HealthRecord } from "./model";
 
@@ -426,51 +426,13 @@ export function HealthScreen({
         </dl>
       </section>
 
-      <section className="sh-card">
-        <header className="sh-card-head">
-          <h3>{t("ui.health-history-title")}</h3>
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => onAdd(metric)}
-          >
-            {t("ui.health-add-entry")}
-          </button>
-        </header>
-        {filteredHistory.length === 0 ? (
-          <p className="quiet health-empty">{t("ui.health-empty-history")}</p>
-        ) : (
-          <ul className="health-history">
-            {filteredHistory.map((row) => (
-              <li key={row.id} className="sh-history-row">
-                <div className="health-row-main">
-                  <strong>{formatValue(row)}</strong>
-                  <small>
-                    {formatDay(row.day)} · {localDigits(row.time)}
-                  </small>
-                  {row.note && <p className="health-row-note">{row.note}</p>}
-                </div>
-                <div className="health-row-actions">
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => onEdit(row)}
-                  >
-                    {t("ui.edit")}
-                  </button>
-                  <button
-                    type="button"
-                    className="text-button danger-text"
-                    onClick={() => onDelete(row)}
-                  >
-                    {t("ui.delete")}
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <HealthHistory
+        records={filteredHistory}
+        formatDay={formatDay}
+        onAdd={() => onAdd(metric)}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
     </div>
   );
 }
