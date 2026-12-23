@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { applyDisplay } from "../../../product-assets/public/medication/styles/display.js";
 import {
   defaultCalendar,
   language,
@@ -66,9 +67,37 @@ function formSubmission(event: FormEvent<HTMLFormElement>) {
 
 function Display({ state, save }: PanelProps) {
   const berry = cycleIsEnabled(state);
+  const saved = useRef(false);
+  const preview = (form: HTMLFormElement) => {
+    const data = new FormData(form);
+    const nextTheme = String(data.get("theme") ?? state.theme ?? "system");
+    const nextAccent = String(data.get("accent") ?? state.accent ?? "blue");
+    applyDisplay(
+      {
+        theme:
+          nextTheme === "light" || nextTheme === "dark" ? nextTheme : "system",
+        accent: accentOf(nextAccent, berry),
+        calendar: state.calendar,
+      },
+      { finish: "glass" },
+    );
+  };
+  useEffect(() => {
+    saved.current = false;
+    return () => {
+      if (!saved.current) applyDisplay(state, { finish: "glass" });
+    };
+  }, [state]);
   return (
     <form
       id="display-form"
+      onChange={(event) => {
+        if (
+          event.target instanceof HTMLInputElement &&
+          (event.target.name === "theme" || event.target.name === "accent")
+        )
+          preview(event.currentTarget);
+      }}
       onSubmit={async (event) => {
         const form = formSubmission(event);
         if (!form) return;
@@ -91,8 +120,10 @@ function Display({ state, save }: PanelProps) {
             },
             t("ui.display-settings-saved"),
           )
-        )
+        ) {
+          saved.current = true;
           selectLanguage(nextLanguage);
+        }
       }}
     >
       <fieldset className="settings-themes">
@@ -216,16 +247,19 @@ function Profile({
       onSubmit={async (event) => {
         const form = formSubmission(event);
         if (!form) return;
-        const profile: PersonalProfile = {};
+        const profile: PersonalProfile = {
+          ...(state.personalProfile?.heightCm !== undefined
+            ? { heightCm: state.personalProfile.heightCm }
+            : {}),
+          ...(state.personalProfile?.weightKg !== undefined
+            ? { weightKg: state.personalProfile.weightKg }
+            : {}),
+        };
         const firstName = form.value("firstName"),
           lastName = form.value("lastName");
-        const height = form.value("heightCm"),
-          weight = form.value("weightKg");
         if (firstName) profile.firstName = firstName;
         if (lastName) profile.lastName = lastName;
         if (birth) profile.birthDate = birth;
-        if (height) profile.heightCm = Number(height);
-        if (weight) profile.weightKg = Number(weight);
         if (!validPersonalProfile(profile)) {
           reportError(t("ui.check-your-name-date-of-birth-height-and-weight"));
           return;
@@ -306,36 +340,6 @@ function Profile({
                 )}
           </output>
         </p>
-      </div>
-      <div className="family-field-pair">
-        <label>
-          {t("ui.height-cm")}
-          <input
-            id="profile-height"
-            name="heightCm"
-            type="number"
-            inputMode="decimal"
-            min={0.1}
-            max={300}
-            step={0.1}
-            dir="ltr"
-            defaultValue={state.personalProfile?.heightCm}
-          />
-        </label>
-        <label>
-          {t("ui.weight-kg")}
-          <input
-            id="profile-weight"
-            name="weightKg"
-            type="number"
-            inputMode="decimal"
-            min={0.1}
-            max={650}
-            step={0.1}
-            dir="ltr"
-            defaultValue={state.personalProfile?.weightKg}
-          />
-        </label>
       </div>
       <label>
         {t("ui.gender-optional")}

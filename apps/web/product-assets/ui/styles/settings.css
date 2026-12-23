@@ -35,7 +35,7 @@
   transform: rotate(-12deg);
 }
 .medora .settings-hero-art svg { inline-size: 56%; block-size: auto; aspect-ratio: 1; stroke-width: 1.4; }
-.settings-group { border: 1px solid var(--outline); border-radius: 1.2rem; background: var(--panel); }
+.settings-group { border: 1px solid var(--outline); border-radius: 1.2rem; background: var(--panel); overflow: hidden; }
 .medora .settings-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -55,6 +55,9 @@
 .water-row .settings-icon { background: var(--water); color: var(--water-ink); }
 .medicine-row .settings-icon { background: var(--medicine); color: var(--medicine-ink); }
 .visit-row .settings-icon { background: var(--visit); color: var(--visit-ink); }
+.medora .settings-icon img { inline-size: 1.75rem; block-size: 1.75rem; object-fit: contain; }
+.medora .health-row .settings-icon { background: var(--category-health-fill); color: var(--category-health-ink); }
+.medora .sleep-row .settings-icon { background: var(--category-sleep-fill); color: var(--category-sleep-ink); }
 .medora .settings-icon svg { inline-size: 1.15rem; block-size: 1.15rem; }
 .medora svg.settings-chevron { display: block; align-self: center; inline-size: .95rem; block-size: .95rem; color: var(--muted); transform: scaleX(-1); }
 html[dir="ltr"] .medora svg.settings-chevron { transform: none; }
@@ -63,16 +66,23 @@ html[dir="ltr"] .medora svg.settings-chevron { transform: none; }
   scrollbar-width: thin;
   scrollbar-color: var(--outline) transparent;
 }
-.medora .settings-panel form { display: grid; gap: .55rem; padding: .8rem; border-radius: 1.2rem; }
-.medora .settings-panel form > label { margin-block: 0; }
-.medora .settings-panel :is(input:not([type]), input[type="password"], select) { display: block; inline-size: 100%; margin-block-start: .24rem; }
+.medora .settings-panel form { display: grid; gap: .65rem; padding: .85rem; border-radius: 1.2rem; }
+.medora .settings-panel form > label { margin-block: 0; font-size: .88rem; }
+.medora .settings-panel :is(input:not([type]), input[type="password"], input[type="number"], input[type="text"], select, textarea) {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  box-sizing: border-box;
+  margin-block-start: .28rem;
+  border-radius: .85rem;
+}
 .clinic-zone-settings { min-inline-size: 0; margin: 0 0 .65rem; padding: .65rem; border: 1px solid var(--outline); border-radius: .9rem; }
 .medora .clinic-zone-settings .editor-switch { min-block-size: 2.75rem; justify-content: space-between; }
 .medora .clinic-zone-settings .cabinet-search { margin-block-start: .35rem; }
 .medora #save-appointment-settings { flex: none; inline-size: auto; margin: .35rem .75rem .6rem; }
-.medora .settings-panel .settings-switch { display: flex; padding: .35rem .55rem; border-radius: .9rem; background: var(--water); }
+.medora .settings-panel .settings-switch { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-block-size: 44px; padding: .35rem .75rem; border-radius: .9rem; background: var(--water); }
 .settings-time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
-.medora .settings-panel .picker-field { background: var(--field); padding-inline: .45rem; }
+.medora .settings-panel .picker-field { min-block-size: 2.75rem; border-radius: .85rem; background: var(--field); padding-inline: .55rem; }
 .medora .health-settings .settings-switch {
   justify-content: space-between;
   min-block-size: 44px;
@@ -93,6 +103,8 @@ html[dir="ltr"] .medora svg.settings-chevron { transform: none; }
 .medora .health-settings form + form, .health-settings .settings-callout { margin-block-start: .55rem; }
 .medora #sleep-settings { --health-settings-fill: var(--category-sleep-fill); }
 .medora #cycle-settings { --health-settings-fill: var(--cycle-fill); }
+.medora #health-settings { --health-settings-fill: var(--category-health-fill); }
+.medora #health-settings .settings-switch { background: var(--category-health-fill); color: var(--category-health-ink); }
 .medora .sleep-reminder-settings { display: grid; gap: .65rem; padding: .65rem; background: var(--stage); }
 .medora .sleep-reminder-settings legend { font-weight: 700; }
 .medora .sleep-reminder-settings .settings-time-grid label { margin: 0 0 .24rem; font-size: .85rem; }
@@ -145,8 +157,8 @@ html[dir="ltr"] .medora svg.settings-chevron { transform: none; }
 .theme-sample[data-theme-sample="dark"] { background: #283544; }
 .theme-sample[data-theme-sample="dark"]::before { background: #465466; box-shadow: 0 .45rem 0 -.22rem var(--accent-dark); }
 .medora .settings-accents { grid-template-columns: minmax(0, 1fr); }
-.settings-accent-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
-.settings-accent-options:has(#settings-berry-choice:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.settings-accent-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.settings-accent-options:has(#settings-berry-choice:not([hidden])) #settings-berry-choice { grid-column: 1 / -1; }
 .medora .settings-accents label { padding-inline: .12rem; overflow-wrap: anywhere; }
 .medora .settings-accents label[hidden] { display: none; }
 .accent-sample {

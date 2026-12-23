@@ -271,7 +271,7 @@ function SettingsHome({
           aria-controls="family-dialog"
         >
           <span className="settings-icon">
-            <PlanArtwork id="control-user" />
+            <PlanArtwork id="visit-family" />
           </span>
           <span>
             {t("ui.care-groups")}
@@ -284,7 +284,7 @@ function SettingsHome({
         {row("backup-settings", t("ui.create-or-restore-an-encrypted-backup"))}
         <button type="button" className="settings-row" data-open-account>
           <span className="settings-icon">
-            <PlanArtwork id="control-user" />
+            <PlanArtwork id="control-mark" />
           </span>
           <span>
             {t("ui.medora-account")}

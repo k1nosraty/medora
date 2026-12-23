@@ -87,37 +87,39 @@ export function HealthPreferences({ state, save, reportError }: PanelProps) {
           ))}
         </select>
       </label>
-      <label>
-        {t("ui.height-cm")}
-        <input
-          id="health-setting-height"
-          name="heightCm"
-          type="number"
-          inputMode="decimal"
-          min="30"
-          max="300"
-          step="0.5"
-          placeholder="170"
-          defaultValue={state.personalProfile?.heightCm ?? ""}
-        />
-      </label>
-      <label>
-        {t("ui.health-blood-group")}
-        <select
-          id="health-setting-blood-group"
-          name="bloodGroup"
-          defaultValue={profile.bloodGroup ?? ""}
-        >
-          <option value="">{t("ui.health-not-set")}</option>
-          {bloodGroups
-            .filter(Boolean)
-            .map((group) => (
-              <option key={group} value={group}>
-                {group}
-              </option>
-            ))}
-        </select>
-      </label>
+      <div className="family-field-pair">
+        <label>
+          {t("ui.height-cm")}
+          <input
+            id="health-setting-height"
+            name="heightCm"
+            type="number"
+            inputMode="decimal"
+            min="30"
+            max="300"
+            step="0.5"
+            placeholder="170"
+            defaultValue={state.personalProfile?.heightCm ?? ""}
+          />
+        </label>
+        <label>
+          {t("ui.health-blood-group")}
+          <select
+            id="health-setting-blood-group"
+            name="bloodGroup"
+            defaultValue={profile.bloodGroup ?? ""}
+          >
+            <option value="">{t("ui.health-not-set")}</option>
+            {bloodGroups
+              .filter(Boolean)
+              .map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
+          </select>
+        </label>
+      </div>
       <label>
         {t("ui.health-allergies")}
         <input

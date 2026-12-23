@@ -292,7 +292,45 @@
 .family-field-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
 .family-field-pair label { min-inline-size: 0; }
 .family-field-pair input { inline-size: 100%; min-inline-size: 0; }
-.family-age { display: flex; align-items: center; justify-content: space-between; margin: 0; color: var(--action); }
+.family-age {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 2.75rem;
+  min-block-size: 2.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: .75rem;
+  border-radius: .85rem;
+  color: var(--action);
+}
+.medora .medora-profile-form .family-field-pair { align-items: end; }
+.medora .medora-profile-form .picker-control { display: grid; gap: .28rem; margin: 0; padding: 0; align-self: end; }
+.medora .medora-profile-form .picker-control > label { margin: 0; font-size: .88rem; }
+.medora .medora-profile-form .picker-field {
+  block-size: 2.75rem;
+  min-block-size: 2.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: 0;
+  border-radius: .85rem;
+  align-self: end;
+}
+.medora .medora-profile-form p.family-age {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: end;
+  block-size: 2.75rem;
+  min-block-size: 2.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: .75rem;
+  border-radius: .85rem;
+  color: var(--action);
+}
 .family-stamp { color: var(--muted); font-size: .86em; }
 .medora #family-status { margin: 0; padding: .55rem .7rem; color: var(--action); background: var(--stage); border-radius: .75rem; }
 .medora .family-content .family-danger { color: var(--error); }

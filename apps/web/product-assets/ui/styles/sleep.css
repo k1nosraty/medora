@@ -9,7 +9,6 @@
   background: linear-gradient(155deg, var(--glass-glint), transparent 65%), var(--category-sleep-fill);
   border-color: color-mix(in srgb, var(--category-sleep-bar) 25%, var(--outline));
 }
-.medora .settings-row.sleep-row img { width: 2.35rem; height: 2.35rem; }
 .medora #today-sleep {
   --action: var(--category-sleep-ink);
   --tracker-accent: var(--category-sleep-bar);
