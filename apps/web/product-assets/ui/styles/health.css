@@ -47,7 +47,9 @@
 }
 
 .medora .health-banner.program-health {
-  padding: .95rem 1rem;
+  display: grid;
+  gap: .75rem;
+  padding: .85rem;
   border-radius: 1.4rem;
   color: var(--category-health-ink);
   background:
@@ -70,26 +72,29 @@
   font-size: .82rem;
   color: color-mix(in srgb, var(--category-health-ink) 78%, var(--muted));
 }
-.medora .health-banner-cta {
+.medora .health-banner .plan-panel-add {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 2.35rem;
-  padding: .35rem 1.1rem;
-  border: 0;
-  border-radius: 999px;
-  font-size: .85rem;
-  font-weight: 720;
-  background: var(--category-health-bar);
-  color: #fff;
-  cursor: pointer;
+  gap: .3rem;
+  min-block-size: 2.75rem;
+  margin-block-start: .3rem;
+  padding-inline: .65rem;
+  font-size: .82rem;
+  overflow-wrap: anywhere;
 }
-.medora[data-theme="dark"] .health-banner-cta { color: #0e2629; }
+.medora[data-finish="glass"] .health-banner .plan-panel-add {
+  background-image: var(--filled-button-reflection);
+  background-color: color-mix(in srgb, var(--panel) 50%, transparent);
+  color: var(--ink);
+  border-color: var(--filled-button-rim);
+  box-shadow: var(--pressed-shadow, var(--filled-button-shadow));
+}
 
 .medora .health-snapshot-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .45rem;
+  gap: .4rem;
 }
 @media (max-width: 360px) {
   .medora .health-snapshot-grid {
@@ -100,14 +105,28 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: 1.2rem;
-  background: var(--panel);
-  border: 1px solid var(--outline);
+  border-radius: 1.05rem;
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 55%, transparent), transparent 60%),
+    color-mix(in srgb, var(--panel) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--glass-glint) 68%, color-mix(in srgb, var(--category-health-bar) 24%, transparent));
+  box-shadow:
+    inset 0 1px 0 var(--glass-glint),
+    inset 0 -1px 0 color-mix(in srgb, var(--category-health-bar) 14%, transparent),
+    0 4px 12px color-mix(in srgb, var(--category-health-bar) 8%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
   overflow: hidden;
 }
 .medora .health-snap-card.is-selected {
-  border-color: var(--category-health-bar);
-  background: linear-gradient(155deg, var(--glass-glint), transparent 72%), var(--health-soft);
+  border-color: color-mix(in srgb, var(--category-health-bar) 78%, transparent);
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 72%, transparent), transparent 58%),
+    color-mix(in srgb, var(--panel) 40%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-glint),
+    inset 0 0 0 1px color-mix(in srgb, var(--category-health-bar) 26%, transparent),
+    0 4px 14px color-mix(in srgb, var(--category-health-bar) 16%, transparent);
 }
 .medora .health-snap-main {
   position: relative;
@@ -140,9 +159,9 @@
 .medora .health-snap-card.is-selected .health-snap-bg-art {
   opacity: .56;
 }
-.medora .health-snap-label { font-size: .72rem; font-weight: 660; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.medora .health-snap-label { font-size: .72rem; font-weight: 660; color: color-mix(in srgb, var(--category-health-ink) 80%, var(--muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .medora .health-snap-value { font-size: .92rem; font-weight: 820; color: var(--ink); overflow-wrap: anywhere; }
-.medora .health-snap-sub { font-size: .66rem; color: var(--muted); }
+.medora .health-snap-sub { font-size: .66rem; color: color-mix(in srgb, var(--category-health-ink) 74%, var(--muted)); }
 .medora button.health-snap-add {
   position: absolute;
   z-index: 3;
@@ -157,9 +176,12 @@
   aspect-ratio: 1;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--health-border);
+  border: 1px solid color-mix(in srgb, var(--glass-glint) 65%, color-mix(in srgb, var(--category-health-bar) 30%, transparent));
   border-radius: 50%;
-  background: color-mix(in srgb, var(--category-health-bar) 12%, var(--panel));
+  background: color-mix(in srgb, var(--panel) 32%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-glint);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   color: var(--category-health-ink);
   cursor: pointer;
   line-height: 1;

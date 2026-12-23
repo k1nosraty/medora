@@ -566,44 +566,47 @@ export function HealthScreen({
             <p className="health-kicker">{t("ui.health-optional-hint")}</p>
             <button
               type="button"
-              className="health-banner-cta"
+              className="secondary plan-panel-add"
               onClick={() => onAdd(metric)}
             >
+              <svg aria-hidden="true">
+                <use href="#i-plus" />
+              </svg>
               {t("ui.health-add-entry")}
             </button>
           </div>
           <PlanArtwork id="health-main" className="health-banner-art" />
         </div>
-      </section>
 
-      <section className="health-snapshot-grid is-six" aria-label={t("ui.health")}>
-        {snapshotCards.map((card) => (
-          <div
-            key={card.key}
-            className={`health-snap-card${card.selected ? " is-selected" : ""}`}
-          >
-            <PlanArtwork id={card.art} className="health-snap-bg-art" />
-            <button
-              type="button"
-              className="health-snap-main"
-              onClick={card.onSelect}
+        <div className="health-snapshot-grid is-six" aria-label={t("ui.health")}>
+          {snapshotCards.map((card) => (
+            <div
+              key={card.key}
+              className={`health-snap-card${card.selected ? " is-selected" : ""}`}
             >
-              <span className="health-snap-label">{card.label}</span>
-              <strong className="health-snap-value">{card.value}</strong>
-              <small className="health-snap-sub">{card.sub}</small>
-            </button>
-            <button
-              type="button"
-              className="health-snap-add"
-              aria-label={card.actionLabel}
-              onClick={card.onAction}
-            >
-              <svg aria-hidden="true">
-                <use href={card.isEdit ? "#i-edit" : "#i-plus"} />
-              </svg>
-            </button>
-          </div>
-        ))}
+              <PlanArtwork id={card.art} className="health-snap-bg-art" />
+              <button
+                type="button"
+                className="health-snap-main"
+                onClick={card.onSelect}
+              >
+                <span className="health-snap-label">{card.label}</span>
+                <strong className="health-snap-value">{card.value}</strong>
+                <small className="health-snap-sub">{card.sub}</small>
+              </button>
+              <button
+                type="button"
+                className="health-snap-add"
+                aria-label={card.actionLabel}
+                onClick={card.onAction}
+              >
+                <svg aria-hidden="true">
+                  <use href={card.isEdit ? "#i-edit" : "#i-plus"} />
+                </svg>
+              </button>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="sh-report-card">
