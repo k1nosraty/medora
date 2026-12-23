@@ -72,24 +72,6 @@
   font-size: .82rem;
   color: color-mix(in srgb, var(--category-health-ink) 78%, var(--muted));
 }
-.medora .health-banner .plan-panel-add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .3rem;
-  min-block-size: 2.75rem;
-  margin-block-start: .3rem;
-  padding-inline: .65rem;
-  font-size: .82rem;
-  overflow-wrap: anywhere;
-}
-.medora[data-finish="glass"] .health-banner .plan-panel-add {
-  background-image: var(--filled-button-reflection);
-  background-color: color-mix(in srgb, var(--panel) 50%, transparent);
-  color: var(--ink);
-  border-color: var(--filled-button-rim);
-  box-shadow: var(--pressed-shadow, var(--filled-button-shadow));
-}
 
 .medora .health-snapshot-grid {
   display: grid;
@@ -108,21 +90,21 @@
   border-radius: 1.05rem;
   background:
     linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 55%, transparent), transparent 60%),
-    color-mix(in srgb, var(--panel) 22%, transparent);
+    var(--glass-card-fill);
   border: 1px solid color-mix(in srgb, var(--glass-glint) 68%, color-mix(in srgb, var(--category-health-bar) 24%, transparent));
   box-shadow:
     inset 0 1px 0 var(--glass-glint),
     inset 0 -1px 0 color-mix(in srgb, var(--category-health-bar) 14%, transparent),
     0 4px 12px color-mix(in srgb, var(--category-health-bar) 8%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: var(--glass-card-blur);
+  backdrop-filter: var(--glass-card-blur);
   overflow: hidden;
 }
 .medora .health-snap-card.is-selected {
   border-color: color-mix(in srgb, var(--category-health-bar) 78%, transparent);
   background:
     linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 72%, transparent), transparent 58%),
-    color-mix(in srgb, var(--panel) 40%, transparent);
+    var(--glass-card-fill-strong);
   box-shadow:
     inset 0 1px 0 var(--glass-glint),
     inset 0 0 0 1px color-mix(in srgb, var(--category-health-bar) 26%, transparent),

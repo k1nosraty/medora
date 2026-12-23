@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { smoothPath } from "./shared/chart";
 import {
   localDigits,
   t,
@@ -70,18 +71,6 @@ function formatOffsetClock(offsetMin: number) {
   const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
   const m = String(wrapped % 60).padStart(2, "0");
   return localDigits(`${h}:${m}`);
-}
-
-function smoothPath(coords: { x: number; y: number }[]) {
-  if (coords.length < 2) return "";
-  let d = `M${coords[0]!.x.toFixed(1)},${coords[0]!.y.toFixed(1)}`;
-  for (let i = 1; i < coords.length; i++) {
-    const prev = coords[i - 1]!;
-    const curr = coords[i]!;
-    const mx = (prev.x + curr.x) / 2;
-    d += ` C${mx.toFixed(1)},${prev.y.toFixed(1)} ${mx.toFixed(1)},${curr.y.toFixed(1)} ${curr.x.toFixed(1)},${curr.y.toFixed(1)}`;
-  }
-  return d;
 }
 
 export function SleepCharts({

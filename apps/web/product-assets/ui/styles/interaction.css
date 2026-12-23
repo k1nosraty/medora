@@ -8,12 +8,12 @@
   .primary-action, .block-action, [type="submit"], .picker-actions button
 ):not(.secondary, .text-button, .danger-button, .icon-button),
 .medora[data-finish="glass"] .dock #open-quick,
-.medora[data-finish="glass"] .plan-panel-banner .plan-panel-add {
+.medora[data-finish="glass"] .plan-panel-add {
   background-image: var(--filled-button-reflection);
   border-color: var(--filled-button-rim);
   box-shadow: var(--pressed-shadow, var(--filled-button-shadow));
 }
-.medora[data-finish="glass"] .plan-panel-banner .plan-panel-add {
+.medora[data-finish="glass"] .plan-panel-add {
   background-color: color-mix(in srgb, var(--panel) 50%, transparent);
   color: var(--ink);
 }

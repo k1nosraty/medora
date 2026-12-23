@@ -112,6 +112,18 @@ html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale:
 }
 .medora #water-history-title { margin: 0; font-size: 1.18rem; }
 .medora #water-date { color: var(--muted); font-size: .83rem; }
+.medora .plan-panel-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-block-size: 2.75rem;
+  margin-block-start: .3rem;
+  padding-inline: .65rem;
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+.medora .plan-panel-add svg { inline-size: 1rem; block-size: 1rem; flex: none; }
 .medora .plan-panel-row { position: relative; }
 .medora .plan-panel-row:has(.day-card-more[open]) { z-index: 2; }
 .medora .plan-panel-actions { display: grid; justify-items: end; gap: .2rem; min-inline-size: 0; max-inline-size: 6rem; }

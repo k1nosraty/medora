@@ -108,18 +108,6 @@ html[dir="ltr"] .medora :is(.program-card, .program-banner-surface) { --art-side
   aspect-ratio: 1.28;
   object-fit: contain;
 }
-.medora .plan-panel-banner .plan-panel-add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .3rem;
-  min-block-size: 2.75rem;
-  margin-block-start: .3rem;
-  padding-inline: .65rem;
-  font-size: .82rem;
-  overflow-wrap: anywhere;
-}
-.medora .plan-panel-add svg { inline-size: 1rem; block-size: 1rem; flex: none; }
 .medora .plan-panel-filters { margin-block: .75rem; }
 .medora .plan-panel-filters button[aria-pressed="true"] {
   background: var(--program-fill);
