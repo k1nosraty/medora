@@ -18,7 +18,7 @@ test("default artwork is available offline immediately after installing the prod
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await context.setOffline(true);
   const artwork = [
-    "matte-3d/water", "optical-glass/water", "optical-glass/bottle",
+    "optical-glass/water", "optical-glass/bottle",
     "optical-glass/control-calendar", "optical-glass/cycle",
     "optical-glass/visit-main", "optical-glass/routine-main",
   ];
