@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type FormEvent } from "react";
+import { SegmentedControl } from "../shared/SegmentedControl";
 import {
   glucoseContexts,
   validHealthRecord,
@@ -124,24 +125,21 @@ export function HealthForm({
           </svg>
         </button>
       </header>
-      <div className="health-kind-tabs" role="tablist" aria-label={t("ui.health-metric")}>
-        {formTabs.map((item) => (
-          <button
-            key={item}
-            type="button"
-            role="tab"
-            className={`health-chip${kind === item ? " is-active" : ""}`}
-            aria-selected={kind === item}
-            disabled={Boolean(record)}
-            onClick={() => {
-              setKind(item);
-              setError("");
-            }}
-          >
-            {item === "height" ? t("ui.health-kind-height") : tabLabel(item)}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        className="health-kind-tabs"
+        buttonClassName="health-chip"
+        ariaLabel={t("ui.health-metric")}
+        options={formTabs.map((item) => ({
+          value: item,
+          label: item === "height" ? t("ui.health-kind-height") : tabLabel(item),
+          disabled: Boolean(record),
+        }))}
+        value={kind}
+        onChange={(item) => {
+          setKind(item);
+          setError("");
+        }}
+      />
 
       {kind === "height" && (
         <label>

@@ -17,6 +17,7 @@ import { dayNumber } from "../../../product-assets/public/medication/shared/ui/d
 import { PlanArtwork } from "../PlanCard";
 import type { CareState } from "../productState";
 import { monthBounds, weekStart } from "../shared/dateRange";
+import { SegmentedControl } from "../shared/SegmentedControl";
 import { BmiGauge } from "./BmiGauge";
 import {
   formatNumber,
@@ -231,7 +232,7 @@ export function HealthScreen({
 
   return (
     <div className="health-screen">
-      <section className="health-banner program-health">
+      <section className="health-banner program-banner-surface program-health">
         <div className="health-banner-top">
           <div className="health-banner-copy">
             <h2>{t("ui.health")}</h2>
@@ -282,20 +283,15 @@ export function HealthScreen({
       </section>
 
       <section className="sh-report-card">
-        <div className="sh-segmented" role="tablist">
-          {metricTabs.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              className={metric === item ? "is-active" : ""}
-              aria-selected={metric === item}
-              onClick={() => selectMetric(item)}
-            >
-              {t(`ui.health-metric-${item}`)}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          className="sh-segmented"
+          options={metricTabs.map((item) => ({
+            value: item,
+            label: t(`ui.health-metric-${item}`),
+          }))}
+          value={metric}
+          onChange={selectMetric}
+        />
 
         <div className="sh-hero-row">
           <div className="sh-hero-value">
@@ -360,24 +356,19 @@ export function HealthScreen({
               ›
             </button>
           </div>
-          <div className="sh-period-toggle" role="tablist">
-            {periodModes.map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                className={mode === item ? "is-active" : ""}
-                aria-selected={mode === item}
-                onClick={() => {
-                  setMode(item);
-                  setAnchorDay(today);
-                  setSelectedId(null);
-                }}
-              >
-                {t(`ui.health-period-${item}`)}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            className="sh-period-toggle"
+            options={periodModes.map((item) => ({
+              value: item,
+              label: t(`ui.health-period-${item}`),
+            }))}
+            value={mode}
+            onChange={(item) => {
+              setMode(item);
+              setAnchorDay(today);
+              setSelectedId(null);
+            }}
+          />
         </div>
 
         <OneUiChart
