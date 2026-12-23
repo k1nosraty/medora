@@ -294,6 +294,9 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   box-shadow: none;
 }
 .medora #today-focus .day-card-actions > button svg { inline-size: .88rem; block-size: .88rem; }
+.medora #today-focus .day-card[data-featured] {
+  border-color: color-mix(in srgb, var(--day-paint, var(--day-ink)) 30%, var(--outline));
+}
 .medora #today-focus .day-card-actions > button.care-record-action {
   padding-inline: .6rem;
 }
@@ -332,7 +335,7 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 .medora :is(#app, .gallery) .compact-card-list .day-card {
   --day-art-origin: 73%;
   --timeline-clock-width: 0px;
-  --timeline-art-width: 4.5rem;
+  --timeline-art-width: 6.35rem;
   --timeline-action-width: 5.55rem;
   isolation: isolate;
   grid-template-columns: var(--timeline-clock-width) minmax(0, 1fr) var(--timeline-art-width) var(--timeline-action-width);
@@ -343,6 +346,7 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   min-block-size: 5.1rem;
   padding-block: .52rem;
   padding-inline: .55rem .52rem;
+  border-color: color-mix(in srgb, var(--day-paint, var(--day-ink)) 30%, var(--outline));
   box-shadow: inset 0 1px 0 var(--glass-glint), 0 .22rem .65rem var(--glass-shadow);
 }
 html[dir="rtl"] .medora :is(#app, .gallery) .compact-card-list .day-card { --day-art-origin: 27%; }
@@ -372,8 +376,8 @@ html[dir="rtl"] .medora :is(#app, .gallery) .compact-card-list .day-card { --day
   place-items: center;
   align-self: center;
   justify-self: center;
-  inline-size: 4.35rem;
-  block-size: 4.35rem;
+  inline-size: 6.2rem;
+  block-size: 6.2rem;
   padding: 0;
   box-sizing: border-box;
   overflow: visible;
