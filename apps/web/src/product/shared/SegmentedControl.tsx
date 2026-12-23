@@ -1,39 +1,56 @@
+import type { ReactNode } from "react";
+
 export interface SegmentedOption<T extends string> {
   value: T;
-  label: string;
+  label: ReactNode;
   disabled?: boolean | undefined;
+  ariaControls?: string | undefined;
+  dataAttrs?: Record<string, string> | undefined;
 }
 
 export function SegmentedControl<T extends string>({
+  id,
   options,
   value,
   onChange,
+  mode = "tabs",
   className = "",
   buttonClassName = "",
   ariaLabel,
 }: {
+  id?: string | undefined;
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange(value: T): void;
+  mode?: "tabs" | "group" | undefined;
   className?: string;
   buttonClassName?: string;
   ariaLabel?: string | undefined;
 }) {
+  const isGroup = mode === "group";
   return (
-    <div className={className} role="tablist" aria-label={ariaLabel}>
+    <div
+      id={id}
+      className={className}
+      role={isGroup ? "group" : "tablist"}
+      aria-label={ariaLabel}
+    >
       {options.map((option) => {
         const selected = value === option.value;
-        const btnClass = [buttonClassName, selected ? "is-active" : ""]
+        const btnClass = [buttonClassName, !isGroup && selected ? "is-active" : ""]
           .filter(Boolean)
           .join(" ");
         return (
           <button
             key={option.value}
             type="button"
-            role="tab"
-            className={btnClass}
-            aria-selected={selected}
+            role={isGroup ? undefined : "tab"}
+            className={btnClass || undefined}
+            aria-controls={option.ariaControls}
+            aria-selected={isGroup ? undefined : selected}
+            aria-pressed={isGroup ? selected : undefined}
             disabled={option.disabled}
+            {...option.dataAttrs}
             onClick={() => onChange(option.value)}
           >
             {option.label}

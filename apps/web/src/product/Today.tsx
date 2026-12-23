@@ -1,3 +1,4 @@
+import { EmptyState } from "./shared/EmptyState";
 import {
   cloneElement,
   Fragment,
@@ -533,7 +534,7 @@ function Timeline({
               <Fragment key={event.key}>{event.render(false)}</Fragment>
             ))}
             {!hasQueue && (
-              <p className="empty">{t("ui.nothing-planned-for-this-day")}</p>
+              <EmptyState variant="empty" message={t("ui.nothing-planned-for-this-day")} />
             )}
           </div>
         </section>

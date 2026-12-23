@@ -1,4 +1,5 @@
 import { paintFeature } from "./renderer";
+import { EmptyState } from "./shared/EmptyState";
 import { t } from "../../product-assets/public/medication/shared/i18n/locale.js";
 
 export interface WaterEntry {
@@ -18,7 +19,7 @@ interface HistoryProps {
 const action = "secondary glass-secondary-action tracker-utility";
 function WaterEntries({ entries, view, label, edit, remove }: HistoryProps) {
   if (!entries.length)
-    return <p className="empty">{t("ui.no-water-logged-for-this-day")}</p>;
+    return <EmptyState variant="empty" message={t("ui.no-water-logged-for-this-day")} />;
   return entries.map((entry) => (
     <article
       key={entry.id}

@@ -1,4 +1,5 @@
 import { useLayoutEffect } from "react";
+import { SegmentedControl } from "../shared/SegmentedControl";
 import {
   localDigits,
   locale,
@@ -274,24 +275,19 @@ export function Reports({
   return (
     <>
       <div className="report-period glass-toolbar">
-        <div
+        <SegmentedControl
           id="report-range"
+          mode="group"
           className="segmented"
-          role="group"
-          aria-label={t("ui.report-period")}
-        >
-          {labels.map(([key, label]) => (
-            <button
-              type="button"
-              key={key}
-              data-report-range={key}
-              aria-pressed={period === key}
-              onClick={() => change(key)}
-            >
-              {t(label)}
-            </button>
-          ))}
-        </div>
+          ariaLabel={t("ui.report-period")}
+          options={labels.map(([key, label]) => ({
+            value: key,
+            label: t(label),
+            dataAttrs: { "data-report-range": key },
+          }))}
+          value={period}
+          onChange={change}
+        />
         <p id="report-dates" className="quiet">
           {t(
             "ui.from-value-to-value",

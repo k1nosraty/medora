@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { EmptyState } from "../shared/EmptyState";
 import {
   listSeparator,
   localDigits,
@@ -549,7 +550,7 @@ export function installRoutines({
     }
     paintFeature(
       field("list"),
-      rows.length ? rows : <p className="empty">{empty}</p>,
+      rows.length ? rows : <EmptyState variant="empty" message={empty} />,
     );
   }
   return { openEditor, openReminder, renderPanel, card, todayCard };

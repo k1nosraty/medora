@@ -15,6 +15,7 @@ import type { calendarFormat } from "../../../product-assets/public/medication/s
 import { PlanArtwork } from "../PlanCard";
 import type { CareState } from "../productState";
 import { monthBounds, weekStart } from "../shared/dateRange";
+import { EmptyState } from "../shared/EmptyState";
 import { PeriodBar } from "../shared/PeriodBar";
 import { SegmentedControl } from "../shared/SegmentedControl";
 import { BmiGauge } from "./BmiGauge";
@@ -351,7 +352,7 @@ export function HealthScreen({
             {latestBmi ? (
               <BmiGauge bmi={latestBmi} heightCm={heightCm} />
             ) : (
-              <p className="quiet health-empty">{t("ui.health-bmi-needs-data")}</p>
+              <EmptyState className="health-empty" message={t("ui.health-bmi-needs-data")} />
             )}
           </>
         )}

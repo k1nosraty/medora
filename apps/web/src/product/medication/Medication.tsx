@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { EmptyState } from "../shared/EmptyState";
 import {
   doseId,
   timeText,
@@ -396,7 +397,7 @@ function Cabinet({ plans, ...props }: CabinetProps) {
             />
           ))
         ) : (
-          <p className="empty">{t("ui.no-medicines-scheduled-yet")}</p>
+          <EmptyState variant="empty" message={t("ui.no-medicines-scheduled-yet")} />
         )}
       </div>
       <p

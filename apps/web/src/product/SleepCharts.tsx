@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { smoothPath } from "./shared/chart";
+import { EmptyState } from "./shared/EmptyState";
 import {
   localDigits,
   t,
@@ -91,7 +92,7 @@ export function SleepCharts({
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (!candles.length) {
-    return <p className="quiet sleep-charts-empty">{t("ui.sleep-empty")}</p>;
+    return <EmptyState className="sleep-charts-empty" message={t("ui.sleep-empty")} />;
   }
 
   const ordered = [...candles].sort((a, b) => a.startMs - b.startMs);

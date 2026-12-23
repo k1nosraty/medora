@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { EmptyState } from "../shared/EmptyState";
 import {
   localDigits,
   t,
@@ -465,7 +466,7 @@ export function installAppointments(options: VisitOptions) {
         )}
         {cards(history)}
         {!rows.length && !scheduled.length && !history.length && (
-          <p className="empty">{t("ui.no-appointments-in-this-view")}</p>
+          <EmptyState variant="empty" message={t("ui.no-appointments-in-this-view")} />
         )}
         {Math.max(rows.length, scheduled.length, history.length) > limit && (
           <button

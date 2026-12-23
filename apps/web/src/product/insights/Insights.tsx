@@ -13,6 +13,7 @@ import { Icon } from "../PlanCard";
 import { clearFeature, disposeCards, paintFeature } from "../renderer";
 import { CalendarShell, paintCalendar } from "./Calendar";
 import { lazy, Suspense } from "react";
+import { SegmentedControl } from "../shared/SegmentedControl";
 import { clearWaterChart } from "../WaterChart";
 import type { Period } from "./Reports";
 
@@ -56,32 +57,37 @@ function InsightTabs({
   choose(section: Section): void;
 }) {
   return (
-    <div
+    <SegmentedControl
+      mode="group"
       className="insights-tabs segmented glass-toolbar"
-      role="group"
-      aria-label={t("ui.calendar-and-reports")}
-    >
-      <button
-        type="button"
-        data-insight="calendar"
-        aria-controls="calendar-panel"
-        aria-pressed={section === "calendar"}
-        onClick={() => choose("calendar")}
-      >
-        <Icon name="calendar" />
-        {t("ui.calendar")}
-      </button>
-      <button
-        type="button"
-        data-insight="reports"
-        aria-controls="reports-panel"
-        aria-pressed={section === "reports"}
-        onClick={() => choose("reports")}
-      >
-        <Icon name="reports" />
-        {t("ui.reports-2")}
-      </button>
-    </div>
+      ariaLabel={t("ui.calendar-and-reports")}
+      value={section}
+      onChange={choose}
+      options={[
+        {
+          value: "calendar",
+          ariaControls: "calendar-panel",
+          dataAttrs: { "data-insight": "calendar" },
+          label: (
+            <>
+              <Icon name="calendar" />
+              {t("ui.calendar")}
+            </>
+          ),
+        },
+        {
+          value: "reports",
+          ariaControls: "reports-panel",
+          dataAttrs: { "data-insight": "reports" },
+          label: (
+            <>
+              <Icon name="reports" />
+              {t("ui.reports-2")}
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }
 export function installInsights({
