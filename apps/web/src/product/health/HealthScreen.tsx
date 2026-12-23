@@ -11,12 +11,11 @@ import {
   localDigits,
   t,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
-import { isoDay as iso } from "@medora/domain/browser/care-index";
 import type { calendarFormat } from "../../../product-assets/public/medication/shared/ui/calendar-format.js";
-import { dayNumber } from "../../../product-assets/public/medication/shared/ui/dates.js";
 import { PlanArtwork } from "../PlanCard";
 import type { CareState } from "../productState";
 import { monthBounds, weekStart } from "../shared/dateRange";
+import { PeriodBar } from "../shared/PeriodBar";
 import { SegmentedControl } from "../shared/SegmentedControl";
 import { BmiGauge } from "./BmiGauge";
 import {
@@ -310,66 +309,29 @@ export function HealthScreen({
           ) : null}
         </div>
 
-        <div className="sh-period-bar">
-          <div className="sh-period-nav">
-            <button
-              type="button"
-              className="sh-period-arrow"
-              aria-label={t("ui.previous-chart-period")}
-              onClick={() => shiftPeriod(-1)}
-            >
-              ‹
-            </button>
-            <div ref={periodPickerRef} className="sh-period-picker" data-picker-host="">
-              <label className="sh-period-label-wrap">
-                <span className="sh-period-label">{periodLabel}</span>
-                <input
-                  id="health-period-day"
-                  type="date"
-                  className="sh-date-input"
-                  max={iso(today)}
-                  value={iso(anchorDay)}
-                  aria-label={t("ui.date")}
-                  hidden
-                  onChange={(event) => {
-                    const val = event.currentTarget.value;
-                    if (!val) return;
-                    const next = Math.min(today, dayNumber(val));
-                    setAnchorDay(next);
-                    setSelectedId(null);
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                className="picker-field sh-period-trigger"
-                aria-label={t("ui.date")}
-              />
-            </div>
-            <button
-              type="button"
-              className="sh-period-arrow"
-              aria-label={t("ui.next-chart-period")}
-              disabled={!canGoNext}
-              onClick={() => shiftPeriod(1)}
-            >
-              ›
-            </button>
-          </div>
-          <SegmentedControl
-            className="sh-period-toggle"
-            options={periodModes.map((item) => ({
-              value: item,
-              label: t(`ui.health-period-${item}`),
-            }))}
-            value={mode}
-            onChange={(item) => {
-              setMode(item);
-              setAnchorDay(today);
-              setSelectedId(null);
-            }}
-          />
-        </div>
+        <PeriodBar
+          pickerId="health-period-day"
+          pickerRef={periodPickerRef}
+          label={periodLabel}
+          anchorDay={anchorDay}
+          maxDay={today}
+          canGoNext={canGoNext}
+          mode={mode}
+          modeOptions={periodModes.map((item) => ({
+            value: item,
+            label: t(`ui.health-period-${item}`),
+          }))}
+          onShift={shiftPeriod}
+          onPickDay={(next) => {
+            setAnchorDay(next);
+            setSelectedId(null);
+          }}
+          onModeChange={(item) => {
+            setMode(item);
+            setAnchorDay(today);
+            setSelectedId(null);
+          }}
+        />
 
         <OneUiChart
           points={points}
