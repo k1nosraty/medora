@@ -372,7 +372,11 @@ export function DoseContents({
               </p>
             )}
             {!featured && planned && <p>{planned}</p>}
-            {instructions && <p>{instructions}</p>}
+            {instructions && (
+              <p className="dose-instruction-note" dir="auto">
+                {instructions}
+              </p>
+            )}
           </div>
         )}
         {view && dose.recordedBy && (

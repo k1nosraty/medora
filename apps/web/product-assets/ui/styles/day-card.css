@@ -70,6 +70,31 @@ html[dir="rtl"] .day-card { --day-art-origin: 88%; }
   color: var(--day-copy);
 }
 .medora .day-card-details :is(.routine-row-state, .quiet, .family-stamp, .dose-snoozed) { color: inherit; }
+.medora .dose-instruction-note {
+  display: inline-block;
+  margin-block: .2rem 0;
+  padding: .18rem .52rem;
+  border-radius: .65rem;
+  background: color-mix(in srgb, var(--panel) 74%, var(--day-paint, var(--pill-base, var(--action))));
+  color: var(--day-ink, var(--pill-ink, var(--ink)));
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.medora .instruction-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-block-start: .45rem;
+}
+.medora .instruction-chip {
+  min-block-size: 2.15rem;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 650;
+}
 .medora .day-card-details:empty { display: none; }
 .medora .day-card-details .badge { font-size: .73rem; }
 .medora .day-card-details .dose-result { gap: .17rem .38rem; }

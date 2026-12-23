@@ -354,12 +354,43 @@ export function MedicineEditor({
                 id="instructions"
                 rows={2}
                 maxLength={600}
+                placeholder={t("ui.instructions-placeholder")}
                 value={draft.instructions}
                 onChange={(event) =>
                   change({ instructions: event.target.value })
                 }
               />
             </label>
+            <div className="instruction-presets" role="group" aria-label={t("ui.dose-instructions")}>
+              {[
+                "ui.instruction-with-food",
+                "ui.instruction-before-food",
+                "ui.instruction-after-food",
+                "ui.instruction-empty-stomach",
+                "ui.instruction-plenty-water",
+              ].map((key) => {
+                const label = t(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className="secondary instruction-chip"
+                    onClick={() => {
+                      const current = draft.instructions.trim();
+                      if (current.includes(label)) return;
+                      const sep = listSeparator;
+                      change({
+                        instructions: current
+                          ? `${current}${sep}${label}`.slice(0, 600)
+                          : label,
+                      });
+                    }}
+                  >
+                    + {label}
+                  </button>
+                );
+              })}
+            </div>
           </details>
           <details
             id="inventory-options"
