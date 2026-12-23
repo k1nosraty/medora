@@ -301,6 +301,7 @@ export default {
   "ui.edit": "ویرایش",
   "ui.reinstate-appointment": "فعال‌کردن قرار",
   "ui.cancel-appointment": "لغو قرار",
+  "ui.add-to-calendar": "افزودن به تقویم گوشی",
   "ui.later-appointments": "قرارهای بعدی",
   "ui.past-and-cancelled": "گذشته و لغو‌شده",
   "ui.no-appointments-in-this-view": "در این بخش قراری ندارید.",

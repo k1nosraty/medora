@@ -21,6 +21,7 @@ import {
   type VisitTarget,
 } from "./model";
 import { VisitArtwork, VisitEditor } from "./VisitEditor";
+import { downloadVisitIcs } from "./calendarExport";
 
 type Variant = "shelf" | "next" | "calendar" | "day-featured" | "day";
 type Index = ReturnType<typeof createCareIndex>;
@@ -283,6 +284,15 @@ export function installAppointments(options: VisitOptions) {
           >
             {t("ui.edit")}
           </button>
+          {!visit.cancelled && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => downloadVisitIcs(local)}
+            >
+              {t("ui.add-to-calendar")}
+            </button>
+          )}
           <button
             type="button"
             className="secondary"
