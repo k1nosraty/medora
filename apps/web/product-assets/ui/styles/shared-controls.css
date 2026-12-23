@@ -68,12 +68,13 @@ html[dir="ltr"] .medora [data-date-arrow="next"] svg { transform: rotate(-90deg)
 .medora :is(#app, #date-picker, .gallery) .date-reset {
   min-block-size: 2rem;
   align-self: center;
-  padding: .12rem .45rem;
+  padding: .12rem .35rem;
   border: 0;
-  border-radius: 99rem;
-  background: var(--dock-active);
+  box-shadow: none;
+  background: transparent;
   color: var(--action);
-  font-size: .75rem;
+  font-size: .78rem;
+  font-weight: 700;
 }
 .medora :is(#calendar-days, #picker-days) button[aria-current="date"]:not([aria-pressed="true"]) {
   box-shadow: inset 0 0 0 1px var(--action);

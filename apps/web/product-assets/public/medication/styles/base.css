@@ -337,12 +337,64 @@ html[dir="ltr"] .medora select { background-position: right .8rem center; }
 .medora #time-error { text-align: center; font-size: .85rem; }
 .medora #settings-back { margin-inline: -.45rem 0; }
 .medora #date-picker { background: var(--panel); }
-.medora #date-picker .sheet-body { box-sizing: border-box; min-block-size: min(76dvh, 38rem); display: flex; flex-direction: column; padding: 1.15rem .55rem 1.35rem; }
-.medora #date-picker h2 { text-align: start; }
-.medora #picker-days { flex: 1; align-items: center; }
-.medora #picker-days button { inline-size: min(100%, 2.85rem); margin-inline: auto; }
-.medora #date-picker .picker-actions { flex-wrap: wrap; }
-.medora #date-picker .picker-actions div { display: flex; gap: .25rem; }
+.medora #date-picker .sheet-body {
+  box-sizing: border-box;
+  min-block-size: min(76vh, 38rem);
+  min-block-size: min(76dvh, 38rem);
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: 1.05rem .65rem 1.25rem;
+}
+.medora #date-picker h2 { text-align: start; margin: 0; }
+.medora #date-picker .calendar-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  margin: 0;
+}
+.medora #date-picker .calendar-head .icon-button {
+  flex: 0 0 2.5rem;
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+}
+.medora #date-picker .date-caption {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: .2rem;
+}
+.medora #picker-days {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(2.5rem, auto);
+  align-items: center;
+  align-content: start;
+  gap: .15rem;
+}
+.medora #picker-days button {
+  inline-size: min(100%, 2.75rem);
+  block-size: 2.5rem;
+  min-block-size: 2.5rem;
+  margin: 0 auto;
+  padding: 0;
+}
+.medora #date-picker .picker-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-block-start: auto;
+  padding-block-start: .6rem;
+}
+.medora #date-picker .picker-actions div { display: flex; align-items: center; gap: .35rem; }
 .medora .reminder-options { display: flex; flex-wrap: wrap; gap: .25rem .6rem; }
 .medora .reminder-options label { display: inline-flex; align-items: center; gap: .3rem; min-block-size: 2.75rem; }
 .medora .reminder-options input { inline-size: 1.1rem; min-block-size: auto; accent-color: var(--action); }

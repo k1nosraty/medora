@@ -1128,7 +1128,7 @@ export default {
   "ui.health-settings-subtitle": "Weight, height, blood pressure, glucose, and profile",
   "ui.health-enable": "Show Health section",
   "ui.health-disabled": "Turned off",
-  "ui.health-optional-hint": "Log only what you care about — everything is optional.",
+  "ui.health-optional-hint": "Log only what you care about.",
   "ui.health-settings-saved": "Health settings saved.",
   "ui.health-invalid-value": "The entered value is outside the valid range.",
   "ui.health-add-entry": "Add entry",

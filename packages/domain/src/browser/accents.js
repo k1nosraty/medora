@@ -1,6 +1,6 @@
 const accents = [
   { id: "blue", label: "آبی" },
-  { id: "teal", label: "فیروزه‌ای" },
+  { id: "teal", label: "ui.teal" },
   { id: "green", label: "سبز" },
   { id: "lilac", label: "یاسی" },
   { id: "coral", label: "مرجانی" },

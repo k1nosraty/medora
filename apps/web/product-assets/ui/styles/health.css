@@ -145,12 +145,13 @@
 .medora .health-snap-sub { font-size: .66rem; color: var(--muted); }
 .medora button.health-snap-add {
   position: absolute;
-  inset-block-start: .42rem;
-  inset-inline-end: .42rem;
+  z-index: 3;
+  inset-block-start: .38rem;
+  inset-inline-end: .38rem;
   display: grid;
   place-items: center;
-  inline-size: 1.6rem;
-  block-size: 1.6rem;
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
   min-inline-size: 0;
   min-block-size: 0;
   aspect-ratio: 1;
@@ -158,12 +159,19 @@
   padding: 0;
   border: 1px solid var(--health-border);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--category-health-bar) 10%, var(--panel));
+  background: color-mix(in srgb, var(--category-health-bar) 12%, var(--panel));
   color: var(--category-health-ink);
   cursor: pointer;
   line-height: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.medora button.health-snap-add svg { inline-size: .82rem; block-size: .82rem; }
+.medora button.health-snap-add::before {
+  content: "";
+  position: absolute;
+  inset: -.5rem;
+}
+.medora button.health-snap-add svg { inline-size: .88rem; block-size: .88rem; }
 
 /* One UI report card — spacious, no nested boxes */
 .medora .sh-report-card,
@@ -510,8 +518,93 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
 .medora .health-row-actions { display: flex; gap: .35rem; flex-shrink: 0; }
 .medora .health-empty { margin: .1rem 0; font-size: .84rem; }
 
-.medora .health-form { display: grid; gap: .85rem; padding: 1rem; }
-.medora .health-kind-tabs { display: flex; flex-wrap: wrap; gap: .38rem; }
+.medora .health-form {
+  display: grid;
+  gap: .75rem;
+  padding: 1rem;
+}
+.medora .health-form .sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: -1rem -1rem .1rem;
+  padding: .75rem 1rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+.medora .health-form .sheet-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 780;
+}
+.medora .health-form .sheet-header .icon-button {
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+}
+.medora .health-form > label,
+.medora .health-form .health-bp-grid > label,
+.medora .health-form .health-pair-grid > label,
+.medora .health-form .picker-control > label {
+  display: grid;
+  gap: .28rem;
+  margin: 0;
+  font-size: .86rem;
+  font-weight: 600;
+}
+.medora .health-form :is(input:not([type="hidden"]), select, .picker-field) {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: .85rem;
+}
+.medora .health-form .picker-control {
+  display: grid;
+  gap: .28rem;
+  margin: 0;
+  padding: 0;
+  align-self: end;
+}
+.medora .health-form .buttons {
+  margin-block-start: .2rem;
+}
+.medora .health-form .block-action {
+  inline-size: 100%;
+  min-block-size: 2.85rem;
+  border-radius: 999px;
+}
+.medora .health-kind-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .18rem;
+  padding: .24rem;
+  border-radius: 999px;
+  background: var(--stage);
+}
+.medora .health-kind-tabs > .health-chip {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 2.2rem;
+  padding: .2rem .12rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .73rem;
+  font-weight: 680;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.medora .health-kind-tabs > .health-chip.is-active {
+  background: var(--category-health-bar);
+  color: #fff;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--category-health-bar) 25%, transparent);
+}
+.medora[data-theme="dark"] .health-kind-tabs > .health-chip.is-active {
+  color: #0e2629;
+}
 .medora .health-chip {
   border: 1px solid var(--outline);
   background: var(--field);

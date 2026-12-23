@@ -27,7 +27,7 @@ export interface HealthFormProps {
 
 const formTabs: HealthEntryTab[] = ["weight", "height", "bp", "glucose", "temp"];
 const tabLabel = (kind: HealthEntryTab) =>
-  kind === "height" ? t("ui.height-cm") : t(`ui.health-kind-${kind}`);
+  kind === "height" ? t("ui.health-kind-height") : t(`ui.health-metric-${kind}`);
 
 export function HealthForm({
   initialKind,
