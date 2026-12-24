@@ -3,9 +3,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
   align-items: center;
-  min-block-size: clamp(11.75rem, 48vw, 15.5rem);
-  padding: clamp(.9rem, 3.5vw, 1.65rem);
-  padding-block-end: 1.65rem;
+  min-block-size: clamp(9.5rem, 38vw, 13.5rem);
+  padding: clamp(.85rem, 3vw, 1.45rem);
+  padding-block-end: 1.55rem;
   box-sizing: border-box;
   margin: .25rem 0 0;
   isolation: isolate;
@@ -262,7 +262,19 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.medora .daily-sheet { margin-block-start: .75rem; }
+.medora .daily-sheet {
+  margin-block-start: .65rem;
+  padding-block-end: var(--dock-clearance);
+}
+.medora .tracker-actions > button.tracker-primary {
+  flex: 1.55 1 0;
+  font-weight: 760;
+}
+.medora .tracker-actions > button:not(.tracker-primary) {
+  flex: .92 1 0;
+  opacity: .84;
+  font-weight: 620;
+}
 .medora #today-reminders { box-sizing: border-box; inline-size: var(--today-rail-width); margin-inline: auto; }
 #today-family-bottom:empty { display: none; }
 .medora .today-state button { margin-block-start: .6rem; min-block-size: 2.75rem; }
