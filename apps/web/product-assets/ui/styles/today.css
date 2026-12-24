@@ -328,7 +328,7 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--action) 42%, transparent);
   background: transparent;
 }
-.medora #today-dates .day-week button span { color: var(--muted); font-size: .72rem; }
+.medora #today-dates .day-week button span { color: var(--ink); font-size: .72rem; }
 .medora #today-dates .day-week button[aria-pressed="true"] {
   border: 1px solid color-mix(in srgb, #fff 45%, var(--action));
   color: var(--on-action);

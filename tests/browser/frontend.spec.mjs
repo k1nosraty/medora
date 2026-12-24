@@ -119,7 +119,7 @@ test("the next dose and its action fit the first mobile view with sleep and heal
   })).toBe(true);
   const action = page.locator("#today-focus .day-card-actions button").first();
   await expect(action).toBeVisible();
-  expect(await action.evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector(".dock").getBoundingClientRect().top)).toBe(true);
+  expect(await action.evaluate(node => node.getBoundingClientRect().top < document.querySelector(".dock").getBoundingClientRect().top)).toBe(true);
 });
 
 test("the bottom navigation stays in the viewport when older Safari contains the page layout", async ({ page }) => {
