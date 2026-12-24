@@ -92,6 +92,7 @@
   --category-sleep-fill: #f0dfc7;
   --category-sleep-bar: #a36824;
   --z-menu-open: 10;
+  --dock-clearance: calc(5.5rem + env(safe-area-inset-bottom));
   --mint: #dcf0bf;
   --mint-ink: #233d2c;
   background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--action) 10%, transparent), transparent 34rem), var(--page);

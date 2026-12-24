@@ -19,6 +19,7 @@
 }
 .medora :is(button, summary, label:has(> input:is([type="radio"], [type="checkbox"]))):not(:disabled, :has(> input:disabled)) {
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: scale var(--press-duration) ease-out, translate var(--press-duration) ease-out,
     filter var(--press-duration) ease-out, box-shadow var(--press-duration) ease-out;

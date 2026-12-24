@@ -69,10 +69,10 @@
   background: var(--stage);
 }
 .slot-heading { display: flex; justify-content: space-between; align-items: center; min-block-size: 2.15rem; gap: .4rem; }
-.medora .slot-heading button { min-block-size: 2.3rem; font-size: .76rem; }
+.medora .slot-heading button { min-block-size: 2.75rem; font-size: .76rem; }
 .medora .slot .amount { inline-size: 100%; }
 .dose-quick-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; margin-block: .25rem; }
-.medora .dose-quick-values button { min-block-size: 2.35rem; min-inline-size: 0; padding: .1rem; border-radius: .7rem; }
+.medora .dose-quick-values button { min-block-size: 2.75rem; min-inline-size: 0; padding: .1rem; border-radius: .7rem; }
 .medora .phase .buttons { margin-block-start: .45rem; }
 .medora #editor-review .review-upcoming { padding: .55rem .65rem; border-radius: .85rem; background: var(--dock-active); color: var(--action); }
 .medora #editor-review ol { display: grid; gap: .4rem; padding: 0; list-style: none; }

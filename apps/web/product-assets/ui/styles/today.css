@@ -217,7 +217,7 @@ html[dir="ltr"] .medora #today-dates .day-controls {
 .day-week-ghost[data-edge="start"] { inset-inline-end: 100%; }
 .day-week-ghost[data-edge="end"] { inset-inline-start: 100%; }
 .medora #today-dates .day-week [aria-current="date"]:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1px var(--action); }
-.medora #today-dates .day-week button span { color: var(--muted); font-size: .68rem; }
+.medora #today-dates .day-week button span { color: var(--muted); font-size: .72rem; }
 .medora #today-dates .day-week button[aria-pressed="true"] {
   border: 1px solid var(--accent-glass-rim);
   color: var(--on-action);

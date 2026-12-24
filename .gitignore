@@ -36,3 +36,8 @@ dist/
 /web/test-results/
 /web/playwright-report/
 /.local/
+
+/.agents/
+/skills-lock.json
+
+

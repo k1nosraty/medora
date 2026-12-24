@@ -151,8 +151,22 @@ export function OneUiChart({
             const yBot = yAt(point.secondary ?? point.value);
             const isSel = index === activeIndex;
             const barW = points.length <= 7 ? 12 : 8;
+            const label = `${formatDay(point.day)} · ${localDigits(point.time)} · ${localDigits(`${Math.round(point.value)}/${Math.round(point.secondary ?? point.value)}`)} ${t("ui.health-unit-mmhg")}`;
             return (
-              <g key={point.id} className="sh-hit" onClick={() => onSelect(point.id)}>
+              <g
+                key={point.id}
+                className="sh-hit"
+                role="button"
+                tabIndex={0}
+                aria-label={label}
+                onClick={() => onSelect(point.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(point.id);
+                  }
+                }}
+              >
                 <rect x={cx - 12} y={padTop} width="24" height={plotH} fill="transparent" />
                 <rect
                   x={cx - barW / 2}
@@ -173,22 +187,52 @@ export function OneUiChart({
               const cx = coords[index]!.x;
               const cy = coords[index]!.y;
               const isSel = index === activeIndex;
-              const ctxClass =
-                metric === "glucose" && point.row.context
-                  ? ` ctx-${point.row.context}`
-                  : "";
+              const ctx = metric === "glucose" ? point.row.context : undefined;
+              const ctxClass = ctx ? ` ctx-${ctx}` : "";
+              const r = isSel ? 5 : 3.8;
+              const ctxText = ctx ? ` · ${t(`ui.health-context-${ctx}`)}` : "";
+              const label = `${formatDay(point.day)} · ${localDigits(point.time)} · ${formatNumber(point.value, decimals)} ${metricUnit(metric)}${ctxText}`;
               return (
-                <g key={point.id} className="sh-hit" onClick={() => onSelect(point.id)}>
+                <g
+                  key={point.id}
+                  className="sh-hit"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={label}
+                  onClick={() => onSelect(point.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelect(point.id);
+                    }
+                  }}
+                >
                   <circle cx={cx} cy={cy} r="14" fill="transparent" />
                   {isSel && (
                     <circle cx={cx} cy={cy} r="8" className={`sh-halo${ctxClass}`} />
                   )}
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={isSel ? 5 : 3.8}
-                    className={`sh-dot${ctxClass}${isSel ? " is-active" : ""}`}
-                  />
+                  {ctx === "after_meal" ? (
+                    <polygon
+                      points={`${cx},${cy - r - 1} ${cx + r + 1},${cy} ${cx},${cy + r + 1} ${cx - r - 1},${cy}`}
+                      className={`sh-dot${ctxClass}${isSel ? " is-active" : ""}`}
+                    />
+                  ) : ctx === "random" ? (
+                    <rect
+                      x={cx - r}
+                      y={cy - r}
+                      width={r * 2}
+                      height={r * 2}
+                      rx="1.2"
+                      className={`sh-dot${ctxClass}${isSel ? " is-active" : ""}`}
+                    />
+                  ) : (
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={r}
+                      className={`sh-dot${ctxClass}${isSel ? " is-active" : ""}`}
+                    />
+                  )}
                 </g>
               );
             })}

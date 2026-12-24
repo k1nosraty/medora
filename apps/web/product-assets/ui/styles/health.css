@@ -28,7 +28,7 @@
 .medora .health-screen {
   display: grid;
   gap: .65rem;
-  padding-block-end: 2rem;
+  padding-block-end: var(--dock-clearance);
 }
 
 .medora .health-banner.program-health {
@@ -116,7 +116,7 @@
   inline-size: 4.1rem;
   block-size: 4.1rem;
   object-fit: contain;
-  opacity: .42;
+  opacity: .34;
   -webkit-mask-image: radial-gradient(circle at 75% 75%, #000 54%, transparent 98%);
   mask-image: radial-gradient(circle at 75% 75%, #000 54%, transparent 98%);
   pointer-events: none;
@@ -124,11 +124,11 @@
   transition: opacity .18s ease;
 }
 .medora .health-snap-card.is-selected .health-snap-bg-art {
-  opacity: .56;
+  opacity: .46;
 }
 .medora .health-snap-label { font-size: .72rem; font-weight: 660; color: color-mix(in srgb, var(--category-health-ink) 80%, var(--muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .medora .health-snap-value { font-size: .92rem; font-weight: 820; color: var(--ink); overflow-wrap: anywhere; }
-.medora .health-snap-sub { font-size: .66rem; color: color-mix(in srgb, var(--category-health-ink) 74%, var(--muted)); }
+.medora .health-snap-sub { font-size: .72rem; color: color-mix(in srgb, var(--category-health-ink) 78%, var(--muted)); }
 .medora button.health-snap-add {
   position: absolute;
   z-index: 3;
@@ -257,6 +257,7 @@
   gap: .3rem;
 }
 .medora button.sh-period-arrow {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: 1.85rem;
@@ -271,6 +272,11 @@
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
+}
+.medora button.sh-period-arrow::before {
+  content: "";
+  position: absolute;
+  inset: -.45rem;
 }
 .medora button.sh-period-arrow:disabled {
   opacity: .35;

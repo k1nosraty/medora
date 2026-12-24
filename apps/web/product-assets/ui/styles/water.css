@@ -135,7 +135,7 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
 .medora[data-finish="matte"] .tracker-actions .secondary:is(:hover, :active) {
   background: color-mix(in srgb, var(--tracker-accent) 15%, transparent);
 }
-.tracker-actions small { display: block; font-size: .61rem; font-weight: 500; }
+.tracker-actions small { display: block; font-size: .72rem; font-weight: 500; }
 .tracker-feedback-stack {
   position: fixed;
   z-index: 3;
@@ -206,7 +206,7 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-.medora #water-amount:focus-visible { outline: none; }
+.medora #water-amount:focus-visible { outline: .15rem solid var(--water-ink); outline-offset: .12rem; border-radius: .35rem; }
 .medora #water-presets { gap: .35rem; margin-block: .55rem; }
 .medora #water-presets button { background: var(--field); border-color: var(--outline); color: var(--water-ink); }
 .medora #water-presets button[aria-pressed="true"] { background: var(--water); border-color: var(--water-ink); }

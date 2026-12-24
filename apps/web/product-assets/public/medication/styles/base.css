@@ -229,7 +229,7 @@ html[dir="ltr"] .medora select { background-position: right .8rem center; }
 .medora .calendar-dots .visit { background: var(--visit-ink); }
 .medora .report-chart { position: relative; display: flex; gap: .14rem; align-items: end; border-block-end: 1px solid var(--water-ink); }
 .report-chart::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: var(--goal); border-block-start: 1px dashed currentColor; opacity: .4; }
-.medora dialog { box-sizing: border-box; color: var(--ink); background: var(--page); padding: 0; max-inline-size: min(calc(100% - 1rem), 36rem); border: 0; border-radius: 1.5rem; }
+.medora dialog { box-sizing: border-box; color: var(--ink); background: var(--page); padding: 0; max-inline-size: min(calc(100% - 1rem), 36rem); border: 0; border-radius: 1.5rem; overscroll-behavior: contain; }
 .medora dialog::backdrop { background: #131720ae; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .medora:has(dialog[open]) { overflow: hidden; }
 .medora dialog.sheet { inset-block: auto 0; margin: 0 auto; inline-size: min(100%, 36rem); max-inline-size: 100%; max-block-size: 93vh; max-block-size: 93dvh; border-radius: 1.65rem 1.65rem 0 0; padding-block: 1.55rem env(safe-area-inset-bottom); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); overscroll-behavior: contain; }

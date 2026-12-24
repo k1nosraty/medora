@@ -155,3 +155,7 @@ html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale:
   .medora .plan-panel-list .plan-panel-row { grid-template-columns: auto minmax(0, 1fr); }
   .medora .plan-panel-actions { grid-column: 1 / -1; max-inline-size: 100%; }
 }
+
+/* Keep mixed-script reading order via dir="auto" while pinning visual alignment to the app direction. */
+html[dir="rtl"] .medora [dir="auto"]:not(input, textarea, .sh-x-axis *, .sleep-x-axis *) { text-align: right; }
+html[dir="ltr"] .medora [dir="auto"]:not(input, textarea, .sh-x-axis *, .sleep-x-axis *) { text-align: left; }
