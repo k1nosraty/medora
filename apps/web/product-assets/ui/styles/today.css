@@ -1,12 +1,44 @@
 body.medora { overflow-x: clip; }
+body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]))::before {
+  content: "";
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: calc(var(--today-top-h, 17rem) + 1.8rem);
+  z-index: 11;
+  background: linear-gradient(to bottom, var(--page) 0%, var(--page) 88%, transparent 100%);
+  pointer-events: none;
+}
+body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) .app-bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 20;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) #family-context:not([hidden]) {
+  position: fixed;
+  inset-block-start: var(--today-bar-h, calc(3.7rem + env(safe-area-inset-top)));
+  inset-inline: 0;
+  z-index: 18;
+  max-inline-size: min(55rem, 100%);
+  margin-inline: auto;
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  box-sizing: border-box;
+}
 .medora .today-story {
-  position: relative;
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 12;
   display: grid;
   grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
   align-items: center;
-  inline-size: 100vw;
+  inline-size: 100%;
   max-inline-size: none;
-  margin: calc(-5.15rem - env(safe-area-inset-top)) calc(50% - 50vw) 0;
+  margin: 0;
   min-block-size: clamp(16.6rem, 58vw, 20rem);
   padding: calc(5.35rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 5.8rem max(1rem, env(safe-area-inset-left));
   box-sizing: border-box;
@@ -19,10 +51,7 @@ body.medora { overflow-x: clip; }
   border-radius: 0;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgb(0 0 0 / .62) 66%, rgb(0 0 0 / .24) 82%, rgb(0 0 0 / .06) 93%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgb(0 0 0 / .62) 66%, rgb(0 0 0 / .24) 82%, rgb(0 0 0 / .06) 93%, transparent 100%);
-  transform-origin: center top;
-  transform: translate3d(0, calc(var(--story-progress, 0) * -20px), 0) scale(calc(1 - var(--story-progress, 0) * 0.04));
-  opacity: calc(1 - var(--story-progress, 0) * 0.88);
-  will-change: transform, opacity;
+  pointer-events: none;
 }
 .medora .today-story::after {
   content: none;
@@ -35,7 +64,7 @@ body.medora { overflow-x: clip; }
   z-index: 4;
 }
 .medora #family-context:not([hidden]) + #today-story {
-  margin-block-start: calc(-9.05rem - env(safe-area-inset-top));
+  margin-block-start: 0;
   padding-block-start: calc(9.25rem + env(safe-area-inset-top));
   min-block-size: clamp(20.2rem, 66vw, 23.2rem);
 }
@@ -165,7 +194,17 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   .medora #today-story[data-story-period="morning"] { --scene-offset: -1.75rem; }
   .medora #today-story[data-story-period="night"] { --scene-offset: -.55rem; }
 }
-#today-dates { position: relative; z-index: 2; inline-size: var(--today-rail-width); margin: -5.3rem auto .15rem; }
+#today-dates {
+  position: fixed;
+  inset-block-start: calc(clamp(16.6rem, 58vw, 20rem) - 5.3rem);
+  inset-inline: 0;
+  z-index: 15;
+  inline-size: var(--today-rail-width);
+  margin: 0 auto;
+}
+body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) .daily-sheet {
+  padding-block-start: var(--today-top-h, 18rem);
+}
 #today-dates:empty { display: none; }
 .medora :is(.day-controls, .calendar-card, #date-picker) {
   --calendar-surface: color-mix(in srgb, var(--action) 3%, var(--calendar-neutral));

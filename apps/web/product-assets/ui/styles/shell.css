@@ -66,7 +66,16 @@ html[dir="ltr"] .medora #report-chart-next svg { transform: scaleX(1); }
   .medora #update-app:disabled svg { animation: none; }
 }
 
-.medora .app-bar { position: relative; z-index: 10; opacity: 1; padding-block-start: env(safe-area-inset-top); }
+.medora .app-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  opacity: 1;
+  padding-block-start: env(safe-area-inset-top);
+  background: transparent;
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+}
 .medora .app-bar-inner { display: flex; flex-wrap: wrap; align-items: center; box-sizing: border-box; max-inline-size: 55rem;
   margin-inline: auto; min-block-size: 3.7rem; padding: .65rem max(1rem, env(safe-area-inset-right)) .25rem max(1rem, env(safe-area-inset-left));
   gap: .25rem clamp(.2rem, 2vw, .55rem); }
@@ -96,7 +105,7 @@ body.medora::-webkit-scrollbar {
 #app[hidden] + #app-dock { display: none; }
 .medora .dock {
   position: fixed;
-  z-index: 2;
+  z-index: 25;
   inset-inline: 0;
   inset-block-end: max(.5rem, env(safe-area-inset-bottom));
   inline-size: min(calc(100% - 2rem), 14.75rem);

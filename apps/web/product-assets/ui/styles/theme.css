@@ -48,6 +48,11 @@
   --accent-dark-cover: #503044;
   --accent-glow: #f6bad4;
 }
+html:has(body.medora) { background: #f4f3fa; }
+@media (prefers-color-scheme: dark) {
+  html:has(body.medora:not([data-theme="light"])) { background: #151b20; }
+}
+html:has(body.medora[data-theme="dark"]) { background: #151b20; }
 .medora {
   --cover: var(--accent-cover);
   --cover-light: color-mix(in srgb, var(--cover) 94%, var(--accent-glow));
