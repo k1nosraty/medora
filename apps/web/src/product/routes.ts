@@ -39,7 +39,86 @@ export function installRoutes({
 }: RouteOptions) {
   const panels = root.querySelectorAll<HTMLElement>("[data-screen]");
   const dock = root.ownerDocument.getElementById("app-dock")!;
+  const dockPill = dock.querySelector<HTMLElement>(".dock-pill");
+  const dockLens = dock.querySelector<HTMLElement>(".dock-lens");
+  const dockTabs = Array.from(
+    dock.querySelectorAll<HTMLElement>(".dock-pill [data-destination]"),
+  );
   const heading = root.querySelector<HTMLElement>("#screen-title")!;
+
+  function positionLens(target?: HTMLElement | null, scale = 1) {
+    if (!dockLens || !dockPill) return;
+    const active =
+      target ??
+      dockTabs.find((item) => item.hasAttribute("aria-current")) ??
+      dockTabs[0];
+    if (!active) return;
+    dockLens.style.width = `${active.offsetWidth}px`;
+    dockLens.style.transform = `translate3d(${active.offsetLeft}px, 0, 0) scale(${scale})`;
+  }
+
+  if (dockPill && dockLens && dockTabs.length > 0) {
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let lensW = 0;
+    let maxLeft = 0;
+    let currentLeft = 0;
+
+    const endDrag = (commit: boolean) => {
+      if (!dragging) return;
+      dragging = false;
+      delete dockPill.dataset.dragging;
+      if (commit && moved) {
+        const center = currentLeft + lensW / 2;
+        let nearest = dockTabs[0]!;
+        let best = Infinity;
+        for (const tab of dockTabs) {
+          const dist = Math.abs(tab.offsetLeft + tab.offsetWidth / 2 - center);
+          if (dist < best) {
+            best = dist;
+            nearest = tab;
+          }
+        }
+        const dest = nearest.dataset.destination;
+        if (dest && dest !== current) show(dest);
+        else positionLens(nearest, 1);
+      } else {
+        positionLens(null, 1);
+      }
+    };
+
+    dockPill.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = event.clientX;
+      const active =
+        dockTabs.find((item) => item.hasAttribute("aria-current")) ??
+        dockTabs[0]!;
+      lensW = active.offsetWidth;
+      maxLeft = Math.max(0, dockPill.clientWidth - lensW - 3);
+      currentLeft = active.offsetLeft;
+      dockPill.setPointerCapture(event.pointerId);
+    });
+
+    dockPill.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      const dx = event.clientX - startX;
+      if (!moved && Math.abs(dx) < 6) return;
+      moved = true;
+      dockPill.dataset.dragging = "";
+      const rect = dockPill.getBoundingClientRect();
+      currentLeft = Math.max(3, Math.min(maxLeft, event.clientX - rect.left - lensW / 2));
+      dockLens.style.width = `${lensW}px`;
+      dockLens.style.transform = `translate3d(${currentLeft}px, 0, 0) scale(1.07)`;
+    });
+
+    dockPill.addEventListener("pointerup", () => endDrag(true));
+    dockPill.addEventListener("pointercancel", () => endDrag(false));
+    window.addEventListener("resize", () => positionLens(null, 1), { passive: true });
+    requestAnimationFrame(() => positionLens(null, 1));
+  }
   const back = root.ownerDocument.querySelector<HTMLElement>("#screen-back")!;
   const home = root.ownerDocument.querySelector<HTMLElement>("#screen-home");
   const brandTitle = root.ownerDocument.title;
@@ -88,6 +167,7 @@ export function installRoutes({
       }
     }
     heading.textContent = titles[current];
+    positionLens(null, 1);
     root.ownerDocument.title = `${titles[current]} · ${brandTitle}`;
     back.hidden = current === "today" || current === "insights";
     if (home) home.hidden = current === "today" || current === "insights";
