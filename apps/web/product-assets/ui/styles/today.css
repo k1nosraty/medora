@@ -1,5 +1,8 @@
 body.medora { overflow-x: clip; }
-body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]))::before {
+.medora #app:is(:not([data-active-screen]), [data-active-screen="today"]) {
+  container-type: normal;
+}
+.medora #app:is(:not([data-active-screen]), [data-active-screen="today"])::before {
   content: "";
   position: fixed;
   inset-block-start: 0;
@@ -103,12 +106,12 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   --scene-y: 100%;
   --scene-offset: 0px;
   --scene-top: calc(2.1rem + env(safe-area-inset-top));
-  --scene-shade: color-mix(in srgb, #231e54 48%, var(--accent-cover));
+  --scene-shade: #383072;
   background: var(--scene-shade);
 }
 .medora #today-story[data-story-period="morning"] {
   --scene-y: 0%;
-  --scene-shade: color-mix(in srgb, #fff0e4 52%, var(--accent-cover));
+  --scene-shade: #b8a5d6;
   --cover-text: #402641;
 }
 .medora #today-story:is([data-story-period="noon"], [data-story-period="late-afternoon"], [data-story-period="sleep"]) {
@@ -117,47 +120,63 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
 }
 .medora #today-story[data-story-period="noon"] {
   --scene-image: url("/medication/assets/illustrations/today-noon.webp");
-  --scene-shade: color-mix(in srgb, #e1f2fb 52%, var(--accent-cover));
+  --scene-shade: #9ab7dc;
   --cover-text: #24223b;
 }
 .medora #today-story[data-story-period="late-afternoon"] {
   --scene-image: url("/medication/assets/illustrations/today-late-afternoon.webp");
-  --scene-shade: color-mix(in srgb, #f7e6d5 52%, var(--accent-cover));
+  --scene-shade: #b59fd0;
   --cover-text: #402641;
 }
 .medora #today-story[data-story-period="afternoon"] {
   --scene-y: 50%;
-  --scene-shade: color-mix(in srgb, #623953 52%, var(--accent-cover));
+  --scene-shade: #563e70;
 }
 .medora #today-story[data-story-period="sleep"] {
   --scene-image: url("/medication/assets/illustrations/today-sleep.webp");
-  --scene-shade: color-mix(in srgb, #131638 62%, var(--accent-cover));
+  --scene-shade: #252656;
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .medora #today-story[data-story-period] {
+    --scene-shade: color-mix(in srgb, #231e54 48%, var(--accent-cover));
+  }
+  .medora #today-story[data-story-period="morning"] {
+    --scene-shade: color-mix(in srgb, #fff0e4 52%, var(--accent-cover));
+  }
+  .medora #today-story[data-story-period="noon"] {
+    --scene-shade: color-mix(in srgb, #e1f2fb 52%, var(--accent-cover));
+  }
+  .medora #today-story[data-story-period="late-afternoon"] {
+    --scene-shade: color-mix(in srgb, #f7e6d5 52%, var(--accent-cover));
+  }
+  .medora #today-story[data-story-period="afternoon"] {
+    --scene-shade: color-mix(in srgb, #623953 52%, var(--accent-cover));
+  }
+  .medora #today-story[data-story-period="sleep"] {
+    --scene-shade: color-mix(in srgb, #131638 62%, var(--accent-cover));
+  }
 }
 .medora #today-story[data-story-period]::before,
 .medora #today-story[data-story-period]::after {
   content: "";
   position: absolute;
   left: var(--scene-offset);
-  block-size: calc(100% - var(--scene-top));
-  inline-size: auto;
-  aspect-ratio: 3 / 1;
+  height: calc(100% - var(--scene-top));
+  width: min(100%, 42rem);
+  background:
+    linear-gradient(90deg, transparent 27%, var(--scene-shade) 92%),
+    var(--scene-image) left top var(--scene-y) / auto var(--scene-height) no-repeat;
   background:
     linear-gradient(90deg, transparent 27%, color-mix(in srgb, var(--scene-shade) 26%, transparent) 44%,
-      color-mix(in srgb, var(--scene-shade) 78%, transparent) 68%, var(--scene-shade) 95%),
-    var(--scene-image) left top var(--scene-y) / 100% var(--scene-height) no-repeat;
+      color-mix(in srgb, var(--scene-shade) 80%, transparent) 68%, var(--scene-shade) 92%),
+    var(--scene-image) left top var(--scene-y) / auto var(--scene-height) no-repeat;
   pointer-events: none;
 }
 .medora #today-story[data-story-period]::before {
   z-index: -1;
   inset-block-start: var(--scene-top);
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 20%),
-    linear-gradient(to right, #000 0%, #000 50%, transparent 96%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 20%),
-    linear-gradient(to right, #000 0%, #000 50%, transparent 96%);
-  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%);
 }
 .medora #today-story[data-story-period]::after {
   z-index: -2;
@@ -165,14 +184,8 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   transform: scaleY(-1);
   transform-origin: center center;
   filter: blur(26px) saturate(112%);
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 32%),
-    linear-gradient(to right, #000 0%, #000 45%, transparent 94%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 32%),
-    linear-gradient(to right, #000 0%, #000 45%, transparent 94%);
-  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
 }
 html[dir="ltr"] .medora #today-story[data-story-period]::before,
 html[dir="ltr"] .medora #today-story[data-story-period]::after {
