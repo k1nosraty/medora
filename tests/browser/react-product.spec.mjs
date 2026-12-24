@@ -413,7 +413,8 @@ test("the React credential forms verify an account, protect password visibility 
     return route.fulfill({ json: {} });
   });
   await open(page, "en", "today", { width: 390, height: 844 });
-  await page.locator("#open-account").click();
+  await page.locator('[data-destination="settings"]').click();
+  await page.locator("#settings-dialog [data-open-account]").first().click();
   await expect(page.locator("#password-login")).toBeVisible();
   const password = page.locator("#login-password");
   await password.fill("synthetic password draft");
@@ -422,7 +423,7 @@ test("the React credential forms verify an account, protect password visibility 
   await expect(reveal).toHaveAttribute("aria-pressed", "true");
   await expect(password).toHaveAttribute("type", "text");
   await page.locator('[data-close="account-dialog"]').first().click();
-  await page.locator("#open-account").click();
+  await page.locator("#settings-dialog [data-open-account]").first().click();
   await expect(password).toHaveValue("");
   await expect(password).toHaveAttribute("type", "password");
   await page.locator('[data-account-mode="email"]').click();

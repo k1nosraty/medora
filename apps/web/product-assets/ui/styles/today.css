@@ -39,8 +39,8 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   inline-size: 100%;
   max-inline-size: none;
   margin: 0;
-  min-block-size: clamp(16.6rem, 58vw, 20rem);
-  padding: calc(5.35rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 5.8rem max(1rem, env(safe-area-inset-left));
+  min-block-size: clamp(12.2rem, 44vw, 15.4rem);
+  padding: calc(4.9rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 2.2rem max(1rem, env(safe-area-inset-left));
   box-sizing: border-box;
   isolation: isolate;
   overflow: hidden;
@@ -196,11 +196,13 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
 }
 #today-dates {
   position: fixed;
-  inset-block-start: calc(clamp(16.6rem, 58vw, 20rem) - 5.3rem);
+  inset-block-start: calc(clamp(12.2rem, 44vw, 15.4rem) - 1.5rem);
   inset-inline: 0;
   z-index: 15;
   inline-size: var(--today-rail-width);
   margin: 0 auto;
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--page) 92%, transparent);
 }
 body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) .daily-sheet {
   padding-block-start: var(--today-top-h, 18rem);
@@ -273,6 +275,7 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  color: var(--ink);
   font-size: .86rem;
   font-weight: 780;
 }

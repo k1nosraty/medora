@@ -127,8 +127,8 @@ body.medora::-webkit-scrollbar {
   display: grid;
   grid-template-columns: minmax(4.75rem, 1fr) 3.1rem minmax(4.75rem, 1fr);
   align-items: center;
-  gap: .18rem;
-  padding: .2rem;
+  gap: .25rem;
+  padding: .25rem;
   border: 1px solid color-mix(in srgb, #fff 44%, var(--glass-rim));
   border-radius: 999px;
   touch-action: pan-y;
@@ -144,9 +144,10 @@ body.medora::-webkit-scrollbar {
 }
 .medora .dock-lens {
   position: absolute;
-  inset-block: .2rem;
+  inset-block: .25rem;
   left: 0;
   z-index: 0;
+  box-sizing: border-box;
   border-radius: 999px;
   pointer-events: none;
   border: 1px solid color-mix(in srgb, #fff 68%, var(--action));
@@ -220,6 +221,32 @@ body.medora::-webkit-scrollbar {
     0 .4rem 1.2rem color-mix(in srgb, var(--action) 34%, transparent);
 }
 .medora .dock #open-quick svg { inline-size: min(1.35rem, 10vw); block-size: min(1.35rem, 10vw); }
+.medora #app { overflow-x: clip; }
+@keyframes medora-slide-from-start {
+  from { transform: translate3d(20px, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes medora-slide-from-end {
+  from { transform: translate3d(-20px, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.medora #app[data-slide-dir="to-insights"] [data-screen="insights"] {
+  animation: medora-slide-from-end 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.medora #app[data-slide-dir="to-today"] :is([data-screen="today"], #today-story, #today-dates) {
+  animation: medora-slide-from-start 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+html[dir="ltr"] .medora #app[data-slide-dir="to-insights"] [data-screen="insights"] {
+  animation-name: medora-slide-from-start;
+}
+html[dir="ltr"] .medora #app[data-slide-dir="to-today"] :is([data-screen="today"], #today-story, #today-dates) {
+  animation-name: medora-slide-from-end;
+}
+@media (prefers-reduced-motion: reduce) {
+  .medora #app[data-slide-dir] :is([data-screen="insights"], [data-screen="today"], #today-story, #today-dates) {
+    animation: none;
+  }
+}
 .medora .dock:has(button[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .medora .dock:has(#open-quick[hidden]):has([data-destination="insights"][hidden]) { grid-template-columns: minmax(0, 1fr); }
 .medora[data-finish="matte"] .dock { background: var(--panel); backdrop-filter: none; }

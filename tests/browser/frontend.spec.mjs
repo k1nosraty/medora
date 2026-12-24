@@ -33,8 +33,7 @@ test("narrow English header fits including the invite badge", async ({ page }) =
       return rect.left < header.left - .5 || rect.right > header.right + .5;
     }).map(node => node.id || node.getAttribute("aria-label") || node.textContent.trim());
   });
-  await expect(page.getByRole("button", { name: "Update app", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "FA, تغییر زبان به فارسی", exact: true })).toBeVisible();
+  await expect(page.locator('.app-bar [data-destination="settings"]')).toBeVisible();
   expect(await overflow()).toEqual([]);
   await page.context().addCookies([{ name: "test-family", value: "1", url: new URL(page.url()).origin }]);
   await page.reload();

@@ -88,28 +88,32 @@ export function installRoutes({
       }
     };
 
+    let pointerId = -1;
     dockPill.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       dragging = true;
       moved = false;
+      pointerId = event.pointerId;
       startX = event.clientX;
       const active =
         dockTabs.find((item) => item.hasAttribute("aria-current")) ??
         dockTabs[0]!;
       lensW = active.offsetWidth;
-      maxLeft = Math.max(0, dockPill.clientWidth - lensW - 3);
+      maxLeft = Math.max(0, dockPill.clientWidth - lensW - 4);
       currentLeft = active.offsetLeft;
-      dockPill.setPointerCapture(event.pointerId);
     });
 
     dockPill.addEventListener("pointermove", (event) => {
       if (!dragging) return;
       const dx = event.clientX - startX;
       if (!moved && Math.abs(dx) < 6) return;
-      moved = true;
-      dockPill.dataset.dragging = "";
+      if (!moved) {
+        moved = true;
+        dockPill.dataset.dragging = "";
+        dockPill.setPointerCapture(pointerId);
+      }
       const rect = dockPill.getBoundingClientRect();
-      currentLeft = Math.max(3, Math.min(maxLeft, event.clientX - rect.left - lensW / 2));
+      currentLeft = Math.max(4, Math.min(maxLeft, event.clientX - rect.left - lensW / 2));
       dockLens.style.width = `${lensW}px`;
       dockLens.style.transform = `translate3d(${currentLeft}px, 0, 0) scale(1.07)`;
     });
@@ -150,6 +154,19 @@ export function installRoutes({
       }
     }
     current = destination;
+    if (
+      (previous === "today" && destination === "insights") ||
+      (previous === "insights" && destination === "today")
+    ) {
+      root.dataset.slideDir =
+        destination === "insights" ? "to-insights" : "to-today";
+      window.setTimeout(() => {
+        if (root.dataset.activeScreen === destination)
+          delete root.dataset.slideDir;
+      }, 300);
+    } else {
+      delete root.dataset.slideDir;
+    }
     root.dataset.activeScreen = current;
     for (const panel of panels) panel.hidden = panel.dataset.screen !== current;
     for (const item of dock.querySelectorAll<HTMLElement>(

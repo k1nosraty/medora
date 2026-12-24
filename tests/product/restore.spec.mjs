@@ -100,7 +100,8 @@ test("browser restore honors intent against the Worker and transfers private not
     await page.locator("#account-care-key-generate").click();
     await expect(page.locator("#account-care-key")).toHaveAttribute("type", "text");
     await page.keyboard.press("Escape");
-    await page.locator("#open-account").click();
+    await page.locator('[data-destination="settings"]').click();
+    await page.locator("#settings-dialog [data-open-account]").first().click();
     await expect(page.locator("#account-care-key")).toHaveAttribute("type", "password");
     await page.locator("#account-care-key-reveal").click();
     await expect(page.locator("#account-care-key")).toHaveAttribute("type", "text");
@@ -248,7 +249,8 @@ test("browser restore honors intent against the Worker and transfers private not
     });
     await expect.poll(async () => (await state(page)).accountCare?.restore?.mode).toBe("replace");
     await page.locator("#settings-dialog [data-close]").first().click();
-    await page.locator(".app-bar [data-open-account]").click();
+    await page.locator('[data-destination="settings"]').click();
+    await page.locator("#settings-dialog [data-open-account]").first().click();
     await expect(page.locator("#account-sync-status")).toHaveText(/پس از تأیید/);
     expect((await latest()).records.water.map(row => row.id)).toEqual(["fresh", "old", "newer-concurrent"]);
     await page.locator('[data-account-shortcut="backup-settings"]').click();
@@ -260,7 +262,8 @@ test("browser restore honors intent against the Worker and transfers private not
     await expect.poll(async () => (await latest()).records.water).toEqual([old]);
     await expect.poll(async () => (await state(page)).accountCare?.restore?.mode).toBe("replace");
     await page.locator("#settings-dialog [data-close]").first().click();
-    await page.locator(".app-bar [data-open-account]").click();
+    await page.locator('[data-destination="settings"]').click();
+    await page.locator("#settings-dialog [data-open-account]").first().click();
     await page.locator("#account-sync-enable").click();
     await expect.poll(async () => (await state(page)).accountCare?.restore).toBeUndefined();
     expect((await latest()).revision).toBe(beforeReplacement + 1);
