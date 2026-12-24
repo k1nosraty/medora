@@ -78,11 +78,11 @@ export function TodayStory({
       const barH = bar.getBoundingClientRect().height;
       const storyH = host.getBoundingClientRect().height;
       app.style.setProperty("--today-bar-h", `${barH.toFixed(1)}px`);
-      dates.style.top = `${Math.max(0, storyH - 30).toFixed(1)}px`;
+      dates.style.top = `${Math.max(0, storyH - 85).toFixed(1)}px`;
       const bottom = dates.getBoundingClientRect().bottom;
       if (bottom > 0) {
-        topEdge = bottom + 4;
-        const val = `${(bottom + 4).toFixed(1)}px`;
+        topEdge = bottom + 6;
+        const val = `${(bottom + 12).toFixed(1)}px`;
         app.style.setProperty("--today-top-h", val);
         document.body.style.setProperty("--today-top-h", val);
       }
