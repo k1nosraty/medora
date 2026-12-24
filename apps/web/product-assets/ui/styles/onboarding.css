@@ -1,5 +1,7 @@
 .medora .welcome {
   background: radial-gradient(ellipse at 68% 24%, var(--cover-haze), transparent 60%), linear-gradient(147deg, var(--cover-shade), var(--cover-light));
+  padding-block-start: max(1.1rem, calc(.65rem + env(safe-area-inset-top)));
+  padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
   padding-left: max(1.25rem, env(safe-area-inset-left));
   padding-right: max(1.25rem, env(safe-area-inset-right));
 }

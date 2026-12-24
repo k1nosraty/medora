@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#f4f3fa">
   <meta name="medora-release" content="{{version}}">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -26,6 +28,7 @@
         <button type="button" class="icon-button" id="update-app" aria-label="{{msg:ui.update-app}}" title="{{msg:ui.update-app}}"><svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
         <span id="care-inbox-react" class="layout-contents"></span>
         <button type="button" class="icon-button" id="open-account" data-open-account aria-label="{{msg:ui.account}}"><svg aria-hidden="true"><use href="#i-user"/></svg></button>
+        <button type="button" class="icon-button" id="screen-home" data-destination="today" aria-label="{{msg:ui.today}}" hidden><svg aria-hidden="true"><use href="#i-home"/></svg></button>
         <button type="button" class="icon-button" data-destination="settings" aria-label="{{msg:ui.settings}}"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
       </div>
     </div>

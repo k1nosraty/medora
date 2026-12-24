@@ -151,7 +151,7 @@
   background: var(--cover-shade);
   box-shadow: var(--surface-shadow);
 }
-.medora[data-finish="glass"] :is(#settings-dialog, #water-dialog) {
+.medora[data-finish="glass"] #water-dialog {
   background: color-mix(in srgb, var(--page) 91%, transparent);
   border: 1px solid var(--surface-edge);
 }

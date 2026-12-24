@@ -1,5 +1,5 @@
 .family-context {
-  --family-surface: color-mix(in srgb, var(--glass) 47%, transparent);
+  --family-surface: var(--glass-card-fill);
   margin-block: .12rem .68rem;
 }
 #today-family-bottom > .family-context { margin-block-start: .9rem; }

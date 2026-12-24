@@ -1,28 +1,46 @@
+body.medora { overflow-x: clip; }
 .medora .today-story {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
   align-items: center;
-  min-block-size: clamp(9.5rem, 38vw, 13.5rem);
-  padding: clamp(.85rem, 3vw, 1.45rem);
-  padding-block-end: 1.55rem;
+  inline-size: 100vw;
+  max-inline-size: none;
+  margin: calc(-5.15rem - env(safe-area-inset-top)) calc(50% - 50vw) 0;
+  min-block-size: clamp(16.6rem, 58vw, 20rem);
+  padding: calc(5.35rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 5.8rem max(1rem, env(safe-area-inset-left));
   box-sizing: border-box;
-  margin: .25rem 0 0;
   isolation: isolate;
   overflow: hidden;
   color: var(--cover-text);
   background:
     radial-gradient(ellipse at 83% 15%, var(--cover-haze), transparent 56%),
     linear-gradient(150deg, var(--cover-shade), var(--cover) 55%, var(--cover-light));
-  border-radius: 2.1rem 2.1rem 1.3rem 1.3rem;
+  border-radius: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgb(0 0 0 / .62) 66%, rgb(0 0 0 / .24) 82%, rgb(0 0 0 / .06) 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgb(0 0 0 / .62) 66%, rgb(0 0 0 / .24) 82%, rgb(0 0 0 / .06) 93%, transparent 100%);
+  transform-origin: center top;
+  transform: translate3d(0, calc(var(--story-progress, 0) * -20px), 0) scale(calc(1 - var(--story-progress, 0) * 0.04));
+  opacity: calc(1 - var(--story-progress, 0) * 0.88);
+  will-change: transform, opacity;
 }
 .medora .today-story::after {
-  content: "";
-  position: absolute;
-  inset: .4rem;
-  border: 1px solid #fff3;
-  border-radius: 1.8rem 1.8rem 1.05rem 1.05rem;
-  pointer-events: none;
+  content: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .medora .today-story { transform: none; opacity: 1; }
+}
+.medora #family-context:not([hidden]) {
+  position: relative;
+  z-index: 4;
+}
+.medora #family-context:not([hidden]) + #today-story {
+  margin-block-start: calc(-9.05rem - env(safe-area-inset-top));
+  padding-block-start: calc(9.25rem + env(safe-area-inset-top));
+  min-block-size: clamp(20.2rem, 66vw, 23.2rem);
+}
+.medora #family-context:not([hidden]) + #today-story[data-story-period] {
+  --scene-top: calc(6.6rem + env(safe-area-inset-top));
 }
 .medora .today-story .story-art {
   justify-self: center;
@@ -55,6 +73,7 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   --scene-height: 300%;
   --scene-y: 100%;
   --scene-offset: 0px;
+  --scene-top: calc(2.1rem + env(safe-area-inset-top));
   --scene-shade: color-mix(in srgb, #231e54 48%, var(--accent-cover));
   background: var(--scene-shade);
 }
@@ -85,19 +104,57 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   --scene-image: url("/medication/assets/illustrations/today-sleep.webp");
   --scene-shade: color-mix(in srgb, #131638 62%, var(--accent-cover));
 }
-.medora #today-story[data-story-period]::before {
+.medora #today-story[data-story-period]::before,
+.medora #today-story[data-story-period]::after {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0;
+  left: var(--scene-offset);
+  block-size: calc(100% - var(--scene-top));
+  inline-size: auto;
+  aspect-ratio: 3 / 1;
   background:
-    radial-gradient(ellipse 33% 72% at 57% 12%, color-mix(in srgb, var(--accent-glow) 28%, transparent), transparent),
-    linear-gradient(90deg, transparent 27%, color-mix(in srgb, var(--scene-shade) 26%, transparent) 40%,
-      color-mix(in srgb, var(--scene-shade) 78%, transparent) 52%, var(--scene-shade) 64%),
-    var(--scene-image) left var(--scene-offset) top var(--scene-y) / auto var(--scene-height) no-repeat;
+    linear-gradient(90deg, transparent 27%, color-mix(in srgb, var(--scene-shade) 26%, transparent) 44%,
+      color-mix(in srgb, var(--scene-shade) 78%, transparent) 68%, var(--scene-shade) 95%),
+    var(--scene-image) left top var(--scene-y) / 100% var(--scene-height) no-repeat;
   pointer-events: none;
 }
+.medora #today-story[data-story-period]::before {
+  z-index: -1;
+  inset-block-start: var(--scene-top);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 20%),
+    linear-gradient(to right, #000 0%, #000 50%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 20%),
+    linear-gradient(to right, #000 0%, #000 50%, transparent 96%);
+  mask-composite: intersect;
+}
+.medora #today-story[data-story-period]::after {
+  z-index: -2;
+  inset-block-end: calc(100% - var(--scene-top) - 42px);
+  transform: scaleY(-1);
+  transform-origin: center center;
+  filter: blur(26px) saturate(112%);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 32%),
+    linear-gradient(to right, #000 0%, #000 45%, transparent 94%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 32%),
+    linear-gradient(to right, #000 0%, #000 45%, transparent 94%);
+  mask-composite: intersect;
+}
+html[dir="ltr"] .medora #today-story[data-story-period]::before,
+html[dir="ltr"] .medora #today-story[data-story-period]::after {
+  left: auto;
+  right: var(--scene-offset);
+}
 html[dir="ltr"] .medora #today-story[data-story-period]::before { transform: scaleX(-1); }
+html[dir="ltr"] .medora #today-story[data-story-period]::after { transform: scale(-1, -1); }
+body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]) #today-story:is([data-story-period="sleep"], [data-story-period="afternoon"], [data-story-period="night"])) .app-bar :is(.wordmark, .header-tools button) {
+  color: #f4f3ff;
+}
 .medora #today-story[data-story-period] .story-art { display: none; }
 .medora #today-story[data-story-period] .story-label {
   border-color: color-mix(in srgb, var(--cover-text) 28%, transparent);
@@ -108,14 +165,14 @@ html[dir="ltr"] .medora #today-story[data-story-period]::before { transform: sca
   .medora #today-story[data-story-period="morning"] { --scene-offset: -1.75rem; }
   .medora #today-story[data-story-period="night"] { --scene-offset: -.55rem; }
 }
-#today-dates { position: relative; z-index: 1; inline-size: var(--today-rail-width); margin: -1.35rem auto 0; }
+#today-dates { position: relative; z-index: 2; inline-size: var(--today-rail-width); margin: -5.3rem auto .15rem; }
 #today-dates:empty { display: none; }
 .medora :is(.day-controls, .calendar-card, #date-picker) {
   --calendar-surface: color-mix(in srgb, var(--action) 3%, var(--calendar-neutral));
   --calendar-header: color-mix(in srgb, var(--action) 6%, var(--calendar-neutral));
   --calendar-rim: color-mix(in srgb, var(--action) 10%, var(--outline));
 }
-.medora .settings-dialog .sheet-header, .medora .glass-toolbar {
+.medora .glass-toolbar {
   border: 1px solid var(--glass-rim);
   background: linear-gradient(132deg, var(--glass-glint), transparent 43%), color-mix(in srgb, var(--glass) 78%, transparent);
   box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -1px 0 var(--glass-rim), 0 .42rem 1.25rem var(--glass-shadow);
@@ -150,24 +207,7 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   --month-cap: min(100%, calc(var(--month-width) + var(--month-extra)));
 }
 .medora #today-dates .day-controls::before {
-  /* The tab and pill share one backdrop so their join stays seamless. */
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  border-radius: 1.5rem;
-  mask:
-    url("/medication/assets/icons/calendar-tab.svg") center top / var(--month-cap) calc(var(--month-rise) + 1px) no-repeat,
-    radial-gradient(ellipse closest-side, #000 98%, transparent) left bottom / var(--week-cap) var(--week-height) no-repeat,
-    radial-gradient(ellipse closest-side, #000 98%, transparent) right bottom / var(--week-cap) var(--week-height) no-repeat,
-    linear-gradient(#000 0 0) center bottom / calc(100% - var(--week-cap)) var(--week-height) no-repeat;
-  background:
-    linear-gradient(148deg, color-mix(in srgb, var(--glass-glint) 66%, transparent), transparent 50%),
-    linear-gradient(180deg, color-mix(in srgb, var(--calendar-header) 64%, transparent), color-mix(in srgb, var(--calendar-surface) 86%, transparent));
-  box-shadow: inset 0 1px 1px var(--glass-glint), inset 0 -1px 0 var(--calendar-rim), 0 .42rem 1.25rem var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur-lg);
-  backdrop-filter: var(--glass-blur-lg);
+  content: none;
 }
 .medora :is(#today-dates, .compact-day) .day-arrow { color: var(--action); }
 .medora .day-controls .date-field { color: var(--action); }
@@ -179,11 +219,24 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   display: flex;
   grid-column: 1 / -1;
   justify-content: center;
-  gap: .25rem;
-  min-block-size: var(--month-rise);
+  gap: .3rem;
+  min-block-size: 1.7rem;
+  margin-block-end: 0;
   align-items: center;
 }
-.medora #today-dates .date-field { flex: 0 1 auto; min-block-size: 2rem; padding: .1rem .3rem; font-size: .82rem; }
+.medora #today-dates .date-field {
+  flex: 0 1 auto;
+  min-block-size: 1.95rem;
+  padding: .1rem .35rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: .86rem;
+  font-weight: 780;
+}
 .medora #today-dates .date-field:focus-within { outline: none; }
 .medora #today-dates .date-field:focus-visible { box-shadow: inset 0 0 0 2px var(--action); }
 .medora #today-reset {
@@ -211,19 +264,40 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   background: var(--calendar-surface);
   border-color: var(--calendar-rim);
 }
-.medora #today-dates .day-week button { min-inline-size: 0; min-block-size: 2.5rem; border-radius: .72rem; padding: .05rem 0; font-size: .8rem; font-weight: 760; }
+.medora #today-dates .day-week button {
+  inline-size: 2.65rem;
+  block-size: 2.65rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  aspect-ratio: 1;
+  justify-self: center;
+  align-self: center;
+  place-content: center;
+  gap: 0;
+  border-radius: 50%;
+  padding: 0;
+  line-height: 1.15;
+  font-size: .82rem;
+  font-weight: 760;
+}
 .medora #today-dates .day-week button:focus-visible { outline-offset: -.15rem; }
 .medora #today-dates .day-week .day-week-ghost { position: absolute; inline-size: calc(100% / 7); }
 .day-week-ghost[data-edge="start"] { inset-inline-end: 100%; }
 .day-week-ghost[data-edge="end"] { inset-inline-start: 100%; }
-.medora #today-dates .day-week [aria-current="date"]:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1px var(--action); }
+.medora #today-dates .day-week [aria-current="date"]:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--action) 42%, transparent);
+  background: transparent;
+}
 .medora #today-dates .day-week button span { color: var(--muted); font-size: .72rem; }
 .medora #today-dates .day-week button[aria-pressed="true"] {
-  border: 1px solid var(--accent-glass-rim);
+  border: 1px solid color-mix(in srgb, #fff 45%, var(--action));
   color: var(--on-action);
-  background: radial-gradient(ellipse 105% 82% at 34% 0%, #fff2, transparent 65%),
-    linear-gradient(180deg, transparent 56%, #0001), var(--accent-glass-fill);
-  box-shadow: var(--pressed-shadow, inset 0 1px 1px #fff6, inset 0 -1px 1px #0002, 0 .18rem .46rem var(--glass-shadow));
+  background:
+    linear-gradient(160deg, color-mix(in srgb, #fff 34%, transparent), transparent 56%),
+    color-mix(in srgb, var(--action) 82%, transparent);
+  box-shadow: var(--pressed-shadow,
+    inset 0 1px 1px color-mix(in srgb, #fff 55%, transparent),
+    0 2px 6px color-mix(in srgb, var(--action) 18%, transparent));
   -webkit-backdrop-filter: var(--glass-blur-sm);
   backdrop-filter: var(--glass-blur-sm);
 }

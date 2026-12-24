@@ -34,7 +34,7 @@ import { Icon, PlanArtwork } from "../PlanCard";
 import type { CareState } from "../productState";
 import { paintFeature } from "../renderer";
 import { CyclePreferences, type MutateSettings } from "./CyclePreferences";
-import { DeviceNotifications, NotificationBadge } from "./DeviceNotifications";
+import { DeviceNotifications } from "./DeviceNotifications";
 import { components, type PanelProps } from "./Preferences";
 
 const panels = {
@@ -120,6 +120,22 @@ function SettingsHome({
   const water = state?.waterReminders ?? waterDefaults;
   const cycleEnabled = Boolean(state && cycleIsEnabled(state));
   const [, tick] = useState(0);
+  const [updateText, setUpdateText] = useState("");
+  const [updating, setUpdating] = useState(false);
+  useEffect(() => {
+    const status = document.getElementById("app-update-status");
+    const button = document.getElementById("update-app") as HTMLButtonElement | null;
+    if (!status) return;
+    const sync = () => {
+      setUpdateText(status.textContent ?? "");
+      setUpdating(Boolean(button?.disabled));
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(status, { childList: true, characterData: true, subtree: true });
+    if (button) observer.observe(button, { attributes: true, attributeFilter: ["disabled"] });
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const time = water.pauseUntil - Date.now();
     if (hidden || !water.enabled || time <= 0) return;
@@ -183,22 +199,78 @@ function SettingsHome({
   );
   return (
     <div id="settings-home" hidden={hidden}>
-      <button
-        type="button"
-        className="settings-hero"
-        data-settings-panel="notification-settings"
-        onClick={() => select("notification-settings")}
-      >
-        <span className="settings-hero-copy">
-          <strong>{t(panels["notification-settings"][0])}</strong>
-          <small>{t(panels["notification-settings"][1])}</small>
-          <NotificationBadge />
-        </span>
-        <span className="settings-hero-art" aria-hidden="true">
-          <PlanArtwork id="notification" />
-        </span>
-      </button>
-      <h3>{t("ui.reminders")}</h3>
+      <section className="settings-banner program-banner-surface" aria-labelledby="settings-banner-title">
+        <div className="settings-banner-top">
+          <div className="settings-banner-copy">
+            <h2 id="settings-banner-title">{t(panels[""][0])}</h2>
+            <p>{t(panels[""][1])}</p>
+          </div>
+          <PlanArtwork id={panels[""][2]} className="settings-banner-art" />
+        </div>
+        <div className="settings-banner-actions">
+          <button
+            type="button"
+            className="secondary plan-panel-add"
+            data-settings-panel="notification-settings"
+            onClick={() => select("notification-settings")}
+          >
+            <svg aria-hidden="true"><use href="#i-bell" /></svg>
+            {t("ui.notifications")}
+          </button>
+          <button
+            type="button"
+            className="secondary plan-panel-add"
+            disabled={updating}
+            onClick={() => document.getElementById("update-app")?.click()}
+          >
+            <svg className={updating ? "is-spinning" : undefined} aria-hidden="true"><use href="#i-refresh" /></svg>
+            {t("ui.update")}
+          </button>
+          <button
+            type="button"
+            className="secondary plan-panel-add"
+            data-open-account
+          >
+            <svg aria-hidden="true"><use href="#i-user" /></svg>
+            {t("ui.account")}
+          </button>
+          <button
+            type="button"
+            className="secondary plan-panel-add"
+            lang={language === "fa" ? "en" : "fa"}
+            aria-label={t(
+              language === "fa"
+                ? "ui.switch-to-english"
+                : "ui.switch-to-persian",
+            )}
+            onClick={() =>
+              document
+                .querySelector<HTMLElement>(".header-tools [data-language-switch]")
+                ?.click()
+            }
+          >
+            <svg aria-hidden="true"><use href="#i-globe" /></svg>
+            {language === "fa" ? "English" : "فارسی"}
+          </button>
+        </div>
+        <p className="settings-update-status" role="status" hidden={!updateText}>
+          {updateText}
+        </p>
+      </section>
+      <h3>{t("ui.profile-and-appearance")}</h3>
+      <div className="settings-group">
+        {row("profile-settings", t("ui.gender-and-cycle-visibility"))}
+        {row(
+          "display-settings",
+          [
+            t(theme),
+            t(accentLabel(accentOf(state?.accent, cycleEnabled))),
+            t(calendar),
+            language === "fa" ? "فارسی" : "English",
+          ].join(" · "),
+        )}
+      </div>
+      <h3>{t("ui.reminders-and-care")}</h3>
       <div className="settings-group">
         {row(
           "water-settings",
@@ -250,19 +322,6 @@ function SettingsHome({
           linkId: "settings-open-cycle",
           hide: !cycleEnabled,
         })}
-      </div>
-      <h3>{t("ui.app-and-data")}</h3>
-      <div className="settings-group">
-        {row("profile-settings", t("ui.gender-and-cycle-visibility"))}
-        {row(
-          "display-settings",
-          [
-            t(theme),
-            t(accentLabel(accentOf(state?.accent, cycleEnabled))),
-            t(calendar),
-            language === "fa" ? "فارسی" : "English",
-          ].join(" · "),
-        )}
         <button
           type="button"
           className="settings-row"
@@ -281,7 +340,9 @@ function SettingsHome({
             <use href="#i-back" />
           </svg>
         </button>
-        {row("backup-settings", t("ui.create-or-restore-an-encrypted-backup"))}
+      </div>
+      <h3>{t("ui.account-and-data")}</h3>
+      <div className="settings-group">
         <button type="button" className="settings-row" data-open-account>
           <span className="settings-icon">
             <PlanArtwork id="control-mark" />
@@ -294,14 +355,19 @@ function SettingsHome({
             <use href="#i-back" />
           </svg>
         </button>
+        {row("backup-settings", t("ui.create-or-restore-an-encrypted-backup"))}
+        <button id="open-support" type="button" className="settings-row">
+          <span className="settings-icon">
+            <svg aria-hidden="true"><use href="#i-pen" /></svg>
+          </span>
+          <span>
+            {t("ui.report-an-issue-and-view-replies")}
+          </span>
+          <svg className="settings-chevron" aria-hidden="true">
+            <use href="#i-back" />
+          </svg>
+        </button>
       </div>
-      <button
-        id="open-support"
-        type="button"
-        className="secondary block-action"
-      >
-        {t("ui.report-an-issue-and-view-replies")}
-      </button>
     </div>
   );
 }
@@ -481,33 +547,36 @@ function SettingsDialog({
   return (
     <>
       <div className="sheet-header">
-        <span id="settings-heading-art" aria-hidden="true">
-          {artwork === "sleep" ? <SleepArt /> : <PlanArtwork id={artwork} />}
-        </span>
         <button
           type="button"
           id="settings-back"
           className="icon-button"
-          aria-label={t("ui.back-to-settings")}
-          hidden={!panel}
-          onClick={() => select("")}
+          aria-label={panel ? t("ui.back-to-settings") : t("ui.back")}
+          onClick={() => (panel ? select("") : dialog.close())}
         >
           <Icon name="back" />
         </button>
+        <span id="settings-heading-art" aria-hidden="true" hidden={!panel}>
+          {artwork === "sleep" ? <SleepArt /> : <PlanArtwork id={artwork} />}
+        </span>
         <div>
           <h2 id="settings-title" tabIndex={-1} ref={heading}>
-            {t(title)}
+            {panel ? t(title) : t("ui.medora")}
           </h2>
-          <p id="settings-subtitle">{t(subtitle)}</p>
+          <p id="settings-subtitle" hidden={!panel}>{t(subtitle)}</p>
         </div>
         <button
           className="icon-button"
           type="button"
           data-close="settings-dialog"
-          aria-label={t("ui.close")}
-          onClick={() => dialog.close()}
+          aria-label={t("ui.today")}
+          hidden={!panel}
+          onClick={() => {
+            dialog.close();
+            document.querySelector<HTMLElement>('#app-dock [data-destination="today"]')?.click();
+          }}
         >
-          <Icon name="close" />
+          <svg aria-hidden="true"><use href="#i-home" /></svg>
         </button>
       </div>
       <div

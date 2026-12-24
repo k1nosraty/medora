@@ -7,16 +7,36 @@ html[dir="ltr"] .medora #report-chart-previous svg { transform: scaleX(-1); }
 html[dir="ltr"] .medora #report-chart-next svg { transform: scaleX(1); }
 .medora .app-content { max-inline-size: 55rem; }
 .medora .app-content { box-sizing: border-box; }
-.medora .header-tools svg { inline-size: 1.18rem; block-size: 1.18rem; }
+.medora :is(.header-tools button, #screen-back, #settings-back, .settings-dialog .sheet-header > .icon-button) svg { inline-size: 1.5rem; block-size: 1.5rem; stroke-width: 1.95; }
 .medora .brand-mark { background: var(--action); color: var(--on-action); border-radius: .68rem; }
-.medora .header-tools button {
+.medora :is(.header-tools button, #screen-back, #settings-back, .settings-dialog .sheet-header > .icon-button):not([hidden]) {
   color: var(--action);
   border-radius: 50%;
-  border: 1px solid var(--glass-rim);
-  background: color-mix(in srgb, var(--glass) 72%, transparent);
-  box-shadow: inset 0 1px 0 var(--glass-glint), 0 .18rem .65rem var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur-lg);
-  backdrop-filter: var(--glass-blur-lg);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  transition: scale 140ms ease-out, background 140ms ease-out, box-shadow 140ms ease-out;
+}
+.medora :is(.header-tools button, #screen-back, #settings-back, .settings-dialog .sheet-header > .icon-button):is(:active, [data-pressing]) {
+  scale: .92;
+  background: color-mix(in srgb, var(--panel) 32%, transparent);
+  box-shadow:
+    inset 0 2px 6px color-mix(in srgb, var(--action) 20%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #fff 50%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+}
+.medora .header-tools :is(.language-switch, #open-account, #update-app:not([data-update-ready])) {
+  display: none;
 }
 .medora .header-tools .language-switch { display: inline-flex; gap: .28rem; padding-inline: .58rem; font: 750 .69rem system-ui, sans-serif; border-radius: var(--radius-pill); }
 .medora .header-tools .language-switch svg { inline-size: 1.02rem; block-size: 1.02rem; }
@@ -46,14 +66,26 @@ html[dir="ltr"] .medora #report-chart-next svg { transform: scaleX(1); }
   .medora #update-app:disabled svg { animation: none; }
 }
 
-.medora .app-bar { position: relative; z-index: 3; padding-block-start: env(safe-area-inset-top); }
+.medora .app-bar { position: relative; z-index: 10; opacity: 1; padding-block-start: env(safe-area-inset-top); }
 .medora .app-bar-inner { display: flex; flex-wrap: wrap; align-items: center; box-sizing: border-box; max-inline-size: 55rem;
   margin-inline: auto; min-block-size: 3.7rem; padding: .65rem max(1rem, env(safe-area-inset-right)) .25rem max(1rem, env(safe-area-inset-left));
   gap: .25rem clamp(.2rem, 2vw, .55rem); }
 .medora .header-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto;
   max-inline-size: 100%; gap: .25rem clamp(.2rem, 1vw, .55rem); }
 .wordmark { flex: 1 1 0; font-size: 1.2rem; font-weight: 850; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html { scroll-padding-block-end: max(5.75rem, env(safe-area-inset-bottom)); }
+html {
+  scroll-padding-block-end: max(5.75rem, env(safe-area-inset-bottom));
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+body.medora {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body.medora::-webkit-scrollbar {
+  display: none;
+}
 @media (max-width: 480px) {
   .medora .app-bar-inner {
     padding-left: max(.55rem, env(safe-area-inset-left));

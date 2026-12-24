@@ -57,6 +57,29 @@ export function TodayStory({
     };
   }, [host]);
 
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      host.style.setProperty("--story-progress", "0");
+      return;
+    }
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const p = Math.max(0, Math.min(1, window.scrollY / 190));
+      host.style.setProperty("--story-progress", p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [host]);
+
   return (
     <>
       <div className="story-copy">

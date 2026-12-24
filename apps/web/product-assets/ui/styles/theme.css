@@ -95,7 +95,8 @@
   --dock-clearance: calc(5.5rem + env(safe-area-inset-bottom));
   --mint: #dcf0bf;
   --mint-ink: #233d2c;
-  background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--action) 10%, transparent), transparent 34rem), var(--page);
+  --page-background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--action) 10%, transparent), transparent 34rem), var(--page);
+  background: var(--page-background);
   --page: #f4f3fa;
   --panel: #fcfbff;
   --calendar-neutral: #eeedf0;
@@ -136,7 +137,8 @@
     --category-sleep-ink: #ffdaa7;
     --category-sleep-fill: #493629;
     --category-sleep-bar: #db9f54;
-    background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
+    --page-background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
+  background: var(--page-background);
   }
 }
 .medora[data-theme="dark"] {
@@ -166,5 +168,6 @@
   --category-sleep-ink: #ffdaa7;
   --category-sleep-fill: #493629;
   --category-sleep-bar: #db9f54;
-  background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
+  --page-background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
+  background: var(--page-background);
 }

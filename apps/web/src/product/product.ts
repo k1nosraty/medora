@@ -83,7 +83,11 @@ update.addEventListener("click", async () => {
   try {
     if (
       (await refreshApp({
-        canReload: () => !isSaving() && !document.querySelector("dialog[open]"),
+        canReload: () =>
+          !isSaving() &&
+          !document.querySelector(
+            'dialog[open]:not(#settings-dialog[data-panel=""])',
+          ),
       })) === false
     ) {
       updateStatus.textContent = t("ui.medora-is-up-to-date");

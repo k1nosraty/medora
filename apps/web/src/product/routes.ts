@@ -41,6 +41,7 @@ export function installRoutes({
   const dock = root.ownerDocument.getElementById("app-dock")!;
   const heading = root.querySelector<HTMLElement>("#screen-title")!;
   const back = root.ownerDocument.querySelector<HTMLElement>("#screen-back")!;
+  const home = root.ownerDocument.querySelector<HTMLElement>("#screen-home");
   const brandTitle = root.ownerDocument.title;
   let current: Screen = "today";
 
@@ -89,6 +90,7 @@ export function installRoutes({
     heading.textContent = titles[current];
     root.ownerDocument.title = `${titles[current]} · ${brandTitle}`;
     back.hidden = current === "today" || current === "insights";
+    if (home) home.hidden = current === "today" || current === "insights";
     activate(current, previous, mode);
     if (focus) {
       window.scrollTo(0, 0);
