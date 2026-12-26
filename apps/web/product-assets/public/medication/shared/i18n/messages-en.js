@@ -667,7 +667,7 @@ export default {
   "ui.value-appointments": "{0} visits",
   "ui.1-routine": "1 routine",
   "ui.value-routines": "{0} routines",
-  "ui.still-pending": "Still pending",
+  "ui.still-pending": "Pending",
   "ui.up-next": "Up next",
   "ui.today-s-plan-is-complete": "Today's plan is complete",
   "ui.later-today": "Later today",

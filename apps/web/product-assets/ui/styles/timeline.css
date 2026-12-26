@@ -204,7 +204,7 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
   .day-focus-enter { animation: none; }
 }
 .medora #today-focus .day-card[data-featured] {
-  --day-art-width: clamp(5.65rem, 36%, 9rem);
+  --day-art-width: clamp(6.4rem, 41%, 9.6rem);
   --day-art-origin: 84%;
   --focus-button: color-mix(in srgb, var(--action) 18%, var(--day-fill));
   grid-template-columns: minmax(0, 1fr) var(--day-art-width);
@@ -213,10 +213,10 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
   padding: .7rem 1rem;
   border-radius: 1.45rem;
 }
-@media (max-width: 360px) {
-  .medora #today-focus .day-card[data-featured] {
-    --day-art-width: clamp(5.65rem, 34%, 9rem);
-  }
+.medora #today-focus .day-card-more > summary {
+  box-sizing: border-box;
+  inset-block-start: .15rem;
+  inset-inline-end: .55rem;
 }
 html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 .medora #today-focus .day-focus-media {
@@ -224,24 +224,32 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 6.4rem auto;
-  align-content: center;
+  grid-template-rows: minmax(0, 1fr);
   align-items: center;
   justify-items: center;
-  gap: .25rem;
+  padding-block-end: 1.6rem;
   min-inline-size: 0;
 }
 .medora #today-focus .day-focus-media .day-card-kind {
-  padding: .16rem .62rem;
+  position: absolute;
+  inset-block-end: .95rem;
+  inset-inline-end: 2.225rem;
+  transform: translateX(50%);
+  margin: 0;
+  padding: .22rem .72rem;
   border: 1px solid color-mix(in srgb, var(--day-ink) 22%, var(--glass-rim));
   border-radius: var(--radius-pill);
   background: linear-gradient(150deg, var(--glass-glint), transparent 80%),
     color-mix(in srgb, var(--panel) 52%, transparent);
   -webkit-backdrop-filter: var(--glass-blur-sm);
   backdrop-filter: var(--glass-blur-sm);
-  font-size: .74rem;
-  font-weight: 680;
-  line-height: 1.35;
+  font-size: .84rem;
+  font-weight: 720;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+html[dir="rtl"] .medora #today-focus .day-focus-media .day-card-kind {
+  transform: translateX(-50%);
 }
 .medora[data-finish="matte"] #today-focus .day-focus-media .day-card-kind { background: var(--panel); }
 .medora #today-focus .day-card-art {
@@ -276,6 +284,10 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   align-items: center;
   flex-wrap: wrap;
   gap: .18rem .38rem;
+  inline-size: 100%;
+  padding-block-end: .38rem;
+  margin-block-end: .12rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--day-paint) 18%, transparent);
   font-size: .75rem;
 }
 .medora #today-focus .day-card-time { font-size: 1rem; line-height: 1.2; }
@@ -287,14 +299,15 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 }
 .medora #today-focus .day-focus-copy {
   grid-area: 1 / 1;
-  align-self: center;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
   gap: .35rem;
 }
 .medora #today-focus .day-card-content {
-  gap: .36rem;
+  align-self: start;
+  gap: .32rem;
 }
 .medora #today-focus .day-card-title { font-size: clamp(1.15rem, 5.3vw, 1.65rem); line-height: 1.24; }
 .medora #today-focus :is(.day-card-summary, .day-card-details) { color: var(--day-copy); font-size: .87rem; }
@@ -303,7 +316,9 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .12rem;
+  gap: .35rem;
+  margin-block-start: auto;
+  padding-block-start: .2rem;
 }
 .medora #today-focus .day-card-actions > button.secondary {
   position: relative;
@@ -320,7 +335,8 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   border-color: color-mix(in srgb, var(--day-paint, var(--day-ink)) 30%, var(--outline));
 }
 .medora #today-focus .day-card-actions > button.care-record-action {
-  padding-inline: .6rem;
+  min-inline-size: 7.4rem;
+  padding-inline: 1rem;
 }
 .medora[data-finish="matte"] #today-focus .day-card-actions > .care-record-action {
   color: color-mix(in srgb, var(--action) 76%, var(--day-ink));

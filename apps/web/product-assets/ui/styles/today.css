@@ -239,7 +239,7 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   margin: 0 auto .35rem;
 }
 .medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #today-focus .day-card[data-featured] {
-  min-block-size: 7.2rem;
+  min-block-size: 10.75rem;
   padding: .7rem .9rem;
 }
 .medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #day-focus-navigation:not([hidden]) {
