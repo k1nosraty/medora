@@ -236,9 +236,9 @@ html[dir="rtl"] .day-card { --day-art-origin: 88%; }
 }
 .medora .day-card[data-featured] .day-card-art { grid-row: 1 / span 2; }
 .medora .day-card[data-featured] .day-card-title {
-  font-size: clamp(1.12rem, 4.3vw, 1.46rem);
-  font-weight: 840;
-  letter-spacing: -.015em;
+  font-size: clamp(1.06rem, 4vw, 1.28rem);
+  font-weight: 760;
+  letter-spacing: -.01em;
 }
 .medora .day-card[data-featured] > .day-card-actions {
   grid-area: 2 / 2;

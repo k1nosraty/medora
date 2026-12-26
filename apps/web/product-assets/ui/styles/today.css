@@ -221,6 +221,102 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
 body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) .daily-sheet {
   padding-block-start: var(--today-top-h, 18rem);
 }
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) .daily-main {
+  display: contents;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #today-timeline-react > div:not(.daily-main) {
+  inline-size: var(--today-rail-width);
+  margin-inline: auto;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #today-focus {
+  order: -3;
+  inline-size: var(--today-rail-width);
+  margin: 0 auto .35rem;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #today-focus .day-card[data-featured] {
+  min-block-size: 7.2rem;
+  padding: .7rem .9rem;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #day-focus-navigation:not([hidden]) {
+  order: -3;
+  inline-size: var(--today-rail-width);
+  block-size: 1.25rem;
+  min-block-size: 0;
+  align-items: center;
+  margin: -.15rem auto .25rem;
+  padding-block: 0;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #day-focus-navigation:not([hidden]) button {
+  min-block-size: 1.25rem;
+  block-size: 1.25rem;
+  padding-block: 0;
+}
+.medora .day-focus-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .06rem .45rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--action) 10%, var(--panel));
+  color: var(--action);
+  font-size: .72rem;
+  font-weight: 700;
+}
+.medora .day-focus-step {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.35rem;
+  min-block-size: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: .95rem;
+  line-height: 1;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) .daily-heading {
+  order: -2;
+  inline-size: var(--today-rail-width);
+  margin: 0 auto .7rem;
+  display: flex;
+  justify-content: center;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) .daily-heading #day-title {
+  display: none;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) .daily-heading #today-count:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 1.45rem;
+  padding: .08rem .65rem;
+  font-size: .72rem;
+  font-weight: 660;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(var(--day-progress-direction, to right),
+    color-mix(in srgb, var(--action) 20%, transparent) var(--day-progress, 0%),
+    color-mix(in srgb, var(--outline) 42%, transparent) var(--day-progress, 0%));
+  color: var(--muted);
+  box-shadow: none;
+  text-align: center;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #today-water {
+  order: -1;
+  margin: 0 auto .7rem;
+}
+.medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #today-programs {
+  order: -1;
+  margin-block: 0 .7rem;
+}
 #today-dates:empty { display: none; }
 .medora :is(.day-controls, .calendar-card, #date-picker) {
   --calendar-surface: color-mix(in srgb, var(--action) 3%, var(--calendar-neutral));

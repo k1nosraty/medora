@@ -631,6 +631,38 @@ function navigateDots(
 }
 
 function FocusDots(props: FocusDotsProps) {
+  if (props.options.length > 3) {
+    const { options, index, select } = props;
+    const prev = (index - 1 + options.length) % options.length;
+    const next = (index + 1) % options.length;
+    return (
+      <div className="day-focus-counter">
+        <button
+          type="button"
+          className="day-focus-step"
+          aria-label={options[prev]?.text}
+          onClick={() => select(prev)}
+        >
+          ‹
+        </button>
+        <span>
+          {t(
+            "ui.value-of-value",
+            localDigits(index + 1),
+            localDigits(options.length),
+          )}
+        </span>
+        <button
+          type="button"
+          className="day-focus-step"
+          aria-label={options[next]?.text}
+          onClick={() => select(next)}
+        >
+          ›
+        </button>
+      </div>
+    );
+  }
   return props.options.map(({ key, text }, option) => (
     <button
       key={key}

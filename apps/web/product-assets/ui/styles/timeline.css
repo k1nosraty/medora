@@ -180,14 +180,14 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
 }
 .day-focus-dot::before {
   content: "";
-  inline-size: .4rem;
-  block-size: .4rem;
+  inline-size: .42rem;
+  block-size: .42rem;
   border-radius: 50%;
   background: color-mix(in srgb, var(--action) 25%, var(--outline));
-  transition: inline-size 160ms ease, background-color 160ms ease;
+  transition: transform 160ms ease, background-color 160ms ease;
 }
 .day-focus-dot[aria-pressed="true"]::before {
-  inline-size: 1rem;
+  transform: scale(1.28);
   background: var(--action);
 }
 @media (prefers-reduced-motion: reduce) {
