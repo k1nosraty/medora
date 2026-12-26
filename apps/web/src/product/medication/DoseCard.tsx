@@ -363,6 +363,7 @@ export function DoseContents({
       {focusStatus ? (
         <div className="day-focus-context">
           {clock}
+          {category}
           <span className="day-focus-status">{focusStatus}</span>
         </div>
       ) : (
@@ -427,7 +428,6 @@ export function DoseContents({
     <>
       <div className="day-focus-media">
         {art}
-        {category}
       </div>
       <div className="day-focus-copy">
         {content}

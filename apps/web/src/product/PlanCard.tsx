@@ -181,6 +181,7 @@ export function PlanDayCard({
       {focusStatus ? (
         <div className="day-focus-context">
           {time && clock}
+          {kind}
           <span className="day-focus-status">{focusStatus}</span>
         </div>
       ) : (
@@ -203,7 +204,6 @@ export function PlanDayCard({
     <>
       <div className="day-focus-media">
         {image}
-        {kind}
       </div>
       <div className="day-focus-copy">
         {copy}

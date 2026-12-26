@@ -228,28 +228,22 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   grid-template-rows: minmax(0, 1fr);
   align-items: center;
   justify-items: center;
-  padding-block-end: 1.6rem;
   min-inline-size: 0;
 }
-.medora #today-focus .day-focus-media .day-card-kind {
-  position: absolute;
-  inset-block-end: .25rem;
-  inset-inline: 0;
-  inline-size: max-content;
-  margin: 0 auto;
-  padding: .16rem .62rem;
-  border: 1px solid color-mix(in srgb, var(--day-ink) 22%, var(--glass-rim));
+.medora #today-focus .day-focus-context :is(.day-card-kind, .day-focus-status) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: .14rem .5rem;
+  border: 1px solid color-mix(in srgb, var(--day-ink) 16%, var(--glass-rim));
   border-radius: var(--radius-pill);
-  background: linear-gradient(150deg, var(--glass-glint), transparent 80%),
-    color-mix(in srgb, var(--panel) 52%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur-sm);
-  backdrop-filter: var(--glass-blur-sm);
+  background: color-mix(in srgb, var(--panel) 54%, transparent);
   font-size: .74rem;
-  font-weight: 680;
+  font-weight: 720;
   line-height: 1.35;
   white-space: nowrap;
 }
-.medora[data-finish="matte"] #today-focus .day-focus-media .day-card-kind { background: var(--panel); }
+.medora[data-finish="matte"] #today-focus .day-focus-context :is(.day-card-kind, .day-focus-status) { background: var(--panel); }
 .medora #today-focus .day-card-art {
   position: relative;
   isolation: isolate;
@@ -289,12 +283,6 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   font-size: .75rem;
 }
 .medora #today-focus .day-card-time { font-size: 1rem; line-height: 1.2; }
-.medora #today-focus .day-focus-status {
-  padding: .12rem .43rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--panel) 54%, transparent);
-  font-weight: 740;
-}
 .medora #today-focus .day-focus-copy {
   grid-area: 1 / 1;
   align-self: stretch;
