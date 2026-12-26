@@ -123,7 +123,7 @@ export function AccountSync({
       <div className="account-sync-heading">
         <h3 id="account-sync-title">{t("ui.sync-records")}</h3>
         <span id="account-sync-badge" data-enabled={String(view.enabled)}>
-          {t(view.enabled ? "روشن" : "فقط روی دستگاه")}
+          {t(view.enabled ? "ui.light" : "ui.on-this-device-only")}
         </span>
       </div>
       <p className="quiet">
@@ -142,7 +142,7 @@ export function AccountSync({
           )
         }
       >
-        {t(view.enabled ? "همگام‌سازی اکنون" : "فعال‌کردن همگام‌سازی سوابق")}
+        {t(view.enabled ? "ui.sync-now" : "ui.enable-record-sync")}
       </button>
       <button
         id="account-sync-disable"

@@ -192,6 +192,10 @@ export function installMedication({
           dose.day,
         ),
       failure,
+      edit:
+        !getFamilyView() && medicine
+          ? () => openEditor(medicine)
+          : undefined,
     };
   }
   function todayDose(

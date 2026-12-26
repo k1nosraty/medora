@@ -3,21 +3,21 @@ import { t } from "../../../product-assets/public/medication/shared/i18n/locale.
 import { Icon } from "../PlanCard";
 
 export const familyErrors: Record<string, string> = {
-  sign_in: "برای همکاری خانوادگی وارد حساب شوید.",
-  offline: "برای دیدن سوابق خانواده به اینترنت وصل شوید.",
-  expired: "این دعوت دیگر معتبر نیست.",
-  forbidden: "این دسترسی فعال نیست.",
-  missing: "این مورد دیگر در دسترس نیست.",
-  already_recorded: "این نوبت قبلاً ثبت شده است.",
-  conflict: "برای این ایمیل قبلاً دعوت فرستاده شده است.",
-  care_too_large: "حجم سوابق از ظرفیت همگام‌سازی بیشتر است.",
-  sync_required: "صاحب برنامه باید اول همگام‌سازی حساب را فعال کند.",
-  limit: "سقف گروه یا دعوت‌ها پر شده است.",
-  invalid: "اطلاعات واردشده را بررسی کنید.",
+  sign_in: "ui.sign-in-to-use-family-sharing",
+  offline: "ui.connect-to-see-family-records",
+  expired: "ui.this-invitation-is-no-longer-valid",
+  forbidden: "ui.you-no-longer-have-access",
+  missing: "ui.this-item-is-no-longer-available",
+  already_recorded: "ui.this-entry-has-already-been-recorded",
+  conflict: "ui.this-email-has-already-been-invited",
+  care_too_large: "ui.the-records-exceed-the-sync-storage-limit",
+  sync_required: "ui.the-schedule-owner-must-enable-account-sync-firs",
+  limit: "ui.the-group-or-invitation-limit-has-been-reached",
+  invalid: "ui.check-the-information-you-entered",
 };
 export const familyUnavailable =
-  "ارتباط با خانواده برقرار نشد. دوباره تلاش کنید.";
-export const familySaveFailure = "ذخیره انجام نشد. دوباره تلاش کنید.";
+  "ui.could-not-connect-to-family-sharing-try-again";
+export const familySaveFailure = "ui.could-not-save-try-again";
 export const inviteHash = /^#family-invite=([a-f0-9-]{36})$/;
 export const groupPreference = "medora-family-active-group";
 export const familyReason = (value: unknown) =>

@@ -38,7 +38,7 @@ export const categoryGroups: {
     ],
   },
   {
-    label: t("دندان و خدمات درمانی"),
+    label: t("ui.dental-and-therapy-services"),
     options: [
       ["dental", t("ui.dental")],
       ["orthodontics", t("ui.orthodontics")],
@@ -54,7 +54,7 @@ export const categoryGroups: {
     ],
   },
   {
-    label: t("آزمایش، تصویربرداری و سایر خدمات"),
+    label: t("ui.testing-imaging-and-other-services"),
     options: [
       ["lab", t("ui.laboratory")],
       ["imaging", t("ui.imaging")],

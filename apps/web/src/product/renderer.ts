@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 
 class FeatureErrorBoundary extends Component<
-  { children: ReactNode },
+  { host: HTMLElement; children?: ReactNode },
   { hasError: boolean }
 > {
   override state = { hasError: false };
@@ -15,19 +15,41 @@ class FeatureErrorBoundary extends Component<
   }
   override render() {
     if (this.state.hasError) {
+      const english = document.documentElement.lang === "en";
+      const dialog =
+        this.props.host instanceof HTMLDialogElement
+          ? this.props.host
+          : this.props.host.closest("dialog");
       return createElement(
         "div",
-        { role: "alert", className: "quiet", style: { padding: "0.75rem" } },
+        { role: "alert", className: "ui-boundary-card" },
         createElement(
-          "button",
-          {
-            type: "button",
-            className: "secondary",
-            onClick: () => this.setState({ hasError: false }),
-          },
-          document.documentElement.lang === "en"
-            ? "Something went wrong. Tap to retry."
-            : "خطایی رخ داد. برای تلاش دوباره بزنید.",
+          "p",
+          { className: "ui-boundary-title" },
+          english ? "Something went wrong." : "مشکلی در نمایش این بخش پیش آمد.",
+        ),
+        createElement(
+          "div",
+          { className: "ui-boundary-actions" },
+          createElement(
+            "button",
+            {
+              type: "button",
+              className: "primary-action",
+              onClick: () => this.setState({ hasError: false }),
+            },
+            english ? "Try again" : "تلاش دوباره",
+          ),
+          dialog &&
+            createElement(
+              "button",
+              {
+                type: "button",
+                className: "secondary",
+                onClick: () => dialog.close(),
+              },
+              english ? "Close" : "بستن و بازگشت",
+            ),
         ),
       );
     }
@@ -39,7 +61,9 @@ const roots = new WeakMap<HTMLElement, Root>();
 export function paintFeature(host: HTMLElement, view: ReactNode) {
   const root = roots.get(host) ?? createRoot(host);
   roots.set(host, root);
-  flushSync(() => root.render(createElement(FeatureErrorBoundary, null, view)));
+  flushSync(() =>
+    root.render(createElement(FeatureErrorBoundary, { host }, view)),
+  );
 }
 
 export function clearFeature(host: HTMLElement) {

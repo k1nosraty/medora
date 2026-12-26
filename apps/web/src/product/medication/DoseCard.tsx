@@ -52,6 +52,7 @@ export interface DoseCardProps {
   snoozeMinutes: number;
   save(status: DoseStatus, amount: number | null): Promise<boolean>;
   failure(): string;
+  edit?: (() => void) | undefined;
 }
 
 export function DoseContents({
@@ -64,6 +65,7 @@ export function DoseContents({
   snoozeMinutes,
   save,
   failure,
+  edit,
 }: DoseCardProps) {
   const [error, setError] = useState("");
   const [amount, setAmount] = useState(() =>
@@ -273,6 +275,18 @@ export function DoseContents({
             }}
           >
             {t("ui.undo-log")}
+          </button>
+        )}
+        {!view && medicine && edit && (
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => {
+              closeOptions();
+              edit();
+            }}
+          >
+            {t("ui.edit-medicine")}
           </button>
         )}
       </div>

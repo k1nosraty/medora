@@ -98,14 +98,14 @@ function ExportForm({
     setDownload(undefined);
     const secret = password.current?.value ?? "";
     if (secret !== repeated.current?.value) {
-      feedback("رمز فایل و تکرارش یکسان نیستند.", "error");
+      feedback("ui.the-backup-passwords-don-t-match", "error");
       return;
     }
     const attempt = ++generation.current;
     const current = () => active.current && attempt === generation.current;
     lock.current = true;
     setBusy(true);
-    feedback("در حال ساخت فایل رمزدار…", "busy");
+    feedback("ui.encrypting-your-backup", "busy");
     try {
       const bytes = await exportBackup(
         secret,
@@ -124,7 +124,7 @@ function ExportForm({
         ),
         name: `medora-web-${isoDay(day)}.medora`,
       });
-      feedback("فایل رمزدار آمادهٔ دانلود است.", "success");
+      feedback("ui.your-encrypted-backup-is-ready-to-download", "success");
     } catch (problem) {
       if (current()) {
         const reason = problem instanceof Error ? problem.message : "";
@@ -132,10 +132,10 @@ function ExportForm({
           reason === "restore_recovery_missing"
             ? "ui.restore-recovery-missing"
             : reason === "backup_too_large"
-              ? "حجم فایل از ۱۶ مگابایت بیشتر است."
+              ? "ui.the-backup-exceeds-16-mb"
               : reason === "backup_password"
-                ? "برای رمز فایل حداقل ۱۵ نویسه وارد کن."
-                : "ساخت پشتیبان انجام نشد. دوباره تلاش کنید.",
+                ? "ui.use-at-least-15-characters-for-the-file-password"
+                : "ui.could-not-create-the-backup-try-again",
           "error",
         );
       }

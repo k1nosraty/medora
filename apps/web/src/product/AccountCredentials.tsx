@@ -374,7 +374,7 @@ function PasswordField({
         aria-pressed={revealed}
         onClick={() => setRevealed(!revealed)}
       >
-        {t(revealed ? "پنهان کردن" : "ui.show")}
+        {t(revealed ? "ui.hide" : "ui.show")}
       </button>
     </div>
   );

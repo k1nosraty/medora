@@ -267,10 +267,10 @@ export function GroupForm({
       <GroupBanner
         name={name.trim() || group?.name || t("ui.new-group")}
         icon={icon}
-        caption="پیش‌نمایش"
+        caption="ui.preview"
       />
       <label>
-        {t("نام گروه")}
+        {t("ui.group-name")}
         <input
           name="name"
           dir="auto"
@@ -330,7 +330,7 @@ export function GroupForm({
         </>
       )}
       <button className="block-action" type="submit">
-        {t(group ? "ذخیرهٔ تغییرات" : "ساخت گروه")}
+        {t(group ? "ui.save-changes" : "ui.create-group")}
       </button>
     </FamilyForm>
   );
@@ -478,15 +478,15 @@ export function InvitationLink({
             }
           }}
         >
-          {t("کپی لینک دعوت")}
+          {t("ui.copy-invitation-link")}
         </FamilyAction>
         <FamilyAction run={run} work={removed}>
-          {t("لغو دعوت")}
+          {t("ui.cancel-invitation")}
         </FamilyAction>
       </div>
       {url && (
         <label>
-          {t("لینک دعوت")}
+          {t("ui.invitation-link")}
           <input type="url" name="link" value={url} readOnly ref={field} />
         </label>
       )}
@@ -506,24 +506,24 @@ export function ProfileFacts({
   });
   const age = ageAt(profile.birthDate, new Date());
   const genders: Record<string, string> = {
-    female: "خانم",
-    male: "آقا",
-    undisclosed: "ترجیح می‌دهم نگویم",
+    female: "ui.woman",
+    male: "ui.man",
+    undisclosed: "ui.prefer-not-to-say",
   };
   const gender = profile.gender ? genders[profile.gender] : undefined;
   const facts = [
     [
-      "نام و نام خانوادگی",
+      "ui.full-name",
       [profile.firstName, profile.lastName].filter(Boolean).join(" "),
     ],
     [
-      "تاریخ تولد",
+      "ui.date-of-birth",
       profile.birthDate && date.format(new Date(profile.birthDate + "T00:00Z")),
     ],
     ["سن", age !== null && t("ui.value-years-old", number(age))],
-    ["قد", profile.heightCm && number(profile.heightCm) + " " + t("ui.cm")],
-    ["وزن", profile.weightKg && number(profile.weightKg) + " " + t("ui.kg")],
-    ["جنسیت", gender && t(gender)],
+    ["ui.health-kind-height", profile.heightCm && number(profile.heightCm) + " " + t("ui.cm")],
+    ["ui.health-kind-weight", profile.weightKg && number(profile.weightKg) + " " + t("ui.kg")],
+    ["ui.gender", gender && t(gender)],
   ].filter(([, value]) => Boolean(value));
   return facts.length ? (
     <dl className="family-facts">
@@ -603,7 +603,7 @@ export function FamilyContext({
             {group?.name ?? t("ui.care-groups")}
           </strong>
           <small id="family-group-caption">
-            {t(group ? "گروه فعال" : "گروه‌ها و اعضا")}
+            {t(group ? "ui.active-group" : "ui.groups-and-members")}
           </small>
         </span>
         <span

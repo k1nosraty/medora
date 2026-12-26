@@ -218,8 +218,8 @@ export function installAppointments(options: VisitOptions) {
             <p className="badge">
               {t(
                 local.instant > Date.now()
-                  ? "برنامه‌ریزی‌شده"
-                  : "بدون ثبت حضور",
+                  ? "ui.scheduled"
+                  : "ui.attendance-not-logged",
               )}
             </p>
           )
@@ -257,7 +257,7 @@ export function installAppointments(options: VisitOptions) {
                   })
                 }
               >
-                {t("ثبت حضور")}
+                {t("ui.mark-attended")}
               </CareActionButton>
             )}
           </>
@@ -271,7 +271,7 @@ export function installAppointments(options: VisitOptions) {
           pressed={Boolean(visit.completed)}
           onClick={() => attend(visit)}
         >
-          {visit.completed ? t("ui.undo-attendance") : t("حضور یافتم")}
+          {visit.completed ? t("ui.undo-attendance") : t("ui.i-attended")}
         </CareActionButton>
       );
       const menu = (

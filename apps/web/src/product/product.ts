@@ -336,7 +336,7 @@ function openAccount() {
   return accountDialog
     .then((open) => open())
     .catch(() => {
-      showFeedback($("status"), t("ورود فعلاً در دسترس نیست."), "error");
+      showFeedback($("status"), t("ui.sign-in-is-temporarily-unavailable"), "error");
     });
 }
 for (const control of document.querySelectorAll("[data-open-account]")) {

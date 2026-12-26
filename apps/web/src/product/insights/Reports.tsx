@@ -399,9 +399,9 @@ export function Reports({
               rows={
                 waterDays
                   ? [
-                      ["کل آب (میلی‌لیتر)", number(total)],
+                      ["ui.total-water-ml", number(total)],
                       [
-                        "روزهای دارای ثبت",
+                        "ui.days-logged",
                         t(
                           "ui.value-of-value",
                           number(waterDays),
@@ -409,7 +409,7 @@ export function Reports({
                         ),
                       ],
                       [
-                        "روزهای رسیدن به هدف",
+                        "ui.days-at-goal",
                         number(range.filter((amount) => amount >= goal).length),
                         "done",
                       ],
@@ -439,9 +439,9 @@ export function Reports({
           rows={
             doses
               ? [
-                  ["مصرف‌شده", number(dose.taken), "done"],
-                  ["مصرف‌نشده", number(dose.skipped), "partial"],
-                  ["بدون ثبت", number(dose.unrecorded)],
+                  ["ui.taken-2", number(dose.taken), "done"],
+                  ["ui.skipped-2", number(dose.skipped), "partial"],
+                  ["ui.sleep-no-record", number(dose.unrecorded)],
                 ]
               : []
           }
@@ -468,9 +468,9 @@ export function Reports({
           rows={
             routines
               ? [
-                  ["انجام‌شده", number(routine.completed), "done"],
-                  ["نیمه‌تمام", number(routine.partial), "partial"],
-                  ["بدون ثبت", number(routine.unrecorded)],
+                  ["ui.completed", number(routine.completed), "done"],
+                  ["ui.in-progress", number(routine.partial), "partial"],
+                  ["ui.sleep-no-record", number(routine.unrecorded)],
                 ]
               : []
           }
@@ -483,7 +483,7 @@ export function Reports({
           title={t("ui.visits")}
           art="visit-main"
           caption={t(
-            hasVisits ? "قرار با حضور ثبت‌شده" : "در این بازه قراری ندارید.",
+            hasVisits ? "ui.appointments-marked-attended" : "ui.no-appointments-in-this-period",
           )}
           destination="appointments"
           hidden={!has("visits")}
@@ -491,9 +491,9 @@ export function Reports({
           rows={
             hasVisits
               ? [
-                  ["بدون ثبت حضور", number(visits.unrecorded)],
-                  ["پیش رو", number(visits.upcoming)],
-                  ["لغوشده", number(visits.cancelled), "partial"],
+                  ["ui.attendance-not-logged", number(visits.unrecorded)],
+                  ["ui.upcoming-2", number(visits.upcoming)],
+                  ["ui.cancelled", number(visits.cancelled), "partial"],
                 ]
               : []
           }
@@ -565,13 +565,13 @@ export function Reports({
             rows={
               cycles?.days
                 ? [
-                    ["شروع‌های ثبت‌شده", number(cycles.starts)],
-                    ["روزهای ثبت‌شدهٔ پریود", number(cycles.days)],
+                    ["ui.starts-logged", number(cycles.starts)],
+                    ["ui.period-days-logged", number(cycles.days)],
                     ...(cycles.latestStart === null
                       ? []
                       : [
                           [
-                            "آخرین شروع در این بازه",
+                            "ui.latest-start-in-this-period",
                             dates.formatDay(cycles.latestStart),
                           ] as StatsRow,
                         ]),

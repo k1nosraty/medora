@@ -242,7 +242,7 @@ export function installFamilyDialog({
 
   function showHome() {
     page(
-      "گروه‌ها و اعضا",
+      "ui.groups-and-members",
       <FamilyHome
         groups={overview?.groups ?? []}
         selected={groupInView()}
@@ -279,7 +279,7 @@ export function installFamilyDialog({
   }
 
   const showInbox = () =>
-    page("دعوت‌های دریافتی", invitations(showInbox), showHome);
+    page("ui.received-invitations", invitations(showInbox), showHome);
   function openInbox() {
     if (!dialog.open) dialog.showModal();
     showInbox();
@@ -293,7 +293,7 @@ export function installFamilyDialog({
   function groupEditor(group?: Group) {
     let created: string | undefined;
     page(
-      group ? "ویرایش گروه" : "ساخت گروه",
+      group ? "ui.edit-group" : "ui.create-group",
       <GroupForm
         group={group}
         run={run}
@@ -311,7 +311,7 @@ export function installFamilyDialog({
             if (active(request))
               await refresh(group.id, (updated) => {
                 showGroup(updated);
-                message("تغییرات گروه ذخیره شد.");
+                message("ui.group-changes-saved");
               });
           } else {
             created ??= (await familyRequest("create", { name, icon })).group;
@@ -325,9 +325,9 @@ export function installFamilyDialog({
 
   function afterCreate(group: Group) {
     page(
-      "گروه ساخته شد",
+      "ui.group-created",
       <>
-        <GroupBanner name={group.name} icon={group.icon} caption="گروه فعال" />
+        <GroupBanner name={group.name} icon={group.icon} caption="ui.active-group" />
         <p className="quiet">{t("ui.invite-people-by-email")}</p>
         <button
           type="button"
@@ -352,9 +352,9 @@ export function installFamilyDialog({
     const members = group.members.filter((member) => !member.self);
     const received = members.filter((member) => member.received);
     page(
-      "مدیریت گروه",
+      "ui.manage-group",
       <>
-        <GroupBanner name={group.name} icon={group.icon} caption="اعضای گروه" />
+        <GroupBanner name={group.name} icon={group.icon} caption="ui.group-members" />
         <div className="family-group-links">
           {group.manager && (
             <>
@@ -378,7 +378,7 @@ export function installFamilyDialog({
           )}
           <FamilyAction run={run} work={() => refresh(group.id, showGroup)}>
             <Icon name="refresh" />
-            {t("تازه‌کردن دسترسی‌ها")}
+            {t("ui.refresh-permissions")}
           </FamilyAction>
           {group.manager && (
             <button
@@ -401,7 +401,7 @@ export function installFamilyDialog({
                 {t("ui.share-with-all-current-members")}
               </button>
             )}
-            <FamilySection title="سوابقی که می‌بینم">
+            <FamilySection title="ui.records-shared-with-me">
               {received.length ? (
                 received.map((member) => (
                   <article className="family-card" key={member.id}>
@@ -411,7 +411,7 @@ export function installFamilyDialog({
                       run={run}
                       work={() => showCare(group, member)}
                     >
-                      {t("دیدن برنامه")}
+                      {t("ui.view-schedule")}
                     </FamilyAction>
                   </article>
                 ))
@@ -421,7 +421,7 @@ export function installFamilyDialog({
                 </p>
               )}
             </FamilySection>
-            <FamilySection title="چه کسانی سوابقم را می‌بینند؟">
+            <FamilySection title="ui.who-can-see-my-records">
               {members.map((member) => (
                 <article className="family-card" key={member.id}>
                   <h4>{member.label}</h4>
@@ -436,7 +436,7 @@ export function installFamilyDialog({
                       className="secondary"
                       onClick={() => editGrant(group, member)}
                     >
-                      {t(member.given ? "مدیریت دسترسی" : "اعطای دسترسی")}
+                      {t(member.given ? "ui.manage-access" : "ui.grant-access")}
                     </button>
                     {member.given && (
                       <button
@@ -464,9 +464,9 @@ export function installFamilyDialog({
     const back = () => showGroup(group);
     let removed = false;
     page(
-      "حذف گروه",
+      "ui.delete-group",
       <>
-        <GroupBanner name={group.name} icon={group.icon} caption="حذف گروه" />
+        <GroupBanner name={group.name} icon={group.icon} caption="ui.delete-group" />
         <p>
           {t("ui.deleting-this-group-removes-its-invitations-and-shared-pe")}
         </p>
@@ -493,11 +493,11 @@ export function installFamilyDialog({
             await refreshGroup();
             if (active(request)) {
               showHome();
-              message("گروه حذف شد.");
+              message("ui.group-deleted");
             }
           }}
         >
-          {t("حذف گروه")}
+          {t("ui.delete-group")}
         </FamilyAction>
       </>,
       back,
@@ -514,7 +514,7 @@ export function installFamilyDialog({
       }
     };
     page(
-      "دعوت به گروه",
+      "ui.group-invitation",
       <>
         <FamilyForm
           className="family-content family-compose sheet-form"
@@ -531,15 +531,15 @@ export function installFamilyDialog({
             update(
               request,
               delivered
-                ? "دعوت با ایمیل فرستاده شد."
-                : "دعوت ثبت شد. برای فرستادن، لینک دعوت را کپی کنید.",
+                ? "ui.invitation-sent-by-email"
+                : "ui.invitation-created-copy-the-link-to-share-it",
             );
           }}
         >
           <GroupBanner
             name={group.name}
             icon={group.icon}
-            caption="دعوت به گروه"
+            caption="ui.group-invitation"
           />
           <label>
             {t("ui.email")}
@@ -554,16 +554,16 @@ export function installFamilyDialog({
             />
           </label>
           <button type="submit" className="block-action">
-            {t("ارسال دعوت")}
+            {t("ui.send-invitation")}
           </button>
         </FamilyForm>
-        <FamilySection title="دعوت‌های در انتظار">
+        <FamilySection title="ui.pending-invitations">
           {group.pending.map((item) => (
             <InvitationLink
               key={item.id}
               item={item}
               run={run}
-              copied={() => message("لینک دعوت کپی شد.")}
+              copied={() => message("ui.invitation-link-copied")}
               removed={async () => {
                 const request = generation;
                 await familyRequest("cancel", { invite: item.id });
@@ -580,7 +580,7 @@ export function installFamilyDialog({
 
   function reviewInvite(item: Invitation, back: () => void) {
     page(
-      "دعوت به گروه",
+      "ui.group-invitation",
       <>
         <FamilyHero
           title={item.name}
@@ -596,11 +596,11 @@ export function installFamilyDialog({
             });
             if (active(request) && (await refresh(group)))
               message(
-                "عضویت پذیرفته شد. اکنون می‌توانید دسترسی‌ها را انتخاب کنید.",
+                "ui.invitation-accepted-you-can-now-choose-what-to-s",
               );
           }}
         >
-          {t("پذیرش عضویت")}
+          {t("ui.accept-invitation")}
         </FamilyAction>
         <FamilyAction
           run={run}
@@ -610,7 +610,7 @@ export function installFamilyDialog({
             if (active(request)) await refresh();
           }}
         >
-          {t("رد دعوت")}
+          {t("ui.decline-invitation")}
         </FamilyAction>
         <p className="quiet">
           {t("ui.you-choose-whether-to-share-your-records")}
@@ -622,7 +622,7 @@ export function installFamilyDialog({
 
   function editGrant(group: Group, member?: Member) {
     page(
-      "دسترسی به سوابق من",
+      "ui.access-to-my-records",
       <GrantForm
         member={member}
         run={run}
@@ -643,8 +643,8 @@ export function installFamilyDialog({
           if (active(request) && (await refresh(group.id, showGroup)))
             message(
               getState()?.accountCare?.enabled
-                ? "دسترسی ذخیره شد."
-                : "دسترسی ذخیره شد. برای دیدن سوابق این دستگاه، همگام‌سازی حساب را فعال کنید.",
+                ? "ui.permissions-saved"
+                : "ui.permissions-saved-enable-account-sync-to-share-r",
             );
         }}
       />,
@@ -655,7 +655,7 @@ export function installFamilyDialog({
   function confirmRevoke(group: Group, member: Member) {
     const back = () => showGroup(group);
     page(
-      "قطع دسترسی",
+      "ui.revoke-access",
       <>
         <FamilyHero
           title={t("ui.revoke-access-for-value", member.label)}
@@ -680,10 +680,10 @@ export function installFamilyDialog({
               target: member.id,
             });
             if (active(request) && (await refresh(group.id, showGroup)))
-              message("دسترسی قطع شد.");
+              message("ui.access-revoked");
           }}
         >
-          {t("قطع دسترسی")}
+          {t("ui.revoke-access")}
         </FamilyAction>
       </>,
       back,
@@ -747,7 +747,7 @@ export function installFamilyDialog({
         if (!sameOwner(current, group.id, member.id) || !current.has("profile"))
           return;
         openPage(
-          "پروفایل",
+          "ui.profile",
           <>
             <FamilyHero title={current.name} subtitle={group.name} />
             <ProfileFacts profile={data.records.profile ?? {}} />
@@ -762,7 +762,7 @@ export function installFamilyDialog({
 
   async function showCare(group: Group, member: Member) {
     const request = generation;
-    message("در حال ارتباط…");
+    message("ui.connecting");
     const data = await readFamilyView({
       group: group.id,
       target: member.id,
@@ -800,7 +800,7 @@ export function installFamilyDialog({
         id,
         ...values,
       });
-      await saved("ثبت انجام شد.", view);
+      await saved("ui.entry-saved", view);
     }
     if (details.kind === "medicine") {
       const request = generation + 1;
@@ -844,7 +844,7 @@ export function installFamilyDialog({
         </p>
         {routine?.mode === "quantity" && (
           <label>
-            {t("مقدار انجام‌شده")}
+            {t("ui.amount-completed")}
             <input
               type="number"
               name="result"
@@ -866,15 +866,15 @@ export function installFamilyDialog({
             </label>
           ))}
         <button type="submit" className="block-action">
-          {t("ذخیره برای {0}", view.name)}
+          {t("ui.save-for-value", view.name)}
         </button>
       </FamilyForm>,
     );
   }
 
   async function open() {
-    openPage("گروه‌ها و اعضا", null);
-    message("در حال ارتباط…");
+    openPage("ui.groups-and-members", null);
+    message("ui.connecting");
     const request = generation;
     try {
       await refresh();
@@ -882,7 +882,7 @@ export function installFamilyDialog({
       if (!active(request)) return;
       const needsAccount = reason(error) === "sign_in";
       page(
-        "گروه‌ها و اعضا",
+        "ui.groups-and-members",
         <FamilyAction
           run={run}
           work={
@@ -895,7 +895,7 @@ export function installFamilyDialog({
               : open
           }
         >
-          {t(needsAccount ? "ورود به حساب مدورا" : "تلاش دوباره")}
+          {t(needsAccount ? "ui.sign-in-to-medora-2" : "ui.try-again")}
         </FamilyAction>,
       );
       message(errors[reason(error)] ?? unavailable, true);
@@ -945,9 +945,9 @@ export function installFamilyDialog({
     if (getFamilyView()) leave(t(errors.offline));
     if (dialog.open) {
       page(
-        "گروه‌ها و اعضا",
+        "ui.groups-and-members",
         <FamilyAction run={run} work={open}>
-          {t("تلاش دوباره")}
+          {t("ui.try-again")}
         </FamilyAction>,
       );
       message(errors.offline, true);

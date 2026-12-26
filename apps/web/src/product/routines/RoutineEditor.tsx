@@ -521,7 +521,7 @@ export function RoutineEditor({
                 rows={3}
                 dir="auto"
                 maxLength={840}
-                placeholder={"شست‌وشو\nمرطوب‌کننده\nضدآفتاب"}
+                placeholder={t("ui.routine-steps-placeholder")}
                 value={draft.steps}
                 onChange={(event) => set("steps", event.target.value)}
               />

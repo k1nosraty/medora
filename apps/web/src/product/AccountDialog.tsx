@@ -17,19 +17,19 @@ import { paintFeature } from "./renderer";
 
 const errors: Record<string, string> = {
   reset_retry: "ui.password-reset-retry",
-  email: "نشانی ایمیل را بررسی کنید.",
-  rate_limit: "درخواست‌های زیادی ثبت شده است. کمی بعد دوباره تلاش کنید.",
+  email: "ui.check-your-email-address",
+  rate_limit: "ui.too-many-requests-try-again-later",
   invalid_code:
-    "کد معتبر نیست یا منقضی شده است. کد را بررسی کنید یا دوباره کد بگیرید.",
-  delivery: "ایمیل ارسال نشد. کمی بعد دوباره تلاش کنید.",
-  unavailable: "ورود فعلاً در دسترس نیست.",
-  credentials: "نام کاربری یا رمز عبور درست نیست.",
-  username: "نام کاربری باید ۳ تا ۳۲ حرف انگلیسی، عدد یا زیرخط باشد.",
-  password: "رمز عبور باید حداقل ۱۵ نویسه داشته باشد.",
-  username_taken: "این نام کاربری قبلاً انتخاب شده. نام دیگری وارد کن.",
+    "ui.this-code-is-invalid-or-has-expired-check-it-or",
+  delivery: "ui.could-not-send-the-email-try-again-later",
+  unavailable: "ui.sign-in-is-temporarily-unavailable",
+  credentials: "ui.the-username-or-password-is-incorrect",
+  username: "ui.use-3-32-letters-numbers-or-underscores-for-your",
+  password: "ui.use-at-least-15-characters-for-your-password",
+  username_taken: "ui.this-username-is-taken-try-another-one",
   already_registered:
-    "برای این ایمیل قبلاً نام کاربری ثبت شده. از بخش ورود استفاده کن.",
-  setup_expired: "مهلت ساخت حساب تموم شده. دوباره ایمیل رو تأیید کن.",
+    "ui.this-email-already-has-a-username-sign-in-to-con",
+  setup_expired: "ui.account-setup-expired-verify-your-email-again",
 };
 const screens: Record<
   AccountScreen,
@@ -37,47 +37,47 @@ const screens: Record<
 > = {
   login: [
     "password-login",
-    "حساب مدورا",
-    "برای ورود، نام کاربری و رمز عبورت رو وارد کن.",
+    "ui.medora-account",
+    "ui.enter-your-username-and-password-to-sign-in",
     "login-username",
   ],
   email: [
     "email-start",
-    "ساخت حساب مدورا",
-    "مرحلهٔ ۱ از ۳ · نشانی ایمیل",
+    "ui.create-a-medora-account",
+    "ui.step-1-of-3-email-address",
     "account-email",
   ],
   code: [
     "email-verify",
-    "تأیید ایمیل",
-    "مرحلهٔ ۲ از ۳ · کد تأیید",
+    "ui.verify-email",
+    "ui.step-2-of-3-verification-code",
     "account-code",
   ],
   setup: [
     "password-register",
-    "نام کاربری و رمز",
-    "مرحلهٔ ۳ از ۳ · مشخصات ورود",
+    "ui.username-and-password",
+    "ui.step-3-of-3-sign-in-details",
     "register-username",
   ],
   resetEmail: [
     "reset-email-form",
-    "بازیابی رمز عبور",
-    "ایمیلی رو وارد کن که باهاش ثبت‌نام کردی.",
+    "ui.reset-password",
+    "ui.enter-the-email-you-used-to-sign-up",
     "reset-email",
   ],
   resetCode: [
     "reset-password-form",
-    "انتخاب رمز تازه",
-    "کد ایمیل و رمز تازه‌ات رو وارد کن.",
+    "ui.choose-a-new-password",
+    "ui.enter-your-email-code-and-new-password",
     "reset-code",
   ],
   session: [
     "account-session",
-    "حساب مدورا",
-    "به حساب مدورا وارد شده‌ای.",
+    "ui.medora-account",
+    "ui.you-re-signed-in-to-medora",
     undefined,
   ],
-  loading: [null, "حساب مدورا", "", undefined],
+  loading: [null, "ui.medora-account", "", undefined],
 };
 
 interface AccountSession {
@@ -253,7 +253,7 @@ export function installAccount({
     if (!(await request("logout", {}))) return;
     account = undefined;
     view("login");
-    status("از حساب خارج شدید.");
+    status("ui.you-re-signed-out");
     onSignOut();
   }
 
@@ -264,12 +264,12 @@ export function installAccount({
     get("account-title").textContent = t(title);
     get("account-intro").textContent = t(
       next === "setup" && account
-        ? "برای ورودهای بعدی، مشخصات ورودت رو بساز."
+        ? "ui.set-a-username-and-password-for-your-next-sign-i"
         : intro,
     );
     get("account-intro").hidden = !intro;
     get("account-dismiss").textContent = t(
-      account ? "بازگشت به مدورا" : "ادامه بدون ورود",
+      account ? "ui.back-to-medora" : "ui.continue-as-guest",
     );
     get("account-local-note").hidden =
       Boolean(account) ||
@@ -286,7 +286,7 @@ export function installAccount({
     if (busy) return null;
     busy = true;
     renderCredentials();
-    status("در حال ارتباط…");
+    status("ui.connecting");
     try {
       const response = await accountTransport(
         "/api/auth/" + route,
@@ -303,9 +303,9 @@ export function installAccount({
         const message =
           data.error === "unavailable" &&
           (route === "register-code" || route === "reset-code")
-            ? "ارسال کد تأیید فعلاً در دسترس نیست."
+            ? "ui.verification-codes-are-temporarily-unavailable"
             : data.error && errors[data.error];
-        status(message || "ارتباط برقرار نشد. دوباره تلاش کنید.", true);
+        status(message || "ui.could-not-connect-try-again", true);
         if (data.error === "setup_expired" && !account) {
           grant = challenge = "";
           view("email");
@@ -321,7 +321,7 @@ export function installAccount({
       status();
       return data;
     } catch {
-      status("ارتباط برقرار نشد. اتصال اینترنت را بررسی کنید.", true);
+      status("ui.could-not-connect-check-your-internet-connection", true);
       return null;
     } finally {
       busy = false;
@@ -384,7 +384,7 @@ export function installAccount({
   async function sendResetCode(address: string) {
     if (address === resetAddress && Date.now() - resetSentAt < 60_000) {
       view("resetCode");
-      status("برای ارسال دوباره یک دقیقه صبر کن.", true);
+      status("ui.wait-one-minute-before-requesting-another-code", true);
       return;
     }
     const data = await request("reset-code", { email: address, language });
@@ -460,7 +460,7 @@ export function installAccount({
             "";
         resetSentAt = 0;
         view("login");
-        status("رمز تازه ذخیره شد. حالا با نام کاربری و رمز تازه وارد شو.");
+        status("ui.password-saved-sign-in-with-your-username-and-ne");
         return;
       }
       case "login": {

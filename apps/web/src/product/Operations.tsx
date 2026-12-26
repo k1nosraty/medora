@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  language,
-  t,
-} from "../../product-assets/public/medication/shared/i18n/locale.js";
+import { t } from "../../product-assets/public/medication/shared/i18n/locale.js";
 import { accountTransport } from "./accountTransport";
 import { paintFeature } from "./renderer";
 import { readTickets, sendTicket, type Ticket } from "./supportApi";
@@ -206,11 +203,7 @@ function SupportDialog({
             (tickets.length ? (
               <SupportTickets tickets={tickets} />
             ) : (
-              <p className="quiet">
-                {language === "fa"
-                  ? "هنوز گزارشی ثبت نکرده‌اید."
-                  : "You haven’t sent any reports yet."}
-              </p>
+              <p className="quiet">{t("ui.no-support-reports-yet")}</p>
             ))}
         </div>
       </div>

@@ -59,6 +59,74 @@ html[dir="ltr"] .medora #report-chart-next svg { transform: scaleX(1); }
   font-size: .78rem;
 }
 .medora #app-update-status:empty { padding: 0; }
+.medora #boot-status:not([hidden]) {
+  max-inline-size: 26rem;
+  margin: 2.5rem auto .85rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, var(--glass-glint), transparent 55%), color-mix(in srgb, var(--panel) 78%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: inset 0 1px 0 var(--glass-glint), 0 .4rem 1.2rem var(--glass-shadow);
+  text-align: center;
+  font-weight: 650;
+  color: var(--ink);
+}
+.medora #boot-retry:not([hidden]) {
+  display: block;
+  min-inline-size: 10rem;
+  min-block-size: 2.85rem;
+  margin: 0 auto 1rem;
+  padding-inline: 1.4rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, #fff 40%, var(--action));
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
+  box-shadow: 0 .35rem 1rem color-mix(in srgb, var(--action) 26%, transparent);
+}
+.medora #boot-recovery:not([hidden]) {
+  max-inline-size: 26rem;
+  margin: .75rem auto 0;
+  padding: .9rem 1rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--panel) 76%, transparent);
+}
+.medora .ui-boundary-card {
+  display: grid;
+  gap: .9rem;
+  justify-items: center;
+  max-inline-size: 24rem;
+  margin: 1rem auto;
+  padding: 1.35rem 1.25rem;
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, var(--glass-glint), transparent 55%), color-mix(in srgb, var(--panel) 84%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: inset 0 1px 0 var(--glass-glint), 0 .4rem 1.2rem var(--glass-shadow);
+  text-align: center;
+}
+.medora .ui-boundary-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+.medora .ui-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .55rem;
+  inline-size: 100%;
+}
+.medora .ui-boundary-actions button {
+  flex: 1 1 8rem;
+  min-block-size: 2.75rem;
+  border-radius: var(--radius-pill);
+  font-weight: 680;
+}
 .medora #update-app[data-update-ready] { border-color: var(--action); }
 .medora #update-app:disabled svg { animation: medora-update-spin .9s linear infinite; }
 @keyframes medora-update-spin { to { transform: rotate(1turn); } }

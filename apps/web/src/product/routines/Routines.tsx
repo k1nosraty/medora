@@ -327,11 +327,11 @@ export function installRoutines({
         const writable = !readOnly && day <= today() && Boolean(plan);
         const logLabel =
           entry.mode === "done"
-            ? t(completed ? "برگشت ثبت" : "انجام دادم")
+            ? t(completed ? "ui.undo-log" : "ui.i-did-it")
             : t(completed ? "ui.edit-progress" : "ui.log-progress");
         const label =
           entry.mode === "done"
-            ? t(completed ? "برگشت ثبت {0}" : "انجام دادم، {0}", entry.name)
+            ? t(completed ? "ui.undo-completion-for-value" : "ui.i-did-it-value", entry.name)
             : t("ui.log-progress-for-value", entry.name);
         const logAction = writable && (
           <CareActionButton
@@ -381,13 +381,13 @@ export function installRoutines({
             <p className="badge">
               {t(
                 recorded
-                  ? "نیمه‌تمام"
+                  ? "ui.in-progress"
                   : day < today() ||
                       (day === today() &&
                         entry.minute !== null &&
                         doseTime(day, entry.minute) <= Date.now())
-                    ? "بدون ثبت"
-                    : "برنامه‌ریزی‌شده",
+                    ? "ui.sleep-no-record"
+                    : "ui.scheduled",
               )}
             </p>
           )
@@ -511,8 +511,8 @@ export function installRoutines({
     );
     const noPlans = t(
       getFamilyView()
-        ? "روتینی ثبت نشده است."
-        : "اولین روتین خودتان را بسازید.",
+        ? "ui.no-routines-have-been-added"
+        : "ui.create-your-first-routine",
     );
     let rows: ReactNode[];
     let empty: string;
@@ -541,8 +541,8 @@ export function installRoutines({
       ));
       empty = t(
         search
-          ? "روتینی با این نام پیدا نشد."
-          : "هنوز پیشرفت روتینی ثبت نشده است.",
+          ? "ui.no-matching-routines"
+          : "ui.no-routine-progress-yet",
       );
     } else {
       rows = entries.map((entry) => card(entry, day, {}));

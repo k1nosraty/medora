@@ -10,6 +10,7 @@ import { equalCareValues } from "@medora/domain/browser/care-contract";
 import { cycleIsEnabled } from "@medora/domain/browser/profile";
 import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
 import {
+  listSeparator,
   localDigits,
   locale,
   t,
@@ -449,7 +450,7 @@ function DailyRecords({
                             dates.formatDay(day) +
                             " · " +
                             (row
-                              ? describeCycleDay(row).join("، ")
+                              ? describeCycleDay(row).join(listSeparator)
                               : t("ui.sleep-no-record"))
                           }
                           onClick={() => open(day)}
@@ -502,7 +503,7 @@ function DailyRecords({
                   <p className="quiet">
                     {t("ui.cycle-dose-taken-day") +
                       " · " +
-                      [...new Set(doses)].join("، ")}
+                      [...new Set(doses)].join(listSeparator)}
                   </p>
                 )}
               </article>

@@ -291,7 +291,7 @@ function Profile({
       </div>
       <div className="family-field-pair">
         <label>
-          {t("نام")}
+          {t("ui.first-name")}
           <input
             id="profile-first-name"
             name="firstName"
@@ -373,8 +373,8 @@ function Profile({
       <p id="profile-cycle-hint" className="quiet">
         {t(
           canTrack
-            ? "چرخه اختیاری است. خاموش‌کردن آن سوابق را پاک نمی‌کند."
-            : "با انتخاب «آقا»، چرخه غیرفعال است.",
+            ? "ui.cycle-is-optional-turning-it-off-keeps-your-reco"
+            : "ui.cycle-is-unavailable-when-man-is-selected",
         )}
       </p>
       <button type="submit" className="block-action">

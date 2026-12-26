@@ -93,12 +93,12 @@ export function FamilyDoseForm({
           value={taken ? "taken" : "skipped"}
           onChange={(event) => setTaken(event.target.value === "taken")}
         >
-          <option value="taken">{t("دارو را دادم")}</option>
-          <option value="skipped">{t("مصرف نشد")}</option>
+          <option value="taken">{t("ui.gave-the-medication")}</option>
+          <option value="skipped">{t("ui.skipped")}</option>
         </select>
       </label>
       <label>
-        {t("مقدار مصرف واقعی")}
+        {t("ui.actual-dose-taken")}
         {dose.unit && " · " + dose.unit}
         <input
           name="amount"
@@ -109,7 +109,7 @@ export function FamilyDoseForm({
         />
       </label>
       <button className="block-action" type="submit" disabled={pending}>
-        {t("ذخیره برای {0}", member)}
+        {t("ui.save-for-value", member)}
       </button>
     </form>
   );

@@ -34,8 +34,8 @@ function ensureDialog() {
 export function confirmAction(
   message: string,
   {
-    title = t("تأیید"),
-    confirmLabel = t("تأیید"),
+    title = t("ui.confirm"),
+    confirmLabel = t("ui.confirm"),
     cancelLabel = t("ui.cancel"),
     danger = false,
   }: ConfirmOptions = {},
