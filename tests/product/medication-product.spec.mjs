@@ -319,7 +319,7 @@ medicationTest.describe("React medication and dose journeys", () => {
           "skipped",
         );
         await options.click();
-        await dose.locator(".day-card-menu > button").last().click();
+        await dose.locator(".day-card-menu > button").filter({ hasText: language === "fa" ? "برگشت ثبت" : "Undo log" }).click();
         await expect(dose.locator(".badge")).toHaveAttribute(
           "data-status",
           "pending",

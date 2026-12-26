@@ -1023,8 +1023,8 @@ test("sleep and cycle card sizes are independent settings that survive a reload"
   await expect(cycleWide).toBeVisible();
   const cards = page.locator('[data-screen="today"] > :visible');
   const ids = await cards.evaluateAll(nodes => nodes.map(node => node.id));
-  expect(ids.slice(ids.indexOf("today-programs"), ids.indexOf("today-water") + 1))
-    .toEqual(["today-programs", "today-sleep", "cycle-today-card", "today-water"]);
+  expect(ids.slice(ids.indexOf("today-water"), ids.indexOf("cycle-today-card") + 1))
+    .toEqual(["today-water", "today-programs", "today-sleep", "cycle-today-card"]);
   const nextDose = page.locator("#today-focus .day-card-actions button").first();
   await nextDose.scrollIntoViewIfNeeded();
   await expect(nextDose).toBeInViewport();
@@ -1079,7 +1079,7 @@ test("cycle daily log, past dates, estimate, print and privacy controls work in 
   const waterBox = await page.locator("#today-water").boundingBox();
   const cycleBox = await cycleCard.boundingBox();
   expect(cycleBox.width).toBeCloseTo(waterBox.width, 0);
-  expect(cycleBox.y + cycleBox.height).toBeLessThanOrEqual(waterBox.y);
+  expect(waterBox.y + waterBox.height).toBeLessThanOrEqual(cycleBox.y);
   await expect(cycleCard.locator(".tracker-actions button:visible")).toHaveCount(3);
   await expect(page.locator("#cycle-today-detail")).toBeVisible();
   await page.locator("#next-day").click();

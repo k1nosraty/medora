@@ -95,8 +95,10 @@ test("browser restore honors intent against the Worker and transfers private not
     await connect(page);
     await page.goto("/medication/?view=account");
     await expect(page.locator("#account-session")).toBeVisible();
-    const recoveryPanel = page.locator("details:has(#account-care-key)");
-    await recoveryPanel.locator("summary").click();
+    const advancedPanel = page.locator("details").filter({ has: page.locator("#account-care-key") }).first();
+    await advancedPanel.locator("> summary").click();
+    const recoveryPanel = advancedPanel.locator("details:has(#account-care-key)").first();
+    await recoveryPanel.locator("> summary").click();
     await page.locator("#account-care-key-generate").click();
     await expect(page.locator("#account-care-key")).toHaveAttribute("type", "text");
     await page.keyboard.press("Escape");
@@ -107,7 +109,7 @@ test("browser restore honors intent against the Worker and transfers private not
     await expect(page.locator("#account-care-key")).toHaveAttribute("type", "text");
     await page.locator("#account-care-key-reveal").click();
     await expect(page.locator("#account-care-key")).toHaveAttribute("type", "password");
-    await recoveryPanel.locator("summary").click();
+    await recoveryPanel.locator("> summary").click();
     await expect.poll(async () => (await state(page)).water.map(row => row.id)).toEqual(["fresh"]);
     const beforeZone = await latest();
     const legacyZone = await dispatch(care, "PATCH", JSON.stringify({
@@ -122,7 +124,7 @@ test("browser restore honors intent against the Worker and transfers private not
     await zonePanel.click();
     await expect(zoneChoices.locator("input:checked")).toHaveValue("+05:30");
     await expect(zoneChoices.locator("input:checked + span + bdi")).toHaveText("UTC+05:30");
-    await expect(zoneRows.first()).toContainText(/منطقهٔ زمانی این دستگاه/);
+    await expect(zoneRows.first()).toContainText(/منطقه زمانی این دستگاه/);
     await zoneSearch.fill("PARIS");
     await expect(zoneRows).toHaveCount(1);
     await expect(zoneRows.locator("input")).toHaveValue("Europe/Paris");
@@ -158,7 +160,9 @@ test("browser restore honors intent against the Worker and transfers private not
     await expect(second.locator("#account-session")).toBeVisible();
     await expect(second.locator("#account-sync-status")).not.toBeEmpty();
     expect((await state(second)).visits?.v).toBeUndefined();
-    await second.locator("#account-care-key").locator("..").locator("..").locator("summary").click();
+    const secondAdvanced = second.locator("details").filter({ has: second.locator("#account-care-key") }).first();
+    await secondAdvanced.locator("> summary").click();
+    await secondAdvanced.locator("details:has(#account-care-key) > summary").first().click();
     await second.locator("#account-care-key").fill(recoveryKey);
     await second.locator("#account-care-key-unlock").click();
     await expect.poll(async () => (await state(second)).visits?.v?.note).toBe(visit.note);
