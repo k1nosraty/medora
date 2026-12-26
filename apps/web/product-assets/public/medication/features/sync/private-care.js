@@ -1,4 +1,4 @@
-import { hasPrivateText, isRecoveryKeyId, privateFields, privateRows, validPrivateText, withoutPrivateFields } from "../../domain/private-fields.js";
+import { isRecoveryKeyId, privateFields, privateRows, validPrivateText, withoutPrivateFields } from "../../domain/private-fields.js";
 import { recordObject } from "../../domain/care-contract.js";
 
 /** @import { PrivateCareSnapshot, PrivateKind, SnapshotRow } from "../../domain/private-fields.js" */
@@ -70,10 +70,7 @@ export function normalizePrivateCare(records) {
 
 /** @template {PrivateCareSnapshot} T @param {T} records @param {RecoveryKey} [recovery] */
 export async function sealPrivateCare(records, recovery, withRotation = false) {
-  if (!recovery) {
-    if (hasPrivateText(records)) throw new Error("private_key");
-    return records;
-  }
+  if (!recovery) return records;
   const result = await transform(records, async (kind, path, row) => {
     const fields = Object.fromEntries(privateFields[kind].filter(field => typeof row[field] === "string" && row[field])
       .map(field => [field, row[field]]));

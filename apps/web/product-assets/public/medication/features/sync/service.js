@@ -249,6 +249,9 @@ export function createCareSync({ reload, remindersChanged, readCare = accessCare
         return;
       }
       if (["private_key", "private_corrupt", "restore_conflict", "care_conflict", "invalid_backup", "invalid_sync", "forbidden"].includes(error.message)) {
+        if (error.message === "invalid_backup" || error.message === "invalid_sync") {
+          console.warn("medora_sync_invalid", { code: error.message });
+        }
         retryAt = Infinity;
         message = ({
           private_key: "ui.sync-recovery-key-required",

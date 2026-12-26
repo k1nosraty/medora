@@ -11,7 +11,7 @@ test("protects private text while preserving readable schedules, legacy records 
     cycleRecords: { 20000: { end: null, flow: "light", note: "Private cycle note" } } };
   const recovery = await importRecoveryKey(generateRecoveryKey());
   assert.equal(recovery.key.extractable, false);
-  await assert.rejects(sealPrivateCare(legacy), /private_key/);
+  assert.deepEqual(await sealPrivateCare(legacy), legacy);
   const wire = await sealPrivateCare(legacy, recovery);
   assert.equal(wire.privacyVersion, 1);
   assert.equal(wire.visits.a.time, "09:30");

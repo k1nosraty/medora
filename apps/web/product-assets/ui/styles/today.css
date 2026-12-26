@@ -24,7 +24,7 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) #family-context:not([hidden]) {
+body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) #app > #family-context:not([hidden]) {
   position: fixed;
   inset-block-start: var(--today-bar-h, calc(3.7rem + env(safe-area-inset-top)));
   inset-inline: 0;
@@ -183,20 +183,29 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
 }
 .medora #today-story[data-story-period]::after {
   z-index: -2;
-  inset-block-end: calc(100% - var(--scene-top) - 42px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: calc(var(--scene-top) + 64px);
+  inset-block-start: 0;
+  inset-block-end: auto;
+  background: var(--scene-image) left top var(--scene-y) / 100% var(--scene-height) no-repeat;
   transform: scaleY(-1);
   transform-origin: center center;
-  filter: blur(26px) saturate(112%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
+  filter: blur(22px) saturate(118%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
 }
-html[dir="ltr"] .medora #today-story[data-story-period]::before,
-html[dir="ltr"] .medora #today-story[data-story-period]::after {
+html[dir="ltr"] .medora #today-story[data-story-period]::before {
   left: auto;
   right: var(--scene-offset);
+  transform: scaleX(-1);
 }
-html[dir="ltr"] .medora #today-story[data-story-period]::before { transform: scaleX(-1); }
-html[dir="ltr"] .medora #today-story[data-story-period]::after { transform: scale(-1, -1); }
+html[dir="ltr"] .medora #today-story[data-story-period]::after {
+  left: 0;
+  right: 0;
+  transform: scale(-1, -1);
+}
 body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]) #today-story:is([data-story-period="sleep"], [data-story-period="afternoon"], [data-story-period="night"])) .app-bar :is(.wordmark, .header-tools button) {
   color: #f4f3ff;
 }
