@@ -223,16 +223,12 @@ html[dir="rtl"] .day-card { --day-art-origin: 88%; }
   --day-art-width: clamp(4.6rem, 29%, 7.8rem);
   min-block-size: 8.6rem;
   padding: .9rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--day-paint) 34%, var(--glass-rim));
+  border: 1px solid color-mix(in srgb, var(--day-paint) 24%, var(--outline));
   border-radius: 1.5rem;
-  background:
-    radial-gradient(ellipse 70% 85% at var(--day-art-origin) 32%, color-mix(in srgb, var(--day-paint) 42%, transparent), transparent 72%),
-    radial-gradient(ellipse 55% 60% at 88% 88%, color-mix(in srgb, var(--day-paint) 18%, transparent), transparent 70%),
-    linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 85%, transparent), transparent 52%),
-    color-mix(in srgb, var(--day-fill) 86%, var(--panel));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--day-fill) 72%, var(--panel)), var(--day-fill));
   box-shadow:
-    inset 0 1px 1.5px color-mix(in srgb, var(--glass-glint) 90%, transparent),
-    0 .45rem 1.4rem color-mix(in srgb, var(--day-paint) 16%, var(--glass-shadow));
+    inset 0 1px 1px var(--glass-glint),
+    0 .25rem .65rem var(--glass-shadow);
 }
 .medora .day-card[data-featured] .day-card-art { grid-row: 1 / span 2; }
 .medora .day-card[data-featured] .day-card-title {

@@ -221,10 +221,14 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
 html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 .medora #today-focus .day-focus-media {
   grid-area: 1 / 2;
-  align-self: center;
+  align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 6.4rem auto;
+  align-content: center;
+  align-items: center;
   justify-items: center;
+  gap: .25rem;
   min-inline-size: 0;
 }
 .medora #today-focus .day-focus-media .day-card-kind {
@@ -241,37 +245,31 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 }
 .medora[data-finish="matte"] #today-focus .day-focus-media .day-card-kind { background: var(--panel); }
 .medora #today-focus .day-card-art {
-  --focus-art-cool: color-mix(in srgb, #70cde4 78%, var(--day-paint));
-  --focus-art-warm: color-mix(in srgb, #ffc990 76%, var(--day-paint));
   position: relative;
   isolation: isolate;
   grid-row: 1;
-  inline-size: min(100%, 8.3rem);
+  inline-size: min(100%, 6.4rem);
+  block-size: 6.4rem;
   margin-inline: auto;
+}
+.medora #today-focus .day-card-art > :is(svg, img) {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 .medora #today-focus .day-card-art::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 -.32rem;
-  background:
-    radial-gradient(circle at 12% 64%, var(--focus-art-warm) 0 2px, transparent 3px),
-    radial-gradient(circle at 90% 37%, var(--focus-art-cool) 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 23% 88%, var(--focus-art-cool) 0 1px, transparent 2px),
-    radial-gradient(ellipse at 28% 36%, color-mix(in srgb, var(--focus-art-cool) 52%, transparent), transparent 57%),
-    radial-gradient(ellipse at 71% 68%, color-mix(in srgb, var(--focus-art-warm) 53%, transparent), transparent 60%);
-  mask-image: radial-gradient(ellipse 52% 54%, #000 70%, transparent);
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--day-paint) 16%, transparent) 0%, transparent 72%);
+  pointer-events: none;
 }
 .medora #today-focus .day-card-art::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset-block-start: 17%;
-  inset-inline-end: 7%;
-  inline-size: .8rem;
-  aspect-ratio: 1;
-  background: var(--focus-art-warm);
-  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  content: none;
 }
 .medora #today-focus .day-focus-context {
   display: flex;
