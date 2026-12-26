@@ -597,8 +597,15 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
   color: #fff;
   box-shadow: 0 2px 6px color-mix(in srgb, var(--category-health-bar) 25%, transparent);
 }
-.medora[data-theme="dark"] .health-kind-tabs > .health-chip.is-active {
+.medora[data-theme="dark"] .health-kind-tabs > .health-chip.is-active,
+.medora[data-theme="dark"] .health-chip.is-active {
   color: #0e2629;
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) .health-kind-tabs > .health-chip.is-active,
+  .medora:not([data-theme="light"]) .health-chip.is-active {
+    color: #0e2629;
+  }
 }
 .medora .health-chip {
   border: 1px solid var(--outline);
@@ -615,7 +622,6 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
   border-color: var(--category-health-bar);
   color: #fff;
 }
-.medora[data-theme="dark"] .health-chip.is-active { color: #0e2629; }
 .medora .health-bp-grid,
 .medora .health-pair-grid {
   display: grid;

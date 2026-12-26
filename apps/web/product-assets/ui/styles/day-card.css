@@ -220,21 +220,31 @@ html[dir="rtl"] .day-card { --day-art-origin: 88%; }
 .medora .day-card-dose-form .field-error:empty { display: none; }
 
 .medora .day-card[data-featured] {
-  --day-art-width: clamp(3.9rem, 25%, 7rem);
-  min-block-size: 7.5rem;
-  border-radius: 1.35rem;
+  --day-art-width: clamp(4.6rem, 29%, 7.8rem);
+  min-block-size: 8.6rem;
+  padding: .9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--day-paint) 34%, var(--glass-rim));
+  border-radius: 1.5rem;
   background:
-    radial-gradient(ellipse at var(--day-art-origin) 26%, color-mix(in srgb, var(--day-paint) 52%, transparent), transparent 68%),
-    linear-gradient(148deg, var(--glass-glint), transparent 56%),
-    var(--day-fill);
+    radial-gradient(ellipse 70% 85% at var(--day-art-origin) 32%, color-mix(in srgb, var(--day-paint) 42%, transparent), transparent 72%),
+    radial-gradient(ellipse 55% 60% at 88% 88%, color-mix(in srgb, var(--day-paint) 18%, transparent), transparent 70%),
+    linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 85%, transparent), transparent 52%),
+    color-mix(in srgb, var(--day-fill) 86%, var(--panel));
+  box-shadow:
+    inset 0 1px 1.5px color-mix(in srgb, var(--glass-glint) 90%, transparent),
+    0 .45rem 1.4rem color-mix(in srgb, var(--day-paint) 16%, var(--glass-shadow));
 }
 .medora .day-card[data-featured] .day-card-art { grid-row: 1 / span 2; }
-.medora .day-card[data-featured] .day-card-title { font-size: clamp(1.05rem, 4vw, 1.38rem); }
+.medora .day-card[data-featured] .day-card-title {
+  font-size: clamp(1.12rem, 4.3vw, 1.46rem);
+  font-weight: 840;
+  letter-spacing: -.015em;
+}
 .medora .day-card[data-featured] > .day-card-actions {
   grid-area: 2 / 2;
   flex-flow: row wrap;
   justify-content: start;
-  gap: .25rem;
+  gap: .35rem;
 }
 .medora[data-finish="matte"] .day-card {
   background-image: none;
