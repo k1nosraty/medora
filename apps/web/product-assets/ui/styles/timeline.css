@@ -346,7 +346,7 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
   .medora #today-focus .day-card-art { inline-size: min(100%, 6.6rem); }
   .medora #today-focus .day-card-actions:has(> :not([hidden])) { grid-area: 2 / 1 / 3 / -1; }
 }
-@media (min-width: 380px) and (max-width: 34rem) {
+@media (min-width: 450px) and (max-width: 34rem) {
   .medora #today-focus .day-card[data-featured] { min-block-size: 10.5rem; }
   html[dir="ltr"] .medora #today-focus .day-card[data-featured] { min-block-size: 11.5rem; }
   .medora #today-focus .day-focus-media { grid-row: 1 / span 2; }
