@@ -230,6 +230,15 @@ window.addEventListener("focus", () => {
   if (!care) return;
   void reload();
   void syncReminders(true, care);
+  accountSync.schedule(0);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !care) return;
+  accountSync.schedule(0);
+});
+window.addEventListener("online", () => {
+  if (!care) return;
+  accountSync.schedule(0);
 });
 const selectedDay = () =>
   dayField.value ? dayNumber(dayField.value) : viewToday();

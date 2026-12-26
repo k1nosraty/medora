@@ -120,6 +120,14 @@ export function installRoutes({
 
     dockPill.addEventListener("pointerup", () => endDrag(true));
     dockPill.addEventListener("pointercancel", () => endDrag(false));
+    const dockObserver = new MutationObserver(() =>
+      requestAnimationFrame(() => positionLens(null, 1)),
+    );
+    dockObserver.observe(dockPill, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["hidden"],
+    });
     window.addEventListener("resize", () => positionLens(null, 1), { passive: true });
     requestAnimationFrame(() => positionLens(null, 1));
   }

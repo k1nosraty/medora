@@ -248,5 +248,11 @@ html[dir="ltr"] .medora #app[data-slide-dir="to-today"] :is([data-screen="today"
   }
 }
 .medora .dock:has(button[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.medora .dock:has(#open-quick[hidden]):has([data-destination="insights"][hidden]) { grid-template-columns: minmax(0, 1fr); }
+.medora .dock button[hidden] { display: none; }
+.medora .dock-pill:has(#open-quick[hidden]) {
+  grid-template-columns: repeat(2, minmax(4.75rem, 1fr));
+}
+.medora .dock-pill:has(#open-quick[hidden]):has([data-destination="insights"][hidden]) {
+  grid-template-columns: minmax(4.75rem, 1fr);
+}
 .medora[data-finish="matte"] .dock { background: var(--panel); backdrop-filter: none; }

@@ -240,6 +240,7 @@ export default {
   "ui.restore-recovery-missing": "There is no recovery copy from a previous restore on this device.",
   "ui.sync-privacy-summary": "Medora can read synced schedules, care history, and profile data to sync records, send reminders, and show sections you share. Your personal medication instructions, routine and cycle notes, and appointment notes and contacts are encrypted before upload. Text a caregiver adds for you is shared with your account. Signing out keeps this device’s records. Account deletion removes its active cloud records and sharing.",
   "ui.sync-recovery-key": "Private notes recovery key",
+  "ui.sync-advanced-optional": "Advanced settings (optional)",
   "ui.sync-recovery-description": "Create a key once and save it securely. Use the same key to unlock sync here after closing the app or on a trusted device. Password reset cannot recover this key. If you lose it, existing local copies and personal backups remain available.",
   "ui.sync-generate-key": "Create recovery key",
   "ui.sync-unlock-key": "Unlock private sync",

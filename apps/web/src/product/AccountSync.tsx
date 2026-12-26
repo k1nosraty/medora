@@ -129,78 +129,6 @@ export function AccountSync({
       <p className="quiet">
         {t("ui.when-enabled-records-and-schedules-on-this-device-join-yo")}
       </p>
-      <p className="quiet">{t("ui.sync-privacy-summary")}</p>
-      <details>
-        <summary>{t("ui.sync-recovery-key")}</summary>
-        <p className="quiet">{t("ui.sync-recovery-description")}</p>
-        <label>
-          {t("ui.sync-recovery-key")}
-          <input
-            key={view.recoveryVersion}
-            ref={input}
-            id="account-care-key"
-            type={revealed ? "text" : "password"}
-            dir="ltr"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={64}
-          />
-        </label>
-        <button
-          type="button"
-          id="account-care-key-reveal"
-          className="text-button"
-          aria-controls="account-care-key"
-          onClick={() =>
-            setRevealVersion(revealed ? null : view.recoveryVersion)
-          }
-        >
-          {t(revealed ? "ui.sync-hide-key" : "ui.sync-show-key")}
-        </button>
-        <button
-          type="button"
-          id="account-care-key-generate"
-          className="secondary"
-          onClick={() => {
-            if (!input.current) return;
-            input.current.value = sync.generateKey();
-            setRevealVersion(view.recoveryVersion);
-            input.current.select();
-          }}
-        >
-          {t("ui.sync-generate-key")}
-        </button>
-        <button
-          type="button"
-          id="account-care-key-unlock"
-          className="secondary"
-          disabled={view.rotating}
-          onClick={() => void sync.unlockKey(input.current?.value ?? "")}
-        >
-          {t("ui.sync-unlock-key")}
-        </button>
-        <button
-          type="button"
-          id="account-care-key-rotate"
-          className="secondary"
-          disabled={view.rotating}
-          onClick={() =>
-            void sync.rotateKey(input.current?.value ?? "", () =>
-              confirmAction(t("ui.sync-rotate-confirm"), { danger: true }),
-            )
-          }
-        >
-          {t("ui.sync-rotate-key")}
-        </button>
-        <p
-          id="account-care-key-status"
-          className="settings-message"
-          role="status"
-        >
-          {view.recoveryStatus && t(view.recoveryStatus)}
-        </p>
-      </details>
-      <CareZone sync={sync} />
       <button
         id="account-sync-enable"
         type="button"
@@ -268,6 +196,81 @@ export function AccountSync({
       ) : (
         <section id="account-sync-review" hidden />
       )}
+      <details className="account-sync-advanced">
+        <summary>{t("ui.sync-advanced-optional")}</summary>
+        <p className="quiet">{t("ui.sync-privacy-summary")}</p>
+        <details>
+          <summary>{t("ui.sync-recovery-key")}</summary>
+          <p className="quiet">{t("ui.sync-recovery-description")}</p>
+          <label>
+            {t("ui.sync-recovery-key")}
+            <input
+              key={view.recoveryVersion}
+              ref={input}
+              id="account-care-key"
+              type={revealed ? "text" : "password"}
+              dir="ltr"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={64}
+            />
+          </label>
+          <button
+            type="button"
+            id="account-care-key-reveal"
+            className="text-button"
+            aria-controls="account-care-key"
+            onClick={() =>
+              setRevealVersion(revealed ? null : view.recoveryVersion)
+            }
+          >
+            {t(revealed ? "ui.sync-hide-key" : "ui.sync-show-key")}
+          </button>
+          <button
+            type="button"
+            id="account-care-key-generate"
+            className="secondary"
+            onClick={() => {
+              if (!input.current) return;
+              input.current.value = sync.generateKey();
+              setRevealVersion(view.recoveryVersion);
+              input.current.select();
+            }}
+          >
+            {t("ui.sync-generate-key")}
+          </button>
+          <button
+            type="button"
+            id="account-care-key-unlock"
+            className="secondary"
+            disabled={view.rotating}
+            onClick={() => void sync.unlockKey(input.current?.value ?? "")}
+          >
+            {t("ui.sync-unlock-key")}
+          </button>
+          <button
+            type="button"
+            id="account-care-key-rotate"
+            className="secondary"
+            disabled={view.rotating}
+            onClick={() =>
+              void sync.rotateKey(input.current?.value ?? "", () =>
+                confirmAction(t("ui.sync-rotate-confirm"), { danger: true }),
+              )
+            }
+          >
+            {t("ui.sync-rotate-key")}
+          </button>
+          <p
+            id="account-care-key-status"
+            className="settings-message"
+            role="status"
+          >
+            {view.recoveryStatus && t(view.recoveryStatus)}
+          </p>
+        </details>
+        <CareZone sync={sync} />
+      </details>
     </section>
   );
 }
