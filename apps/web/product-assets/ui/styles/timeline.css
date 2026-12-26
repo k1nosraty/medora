@@ -220,6 +220,7 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
 }
 html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 .medora #today-focus .day-focus-media {
+  position: relative;
   grid-area: 1 / 2;
   align-self: stretch;
   display: grid;
@@ -232,24 +233,21 @@ html[dir="rtl"] .medora #today-focus .day-card { --day-art-origin: 16%; }
 }
 .medora #today-focus .day-focus-media .day-card-kind {
   position: absolute;
-  inset-block-end: .95rem;
-  inset-inline-end: 2.225rem;
-  transform: translateX(50%);
-  margin: 0;
-  padding: .22rem .72rem;
+  inset-block-end: .25rem;
+  inset-inline: 0;
+  inline-size: max-content;
+  margin: 0 auto;
+  padding: .16rem .62rem;
   border: 1px solid color-mix(in srgb, var(--day-ink) 22%, var(--glass-rim));
   border-radius: var(--radius-pill);
   background: linear-gradient(150deg, var(--glass-glint), transparent 80%),
     color-mix(in srgb, var(--panel) 52%, transparent);
   -webkit-backdrop-filter: var(--glass-blur-sm);
   backdrop-filter: var(--glass-blur-sm);
-  font-size: .84rem;
-  font-weight: 720;
-  line-height: 1.3;
+  font-size: .74rem;
+  font-weight: 680;
+  line-height: 1.35;
   white-space: nowrap;
-}
-html[dir="rtl"] .medora #today-focus .day-focus-media .day-card-kind {
-  transform: translateX(-50%);
 }
 .medora[data-finish="matte"] #today-focus .day-focus-media .day-card-kind { background: var(--panel); }
 .medora #today-focus .day-card-art {
