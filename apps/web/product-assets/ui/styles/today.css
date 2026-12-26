@@ -2,6 +2,9 @@ body.medora { overflow-x: clip; }
 .medora #app:is(:not([data-active-screen]), [data-active-screen="today"]) {
   container-type: normal;
 }
+.medora #app:is(:not([data-active-screen]), [data-active-screen="today"]) .daily-sheet {
+  container-type: inline-size;
+}
 .medora #app:is(:not([data-active-screen]), [data-active-screen="today"])::before {
   content: "";
   position: fixed;
