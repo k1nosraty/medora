@@ -108,7 +108,7 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   --scene-height: 300%;
   --scene-y: 100%;
   --scene-offset: 0px;
-  --scene-top: calc(2.1rem + env(safe-area-inset-top));
+  --scene-top: calc(.5rem + env(safe-area-inset-top));
   --scene-shade: #383072;
   background: linear-gradient(to bottom, var(--scene-shade) 0%, var(--scene-shade) 44%, transparent 96%);
 }
@@ -187,8 +187,6 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   transform: scaleY(-1);
   transform-origin: center center;
   filter: blur(22px) saturate(114%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
 }
 html[dir="ltr"] .medora #today-story[data-story-period]::before {
   left: auto;
@@ -209,38 +207,38 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   background: color-mix(in srgb, var(--cover-text) 10%, transparent);
 }
 .medora[data-theme="dark"] #today-story[data-story-period] {
-  --scene-shade: #23263a;
+  --scene-shade: #181c2a;
   --cover-text: #f4f2ff;
 }
 @supports (color: color-mix(in srgb, red, blue)) {
   .medora[data-theme="dark"] #today-story[data-story-period] {
-    --scene-shade: color-mix(in srgb, var(--page) 64%, var(--accent-dark-cover));
+    --scene-shade: color-mix(in srgb, var(--page) 78%, var(--accent-dark-cover));
   }
 }
 .medora[data-theme="dark"] #today-story[data-story-period]::before {
-  filter: brightness(.68) contrast(1.04) saturate(.92);
+  filter: brightness(.74) contrast(1.04) saturate(.94);
 }
 .medora[data-theme="dark"] #today-story[data-story-period]::after {
-  filter: blur(22px) brightness(.64) saturate(1.04);
+  filter: blur(22px) brightness(.74) saturate(1.02);
 }
 .medora[data-theme="dark"] .app-bar :is(.wordmark, .header-tools button) {
   color: #f4f2ff;
 }
 @media (prefers-color-scheme: dark) {
   .medora:not([data-theme="light"]) #today-story[data-story-period] {
-    --scene-shade: #23263a;
+    --scene-shade: #181c2a;
     --cover-text: #f4f2ff;
   }
   @supports (color: color-mix(in srgb, red, blue)) {
     .medora:not([data-theme="light"]) #today-story[data-story-period] {
-      --scene-shade: color-mix(in srgb, var(--page) 64%, var(--accent-dark-cover));
+      --scene-shade: color-mix(in srgb, var(--page) 78%, var(--accent-dark-cover));
     }
   }
   .medora:not([data-theme="light"]) #today-story[data-story-period]::before {
-    filter: brightness(.68) contrast(1.04) saturate(.92);
+    filter: brightness(.74) contrast(1.04) saturate(.94);
   }
   .medora:not([data-theme="light"]) #today-story[data-story-period]::after {
-    filter: blur(22px) brightness(.64) saturate(1.04);
+    filter: blur(22px) brightness(.74) saturate(1.02);
   }
   .medora:not([data-theme="light"]) .app-bar :is(.wordmark, .header-tools button) {
     color: #f4f2ff;
