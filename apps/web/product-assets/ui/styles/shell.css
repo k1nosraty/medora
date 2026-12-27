@@ -138,13 +138,21 @@ html[dir="ltr"] .medora #report-chart-next svg { transform: scaleX(1); }
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
+  isolation: isolate;
   opacity: 1;
   padding-block-start: env(safe-area-inset-top);
   background: transparent;
+}
+.medora .app-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   -webkit-backdrop-filter: var(--glass-blur-md);
   backdrop-filter: var(--glass-blur-md);
+  pointer-events: none;
 }
-.medora .app-bar-inner { display: flex; flex-wrap: wrap; align-items: center; box-sizing: border-box; max-inline-size: 55rem;
+.medora .app-bar-inner { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; box-sizing: border-box; max-inline-size: 55rem;
   margin-inline: auto; min-block-size: 3.7rem; padding: .65rem max(1rem, env(safe-area-inset-right)) .25rem max(1rem, env(safe-area-inset-left));
   gap: .25rem clamp(.2rem, 2vw, .55rem); }
 .medora .header-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto;

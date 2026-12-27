@@ -23,8 +23,9 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   inset-inline: 0;
   z-index: 20;
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+}
+body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) .app-bar::before {
+  display: none;
 }
 body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) #app > #family-context:not([hidden]) {
   position: fixed;
