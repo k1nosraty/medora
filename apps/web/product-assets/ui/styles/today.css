@@ -178,23 +178,28 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
 .medora #today-story[data-story-period]::before {
   z-index: -1;
   inset-block-start: var(--scene-top);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .35) 14%, #000 34%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .35) 14%, #000 34%);
 }
 .medora #today-story[data-story-period]::after {
   z-index: -2;
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: calc(var(--scene-top) + 64px);
-  inset-block-start: 0;
+  top: -32px;
+  left: calc(var(--scene-offset) - 32px);
+  width: min(calc(100% + 64px), calc(42rem + 64px));
+  height: calc(var(--scene-top) + 128px);
   inset-block-end: auto;
-  background: var(--scene-image) left top var(--scene-y) / 100% var(--scene-height) no-repeat;
+  background:
+    linear-gradient(90deg, transparent 27%, var(--scene-shade) 92%),
+    var(--scene-image) left 32px top var(--scene-y) / auto var(--scene-height) no-repeat;
+  background:
+    linear-gradient(90deg, transparent 27%, color-mix(in srgb, var(--scene-shade) 26%, transparent) 44%,
+      color-mix(in srgb, var(--scene-shade) 80%, transparent) 68%, var(--scene-shade) 92%),
+    var(--scene-image) left 32px top var(--scene-y) / auto var(--scene-height) no-repeat;
   transform: scaleY(-1);
   transform-origin: center center;
-  filter: blur(22px) saturate(118%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  filter: blur(26px) saturate(118%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
 }
 html[dir="ltr"] .medora #today-story[data-story-period]::before {
   left: auto;
@@ -202,8 +207,8 @@ html[dir="ltr"] .medora #today-story[data-story-period]::before {
   transform: scaleX(-1);
 }
 html[dir="ltr"] .medora #today-story[data-story-period]::after {
-  left: 0;
-  right: 0;
+  left: auto;
+  right: calc(var(--scene-offset) - 32px);
   transform: scale(-1, -1);
 }
 body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]) #today-story:is([data-story-period="sleep"], [data-story-period="afternoon"], [data-story-period="night"])) .app-bar :is(.wordmark, .header-tools button) {

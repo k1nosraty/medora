@@ -67,7 +67,25 @@ export function TodayStory({
     if (!app || !dates || !bar) return;
 
     let topEdge = 260;
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncThemeColor = () => {
+      if (!themeMeta) return;
+      const screen = app.dataset.activeScreen;
+      if (!screen || screen === "today") {
+        const bg = getComputedStyle(host).backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          themeMeta.content = bg;
+          return;
+        }
+      }
+      const theme = document.body.dataset.theme;
+      const dark = theme === "dark" || (theme !== "light" && darkMedia.matches);
+      themeMeta.content = dark ? "#151b20" : "#f4f3fa";
+    };
+
     const measure = () => {
+      syncThemeColor();
       const screen = app.dataset.activeScreen;
       if (screen && screen !== "today") {
         app.style.removeProperty("--today-bar-h");
@@ -136,11 +154,18 @@ export function TodayStory({
     ro.observe(host);
     ro.observe(dates);
     if (family) ro.observe(family);
+    const mo = new MutationObserver(syncThemeColor);
+    mo.observe(host, { attributes: true, attributeFilter: ["data-story-period"] });
+    mo.observe(app, { attributes: true, attributeFilter: ["data-active-screen"] });
+    mo.observe(document.body, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
+    darkMedia.addEventListener("change", syncThemeColor);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
     return () => {
       if (raf) window.cancelAnimationFrame(raf);
       ro.disconnect();
+      mo.disconnect();
+      darkMedia.removeEventListener("change", syncThemeColor);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
       if (sheet) {
