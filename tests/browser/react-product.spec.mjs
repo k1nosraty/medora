@@ -75,8 +75,7 @@ for (const [language, width] of [["fa", 390], ["en", 320]]) {
         state.water = [{ id: "sample", day: today(), time: "10:00", amount: 250 }];
       });
     });
-    await page.reload();
-    await page.locator('[data-insight="reports"]').click();
+    await page.goto("/medication/?view=water");
     const row = page.locator(".report-chart-controls");
     const picker = row.getByRole("combobox", {
       name: language === "fa" ? "انتخاب روز یا بازه" : "Choose a day or period",
@@ -85,6 +84,7 @@ for (const [language, width] of [["fa", 390], ["en", 320]]) {
     const next = row.locator("#report-chart-next");
     await expect(picker).toBeVisible();
     await expect(page.locator(".report-chart-picker")).toHaveCount(0);
+    await picker.scrollIntoViewIfNeeded();
     expect(await picker.evaluate((select) => {
       const date = select.parentElement.querySelector(".report-chart-date");
       const { x, y, width, height } = date.getBoundingClientRect();
@@ -94,16 +94,13 @@ for (const [language, width] of [["fa", 390], ["en", 320]]) {
     await page.keyboard.press("Tab");
     await expect(picker).toBeFocused();
     await expect(picker.locator("..")).toHaveCSS("outline-style", "solid");
-    for (const period of ["week", "month", "year"]) {
-      await page.locator(`[data-report-range="${period}"]`).click();
-      await picker.selectOption({ index: 0 });
-      const chart = page.locator("#report-chart > button");
-      await expect(chart.first()).toHaveAttribute("aria-pressed", "true");
-      await expect(previous).toHaveAttribute("aria-disabled", "true");
-      await next.click();
-      await expect(chart.nth(1)).toHaveAttribute("aria-pressed", "true");
-      expect(await picker.evaluate((select) => select.selectedIndex)).toBe(1);
-    }
+    await picker.selectOption({ index: 0 });
+    const chart = page.locator("#report-chart > button");
+    await expect(chart.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    await next.click();
+    await expect(chart.nth(1)).toHaveAttribute("aria-pressed", "true");
+    expect(await picker.evaluate((select) => select.selectedIndex)).toBe(1);
   });
 }
 

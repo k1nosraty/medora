@@ -158,6 +158,7 @@ export function installNavigation({
     today,
     getFamilyView,
     getDates: () => dates,
+    refreshFields,
     render,
     renderDose,
     renderRoutine,

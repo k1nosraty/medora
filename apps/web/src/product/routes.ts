@@ -133,6 +133,8 @@ export function installRoutes({
   }
   const back = root.ownerDocument.querySelector<HTMLElement>("#screen-back")!;
   const home = root.ownerDocument.querySelector<HTMLElement>("#screen-home");
+  const printReport = root.ownerDocument.querySelector<HTMLButtonElement>("#report-doctor-print");
+  if (printReport) printReport.addEventListener("click", () => window.print());
   const brandTitle = root.ownerDocument.title;
   let current: Screen = "today";
 
@@ -196,6 +198,7 @@ export function installRoutes({
     root.ownerDocument.title = `${titles[current]} · ${brandTitle}`;
     back.hidden = current === "today" || current === "insights";
     if (home) home.hidden = current === "today" || current === "insights";
+    if (printReport) printReport.hidden = current !== "insights";
     activate(current, previous, mode);
     if (focus) {
       window.scrollTo(0, 0);

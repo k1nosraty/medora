@@ -800,6 +800,7 @@ for (const version of [1, 2, 3]) {
         "Concurrent edit",
       );
       await page.goto("/medication/?view=insights");
+      await page.locator('[data-insight="calendar"]').click();
       await expect(
         page.locator("#calendar-entries [data-react-dose]"),
       ).toHaveCount(1);

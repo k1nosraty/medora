@@ -15,7 +15,9 @@ import { CalendarShell, paintCalendar } from "./Calendar";
 import { lazy, Suspense } from "react";
 import { SegmentedControl } from "../shared/SegmentedControl";
 import { clearWaterChart } from "../water/WaterChart";
-import type { Period } from "./Reports";
+import type { ReportPeriod } from "./ReportsOverview";
+
+export type { ReportPeriod };
 
 const Reports = lazy(async () => ({ default: (await import("./Reports")).Reports }));
 
@@ -47,6 +49,7 @@ interface Options extends FeatureCalls {
   today(): number;
   getFamilyView(): FamilyView | null;
   getDates(): Dates;
+  refreshFields?(container: HTMLElement): void;
   render(): void;
 }
 function InsightTabs({
@@ -65,17 +68,6 @@ function InsightTabs({
       onChange={choose}
       options={[
         {
-          value: "calendar",
-          ariaControls: "calendar-panel",
-          dataAttrs: { "data-insight": "calendar" },
-          label: (
-            <>
-              <Icon name="calendar" />
-              {t("ui.calendar")}
-            </>
-          ),
-        },
-        {
           value: "reports",
           ariaControls: "reports-panel",
           dataAttrs: { "data-insight": "reports" },
@@ -86,21 +78,64 @@ function InsightTabs({
             </>
           ),
         },
+        {
+          value: "calendar",
+          ariaControls: "calendar-panel",
+          dataAttrs: { "data-insight": "calendar" },
+          label: (
+            <>
+              <Icon name="calendar" />
+              {t("ui.calendar")}
+            </>
+          ),
+        },
       ]}
     />
   );
 }
+export function computeReportRange(
+  period: ReportPeriod,
+  todayDay: number,
+  dates: Dates,
+  customStart: number | null,
+  customEnd: number | null,
+): { first: number; last: number } {
+  if (period === "custom") {
+    const start = customStart ?? todayDay - 29;
+    const end = customEnd ?? todayDay;
+    return start <= end
+      ? { first: start, last: end }
+      : { first: end, last: start };
+  }
+  if (period === "week") {
+    return { first: todayDay - weekIndex(todayDay), last: todayDay };
+  }
+  if (period === "quarter") {
+    return { first: todayDay - 89, last: todayDay };
+  }
+  let first = dates.monthStart(todayDay);
+  if (period === "year") {
+    while (dates.year(first - 1) === dates.year(todayDay)) {
+      first = dates.monthStart(first - 1);
+    }
+  }
+  return { first, last: todayDay };
+}
+
 export function installInsights({
   root,
   today,
   getFamilyView,
   getDates,
+  refreshFields,
   render,
   ...features
 }: Options) {
-  let section: Section = "calendar";
+  let section: Section = "reports";
   let selection = today();
-  let period: Period = "month";
+  let period: ReportPeriod = "month";
+  let customStart: number | null = null;
+  let customEnd: number | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const get = (id: string) => root.querySelector<HTMLElement>("#" + id)!;
   function choose(day: number, focus = false) {
@@ -124,11 +159,11 @@ export function installInsights({
         <div id="insights-tab-host" className="layout-contents" />
       </div>
       <CalendarShell
-        hidden={false}
+        hidden
         shift={shift}
         reset={() => choose(today(), true)}
       />
-      <div id="reports-panel" hidden />
+      <div id="reports-panel" />
     </>,
   );
   function select(next: Section) {
@@ -146,12 +181,32 @@ export function installInsights({
       />,
     );
   }
-  select("calendar");
+  select("reports");
   const stop = () => clearTimeout(timer);
+  function setPeriod(next: ReportPeriod) {
+    period = next;
+    if (next === "custom" && (customStart === null || customEnd === null)) {
+      const end = today();
+      customStart = end - 29;
+      customEnd = end;
+    }
+    render();
+  }
+  function setCustomRange(start: number, end: number) {
+    if (start <= end) {
+      customStart = start;
+      customEnd = end;
+    } else {
+      customStart = end;
+      customEnd = start;
+    }
+    period = "custom";
+    render();
+  }
   function paint(state: CareState, index: Index) {
     stop();
     const dates = getDates();
-    const last = today();
+    const todayDay = today();
     const view = getFamilyView();
     if (section === "calendar") {
       paintCalendar({
@@ -160,17 +215,19 @@ export function installInsights({
         index,
         dates,
         day: selection,
-        today: last,
+        today: todayDay,
         view,
         choose,
       });
       return;
     }
-    let first =
-      period === "week" ? last - weekIndex(last) : dates.monthStart(last);
-    if (period === "year")
-      while (dates.year(first - 1) === dates.year(last))
-        first = dates.monthStart(first - 1);
+    const { first, last } = computeReportRange(
+      period,
+      todayDay,
+      dates,
+      customStart,
+      customEnd,
+    );
     paintFeature(
       get("reports-panel"),
       <Suspense fallback={<p className="empty quiet" role="status">{t("ui.loading-medora")}</p>}>
@@ -178,14 +235,15 @@ export function installInsights({
           first={first}
           last={last}
           period={period}
+          customStart={customStart ?? todayDay - 29}
+          customEnd={customEnd ?? todayDay}
+          onCustomRangeChange={setCustomRange}
+          refreshFields={refreshFields}
           dates={dates}
           state={state}
           index={index}
           view={view}
-          change={(value) => {
-            period = value;
-            render();
-          }}
+          change={setPeriod}
         />
       </Suspense>,
     );

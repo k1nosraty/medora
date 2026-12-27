@@ -7,6 +7,7 @@ import { waterGoalReached } from "@medora/domain/browser/care-plan";
 import { changeReminderRevision } from "../../../product-assets/public/medication/features/reminders/service.js";
 import { localClock } from "../../../product-assets/public/medication/shared/ui/input-values.js";
 import { renderEntries, type WaterEntry } from "./WaterEntries";
+import { clearWaterChart, renderWaterChart } from "./WaterChart";
 import { WaterLogForm, type WaterTarget } from "./WaterLogForm";
 import { paintFeature } from "../renderer";
 import { confirmAction } from "../ConfirmDialog";
@@ -169,7 +170,7 @@ export function installWater({
 
   function renderWater(
     day: number,
-    index: { waterOn(day: number): Iterable<WaterEntry> },
+    index: { waterOn(day: number): Iterable<WaterEntry>; waterTotal(day: number): number },
     total: number,
     goal: number,
     progress: number,
@@ -187,6 +188,21 @@ export function installWater({
         ? t("ui.water-goal-reached")
         : t("ui.value-ml-to-reach-your-goal", numbers.format(goal - total));
     fillGlass("water-summary", progress);
+    const trendCard = document.getElementById("water-trend-card");
+    if (trendCard) {
+      const end = Math.max(day, today());
+      const first = end - 13;
+      const range = Array.from({ length: 14 }, (_, i) => index.waterTotal(first + i));
+      const hasTrend = range.some((amount) => amount > 0);
+      trendCard.hidden = !hasTrend;
+      const goalEl = document.getElementById("report-goal-label");
+      if (goalEl) goalEl.textContent = t("ui.current-daily-goal-value-ml", numbers.format(goal));
+      if (hasTrend) {
+        renderWaterChart(range, first, goal, false, formatShortDate, formatDay, (d) => d);
+      } else {
+        clearWaterChart();
+      }
+    }
     const entries = [...index.waterOn(day)]
       .reverse()
       .sort((a, b) => b.time.localeCompare(a.time));

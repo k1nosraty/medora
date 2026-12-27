@@ -14,5 +14,23 @@
           </div>
           <button id="water-custom-action" type="button" class="secondary block-action glass-secondary-action" data-open-water>{{msg:ui.custom-amount}}</button>
         </section>
+        <section id="water-trend-card" class="feature water program-water report-card" aria-label="{{msg:ui.water-intake-chart}}" hidden>
+          <div id="report-water-trend" class="report-trend">
+            <p class="report-goal">
+              <span aria-hidden="true"></span>
+              <span id="report-goal-label"></span>
+            </p>
+            <div id="report-chart" class="report-chart" role="group" aria-label="{{msg:ui.water-intake-chart}}"></div>
+            <div id="report-chart-dates" class="quiet"></div>
+            <div class="report-chart-controls">
+              <button type="button" id="report-chart-previous" class="secondary icon-button" aria-label="{{msg:ui.previous-chart-period}}"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+              <div class="report-chart-date-picker">
+                <p id="report-chart-selection" class="quiet" aria-live="polite"></p>
+                <select id="report-chart-pick" aria-label="{{msg:ui.select-chart-date}}"></select>
+              </div>
+              <button type="button" id="report-chart-next" class="secondary icon-button reverse" aria-label="{{msg:ui.next-chart-period}}"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+            </div>
+          </div>
+        </section>
         <section class="water-history-entries"><h2>{{msg:ui.water-log}}</h2><div id="water-entries" data-context-list></div></section>
       </div>

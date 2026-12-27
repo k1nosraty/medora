@@ -98,7 +98,7 @@ test("Today’s cover follows local time and reacts to the selected accent", asy
   await page.clock.runFor(60_000);
   await expect(cover).toHaveAttribute("data-story-period", "sleep");
   const colors = () => cover.evaluate(node => ({
-    background: getComputedStyle(node).backgroundColor,
+    background: getComputedStyle(node).backgroundImage,
     rim: getComputedStyle(node, "::after").borderTopColor
   }));
   const blue = await colors();
@@ -447,6 +447,7 @@ test("English profile and calendar remain usable on desktop", async ({ page }) =
   await expect(page.locator("#settings-subtitle")).toHaveText("Personal information and cycle");
   await page.locator('[data-close="settings-dialog"]').click();
   await page.locator(".dock [data-destination=insights]").click();
+  await page.locator("[data-insight=calendar]").click();
   const date = page.locator('#calendar-days [tabindex="0"]');
   await expect(date).toHaveCount(1);
   const first = await date.getAttribute("data-focus-key");
@@ -791,6 +792,7 @@ test.describe("appointments on a device in Tehran", () => {
     await expect(page.locator("#visit-zone-summary")).toHaveText("Appointment time in Toronto");
     await page.keyboard.press("Escape");
     await page.locator('.dock [data-destination="insights"]').click();
+    await page.locator('[data-insight="calendar"]').click();
     await page.locator('#calendar-days button[aria-pressed="true"]').press("ArrowRight");
     await page.locator('#calendar-days button[tabindex="0"]').press("Enter");
     await startVisit();
@@ -883,11 +885,9 @@ test("English cycle choices and the water report picker have readable labels", a
   await page.goto("/medication/?view=cycle");
   await page.locator("#cycle-add").click();
   await expect(page.locator("#cycle-flow option")).toHaveText(["Not selected", "Light", "Medium", "Heavy"]);
-  await page.goto("/medication/?view=insights");
-  await page.locator('[data-insight="reports"]').click();
-  await expect(page.getByLabel("Choose a day or period")).toBeVisible();
+  await page.goto("/medication/?view=water");
+  await expect(page.locator("#report-chart-pick")).toBeVisible();
   await expect(page.locator('#report-chart-pick option:checked')).toContainText("250 mL");
-  await page.locator('#report-range [data-report-range="week"]').click();
   const select = page.locator("#report-chart-pick");
   await select.selectOption({ index: 0 });
   await expect(page.locator("#report-chart button").first()).toHaveAttribute("aria-pressed", "true");
@@ -1137,6 +1137,7 @@ test("cycle daily log, past dates, estimate, print and privacy controls work in 
   await expect(page.locator("#cycle-day-dialog")).toBeHidden();
   await expect(page.locator("#cycle-today-detail")).toContainText("Spotting");
   await page.locator(".dock [data-destination=insights]").click();
+  await page.locator('[data-insight="calendar"]').click();
   const calendarCards = page.locator("#calendar-entries > .day-card");
   expect(await calendarCards.evaluateAll(cards => cards.map(card => card.dataset.cardKind)))
     .toEqual(["water", "sleep", "cycle", "medicine"]);
