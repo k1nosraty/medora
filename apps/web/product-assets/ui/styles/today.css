@@ -10,9 +10,11 @@ body.medora { overflow-x: clip; }
   position: fixed;
   inset-block-start: 0;
   inset-inline: 0;
-  block-size: calc(var(--today-top-h, 17rem) + 1.8rem);
+  block-size: calc(var(--today-top-h, 17rem) + 2.8rem);
   z-index: 11;
-  background: linear-gradient(to bottom, var(--page) 0%, var(--page) 88%, transparent 100%);
+  background: var(--page-background);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
   pointer-events: none;
 }
 body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"])) .app-bar {
@@ -55,8 +57,6 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
     radial-gradient(ellipse at 83% 15%, var(--cover-haze), transparent 56%),
     linear-gradient(150deg, var(--cover-shade), var(--cover) 55%, var(--cover-light));
   border-radius: 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgb(0 0 0 / .62) 66%, rgb(0 0 0 / .24) 82%, rgb(0 0 0 / .06) 93%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgb(0 0 0 / .62) 66%, rgb(0 0 0 / .24) 82%, rgb(0 0 0 / .06) 93%, transparent 100%);
   pointer-events: none;
 }
 .medora .today-story::after {
@@ -87,7 +87,7 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   mask-image: linear-gradient(#000 88%, transparent);
 }
 html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
-.story-copy { min-inline-size: 0; }
+.story-copy { position: relative; z-index: 2; min-inline-size: 0; }
 .medora .story-label { display: inline-block; padding: .12rem .45rem; border: 1px solid #fff5; background: var(--cover-badge); border-radius: .7rem; font-size: .72rem; }
 .medora .story-copy h2 { margin: .35rem 0 .15rem; font-weight: 850; font-size: clamp(1.55rem, 6.5vw, 2.85rem); line-height: 1.18; text-wrap: balance; }
 .medora #story-summary { margin-block: .3rem 0; color: var(--cover-text); font-size: clamp(.75rem, 2.8vw, .95rem); }
@@ -110,7 +110,7 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   --scene-offset: 0px;
   --scene-top: calc(2.1rem + env(safe-area-inset-top));
   --scene-shade: #383072;
-  background: var(--scene-shade);
+  background: linear-gradient(to bottom, var(--scene-shade) 0%, var(--scene-shade) 44%, transparent 96%);
 }
 .medora #today-story[data-story-period="morning"] {
   --scene-y: 0%;
@@ -165,41 +165,30 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
   position: absolute;
   left: var(--scene-offset);
   height: calc(100% - var(--scene-top));
-  width: min(100%, 42rem);
+  width: calc(100% - var(--scene-offset));
   background:
-    linear-gradient(90deg, transparent 27%, var(--scene-shade) 92%),
+    linear-gradient(90deg, transparent min(27%, 11rem), var(--scene-shade) min(92%, 38.6rem)),
     var(--scene-image) left top var(--scene-y) / auto var(--scene-height) no-repeat;
   background:
-    linear-gradient(90deg, transparent 27%, color-mix(in srgb, var(--scene-shade) 26%, transparent) 44%,
-      color-mix(in srgb, var(--scene-shade) 80%, transparent) 68%, var(--scene-shade) 92%),
+    linear-gradient(90deg, transparent min(27%, 11rem), color-mix(in srgb, var(--scene-shade) 26%, transparent) min(44%, 18.5rem),
+      color-mix(in srgb, var(--scene-shade) 80%, transparent) min(68%, 28.5rem), var(--scene-shade) min(92%, 38.6rem)),
     var(--scene-image) left top var(--scene-y) / auto var(--scene-height) no-repeat;
   pointer-events: none;
 }
 .medora #today-story[data-story-period]::before {
   z-index: -1;
   inset-block-start: var(--scene-top);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .35) 14%, #000 34%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .35) 14%, #000 34%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 44%, rgb(0 0 0 / .72) 60%, rgb(0 0 0 / .32) 76%, rgb(0 0 0 / .08) 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 44%, rgb(0 0 0 / .72) 60%, rgb(0 0 0 / .32) 76%, rgb(0 0 0 / .08) 90%, transparent 100%);
 }
 .medora #today-story[data-story-period]::after {
   z-index: -2;
-  top: -32px;
-  left: calc(var(--scene-offset) - 32px);
-  width: min(calc(100% + 64px), calc(42rem + 64px));
-  height: calc(var(--scene-top) + 128px);
-  inset-block-end: auto;
-  background:
-    linear-gradient(90deg, transparent 27%, var(--scene-shade) 92%),
-    var(--scene-image) left 32px top var(--scene-y) / auto var(--scene-height) no-repeat;
-  background:
-    linear-gradient(90deg, transparent 27%, color-mix(in srgb, var(--scene-shade) 26%, transparent) 44%,
-      color-mix(in srgb, var(--scene-shade) 80%, transparent) 68%, var(--scene-shade) 92%),
-    var(--scene-image) left 32px top var(--scene-y) / auto var(--scene-height) no-repeat;
+  inset-block-end: calc(100% - var(--scene-top) - 36px);
   transform: scaleY(-1);
   transform-origin: center center;
-  filter: blur(26px) saturate(118%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
+  filter: blur(22px) saturate(114%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
 }
 html[dir="ltr"] .medora #today-story[data-story-period]::before {
   left: auto;
@@ -208,7 +197,7 @@ html[dir="ltr"] .medora #today-story[data-story-period]::before {
 }
 html[dir="ltr"] .medora #today-story[data-story-period]::after {
   left: auto;
-  right: calc(var(--scene-offset) - 32px);
+  right: var(--scene-offset);
   transform: scale(-1, -1);
 }
 body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]) #today-story:is([data-story-period="sleep"], [data-story-period="afternoon"], [data-story-period="night"])) .app-bar :is(.wordmark, .header-tools button) {
@@ -218,6 +207,44 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
 .medora #today-story[data-story-period] .story-label {
   border-color: color-mix(in srgb, var(--cover-text) 28%, transparent);
   background: color-mix(in srgb, var(--cover-text) 10%, transparent);
+}
+.medora[data-theme="dark"] #today-story[data-story-period] {
+  --scene-shade: #23263a;
+  --cover-text: #f4f2ff;
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .medora[data-theme="dark"] #today-story[data-story-period] {
+    --scene-shade: color-mix(in srgb, var(--page) 64%, var(--accent-dark-cover));
+  }
+}
+.medora[data-theme="dark"] #today-story[data-story-period]::before {
+  filter: brightness(.68) contrast(1.04) saturate(.92);
+}
+.medora[data-theme="dark"] #today-story[data-story-period]::after {
+  filter: blur(22px) brightness(.64) saturate(1.04);
+}
+.medora[data-theme="dark"] .app-bar :is(.wordmark, .header-tools button) {
+  color: #f4f2ff;
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) #today-story[data-story-period] {
+    --scene-shade: #23263a;
+    --cover-text: #f4f2ff;
+  }
+  @supports (color: color-mix(in srgb, red, blue)) {
+    .medora:not([data-theme="light"]) #today-story[data-story-period] {
+      --scene-shade: color-mix(in srgb, var(--page) 64%, var(--accent-dark-cover));
+    }
+  }
+  .medora:not([data-theme="light"]) #today-story[data-story-period]::before {
+    filter: brightness(.68) contrast(1.04) saturate(.92);
+  }
+  .medora:not([data-theme="light"]) #today-story[data-story-period]::after {
+    filter: blur(22px) brightness(.64) saturate(1.04);
+  }
+  .medora:not([data-theme="light"]) .app-bar :is(.wordmark, .header-tools button) {
+    color: #f4f2ff;
+  }
 }
 @media (max-width: 31rem) {
   .medora #today-story[data-story-period] { --scene-offset: -1.3rem; }
