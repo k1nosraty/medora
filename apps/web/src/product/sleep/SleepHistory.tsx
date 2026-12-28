@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { paintFeature } from "../renderer";
+import { HistoryList, HistoryRow, type HistoryBadge, type Tone } from "../shared/HistoryRow";
 
 interface Cell {
   day: number;
@@ -9,10 +10,18 @@ interface Cell {
   size: string;
   choose(): void;
 }
-interface Night {
+export interface Night {
   id: string;
   title: string;
+  durationText: string;
+  durationMin: number | null;
+  goalMin: number;
+  kind: "main" | "nap" | "active";
+  kindLabel: string;
+  dateText: string;
+  timesText: string;
   when: string;
+  qualityKey: "" | "good" | "fair" | "poor";
   quality: string;
   note: string;
   actions: {
@@ -22,6 +31,9 @@ interface Night {
     remove(): void;
   } | null;
 }
+
+const qualityTone = (key: Night["qualityKey"]): Tone | undefined =>
+  key === "good" ? "ok" : key === "fair" ? "warn" : key === "poor" ? "danger" : undefined;
 
 export function renderSleepChart(host: HTMLElement, cells: Cell[]) {
   paintFeature(
@@ -50,33 +62,36 @@ export function renderSleepChart(host: HTMLElement, cells: Cell[]) {
 export function renderSleepHistory(host: HTMLElement, entries: Night[]) {
   paintFeature(
     host,
-    entries.map((night) => (
-      <article key={night.id} className="sleep-history-row">
-        <div>
-          <strong>{night.title}</strong>
-          <p className="quiet">{night.when}</p>
-          {night.quality && <p className="quiet">{night.quality}</p>}
-          {night.note && <p className="quiet">{night.note}</p>}
-        </div>
-        {night.actions && (
-          <>
-            <button
-              type="button"
-              className="text-button"
-              onClick={night.actions.edit}
-            >
-              {night.actions.editLabel}
-            </button>
-            <button
-              type="button"
-              className="text-button danger-link"
-              onClick={night.actions.remove}
-            >
-              {night.actions.removeLabel}
-            </button>
-          </>
-        )}
-      </article>
-    )),
+    <HistoryList
+      items={entries}
+      keyOf={(n) => n.id}
+      renderItem={(night) => {
+        const badges: HistoryBadge[] = [];
+        if (night.kind !== "main") badges.push({ label: night.kindLabel, tone: "accent" });
+        const tone = qualityTone(night.qualityKey);
+        if (night.quality && tone) badges.push({ label: night.quality, tone });
+        const meterPercent =
+          night.durationMin !== null && night.goalMin > 0
+            ? Math.min(100, Math.round((night.durationMin / night.goalMin) * 100))
+            : undefined;
+        return (
+          <HistoryRow
+            title={night.durationText}
+            stripTone={tone}
+            badges={badges}
+            meta={
+              <>
+                <span>{night.dateText}</span>
+                <span aria-hidden="true">·</span>
+                <span>{night.timesText}</span>
+              </>
+            }
+            note={night.note || undefined}
+            meterPercent={meterPercent}
+            actions={night.actions}
+          />
+        );
+      }}
+    />,
   );
 }

@@ -1,10 +1,4 @@
-.medora .segmented:not(.glass-toolbar) { background: var(--stage); }
-.medora .glass-toolbar { padding: .3rem; border-radius: 1.18rem; }
-.medora #report-range button[aria-pressed="true"] {
-  background: var(--dock-active);
-  color: var(--action);
-  box-shadow: 0 .14rem .35rem var(--glass-shadow);
-}
+.medora .glass-toolbar:not(.segmented) { padding: .3rem; border-radius: 1.18rem; }
 .medora #visit-filters button { min-inline-size: 0; text-wrap: balance; }
 .medora #visits-more { justify-self: center; padding-inline: 1rem; }
 .medora #visits > h2 { margin: .35rem .1rem 0; font-size: .88rem; }

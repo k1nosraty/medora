@@ -110,9 +110,8 @@ html[dir="ltr"] .medora :is(.program-card, .program-banner-surface) { --art-side
 }
 .medora .plan-panel-filters { margin-block: .75rem; }
 .medora .plan-panel-filters button[aria-pressed="true"] {
-  background: var(--program-fill);
   color: var(--program-ink);
-  box-shadow: 0 .14rem .35rem var(--glass-shadow);
+  border-color: color-mix(in srgb, var(--program-ink) 28%, var(--glass-lens-border));
 }
 .medora .routine-search {
   display: grid;

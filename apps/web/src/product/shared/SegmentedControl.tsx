@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 export interface SegmentedOption<T extends string> {
   value: T;
   label: ReactNode;
+  id?: string | undefined;
   disabled?: boolean | undefined;
   ariaControls?: string | undefined;
   dataAttrs?: Record<string, string> | undefined;
@@ -14,7 +15,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   mode = "tabs",
-  className = "",
+  className = "segmented",
   buttonClassName = "",
   ariaLabel,
 }: {
@@ -43,6 +44,7 @@ export function SegmentedControl<T extends string>({
         return (
           <button
             key={option.value}
+            id={option.id}
             type="button"
             role={isGroup ? undefined : "tab"}
             className={btnClass || undefined}

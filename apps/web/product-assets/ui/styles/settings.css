@@ -5,17 +5,24 @@
   margin: 0;
   inline-size: 100%;
   max-inline-size: 100%;
-  block-size: 100vh;
-  block-size: 100dvh;
-  max-block-size: 100vh;
-  max-block-size: 100dvh;
+  block-size: 100%;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  max-block-size: 100%;
   border-radius: 0;
   border: 0;
   box-shadow: none;
+  background-color: var(--page);
   background: var(--page-background);
+  isolation: isolate;
 }
 .medora .shared-panel.settings-dialog::backdrop,
-.medora .settings-dialog::backdrop { background: var(--page-background); }
+.medora .settings-dialog::backdrop {
+  background-color: var(--page);
+  background: var(--page-background);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .medora .shared-panel.settings-dialog > .sheet-header,
 .medora .settings-dialog > .sheet-header,
 .medora .settings-dialog .sheet-header {
@@ -31,6 +38,7 @@
   padding: max(.85rem, calc(.4rem + env(safe-area-inset-top))) max(1rem, env(safe-area-inset-right)) .55rem max(1rem, env(safe-area-inset-left));
 }
 .medora .settings-dialog .sheet-body {
+  flex: 1 1 auto;
   box-sizing: border-box;
   inline-size: min(100%, 46rem);
   margin-inline: auto;

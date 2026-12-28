@@ -35,7 +35,7 @@
   font-size: .82rem;
   line-height: 1;
   white-space: nowrap;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
 }
 .medora #sleep-manual {
   display: grid;
@@ -57,7 +57,7 @@
   inline-size: .95rem;
   block-size: .95rem;
 }
-.medora .sleep-actions .block-action { --action: #81511f; }
+.medora .sleep-actions .block-action { --action: var(--category-sleep-ink); }
 .medora #sleep-actions .secondary {
   background: color-mix(in srgb, var(--panel) 78%, transparent);
   color: var(--category-sleep-ink);
@@ -82,7 +82,38 @@
 .sleep-endpoint legend { font-size: .86rem; font-weight: 700; padding-inline: .3rem; color: var(--category-sleep-ink); }
 #sleep-duration-preview { margin: 0; text-align: center; }
 #sleep-duration-preview:empty { display: none; }
-.sleep-periods { display: flex; flex-wrap: wrap; gap: .38rem; }
+.medora .sleep-periods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: .2rem;
+  padding: .24rem;
+  border-radius: var(--seg-radius);
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  box-shadow: var(--glass-pill-shadow);
+  backdrop-filter: var(--glass-blur-md);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+}
+.medora .sleep-periods button {
+  margin: 0;
+  min-block-size: 2rem;
+  padding: .3rem .75rem;
+  border-radius: var(--seg-radius);
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 600;
+}
+.medora .sleep-periods button[aria-pressed="true"] {
+  background: var(--glass-lens-bg);
+  border-color: color-mix(in srgb, var(--category-sleep-bar) 42%, var(--glass-pill-border));
+  box-shadow: var(--glass-lens-shadow);
+  color: var(--category-sleep-ink);
+  font-weight: 700;
+}
 .sleep-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; padding: 0; gap: .18rem; }
 .sleep-chart li { min-inline-size: 0; }
 .sleep-chart button { display: grid; grid-template-rows: 1fr auto; place-items: end center; width: 100%; height: 6rem; padding: .22rem; border-radius: .7rem; }
@@ -90,9 +121,15 @@
 .sleep-chart button[aria-pressed="true"] { background: var(--category-sleep-fill); color: var(--category-sleep-ink); }
 .sleep-chart button > span { min-height: 2px; height: var(--sleep-bar); width: min(70%, 1.5rem); border-radius: .4rem; background: var(--category-sleep-bar); }
 .sleep-chart button > span[style*=": 0%"] { background: var(--outline); }
-.sleep-history-row { display: flex; align-items: center; gap: .3rem; border-block-start: 1px solid var(--outline); padding-block: .35rem; }
-.sleep-history-row > div { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
-.sleep-history-row p { margin: .14rem 0; }
+.medora [data-screen="sleep"] {
+  --ds-tint: var(--category-sleep-ink);
+  --ds-ink: var(--category-sleep-ink);
+  --ds-fill: var(--category-sleep-fill);
+  padding-block-end: var(--dock-clearance);
+}
+.medora .sleep-period-bar-host {
+  margin-block: .45rem .35rem;
+}
 @media(max-width: 350px) { .sleep-fields { grid-template-columns: 1fr; } }
 .medora .calendar-dots i.sleep { background: var(--category-sleep-bar); }
 .medora #reports-panel .report-card.program-sleep {
@@ -100,21 +137,29 @@
 }
 .medora[data-finish="matte"] #app #report-sleep-card .report-hero { background: none; box-shadow: none; }
 .medora .quick-item.program-sleep .category-art { inline-size: 2.6rem; block-size: 2.25rem; }
-.medora .sleep-charts { display: grid; gap: .95rem; margin-block-start: .35rem; }
+.medora .sleep-charts {
+  display: grid;
+  gap: .75rem;
+  margin-block-start: .25rem;
+  min-inline-size: 0;
+}
 .medora .sleep-charts-empty { margin: .3rem 0; font-size: .85rem; }
 .medora .sleep-readout {
+  box-sizing: border-box;
+  inline-size: 100%;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: .5rem;
   flex-wrap: wrap;
-  padding: .45rem .65rem;
+  padding: .48rem .7rem;
   border-radius: .85rem;
   background: color-mix(in srgb, var(--category-sleep-fill) 65%, var(--panel));
   font-size: .8rem;
+  overflow-wrap: anywhere;
 }
 .medora .sleep-readout strong { color: var(--category-sleep-ink); font-weight: 760; }
-.medora .sleep-chart-block { display: grid; gap: .3rem; }
+.medora .sleep-chart-block { display: grid; gap: .25rem; min-inline-size: 0; }
 .medora .sleep-chart-label { font-size: .76rem; font-weight: 680; color: var(--muted); }
 .medora svg.sleep-svg:not(.icon-library) {
   display: block;
@@ -124,7 +169,7 @@
   fill: none;
   stroke: none;
   stroke-width: 0;
-  overflow: visible;
+  overflow: hidden;
   direction: ltr;
 }
 .medora .sleep-grid { stroke: color-mix(in srgb, var(--outline) 75%, transparent); stroke-width: 1; }
@@ -148,7 +193,7 @@
 .medora .sleep-day-timeline {
   position: relative;
   block-size: 2.3rem;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
   background: var(--stage);
   overflow: hidden;
   direction: ltr;
@@ -160,7 +205,7 @@
   min-block-size: 0;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
   background: var(--category-sleep-bar);
   cursor: pointer;
 }
@@ -173,7 +218,8 @@
 .medora .sleep-x-axis {
   display: flex;
   justify-content: space-between;
-  font-size: .76rem;
+  padding-inline: .25rem;
+  font-size: .74rem;
   font-weight: 600;
   color: var(--muted);
   direction: ltr;

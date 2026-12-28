@@ -1,11 +1,13 @@
+import { createElement } from "react";
 import { installDayNavigation } from "./dayNavigation";
 import { installRoutes, type Screen } from "./routes";
+import { paintFeature } from "./renderer";
+import { SegmentedControl } from "./shared/SegmentedControl";
 import {
   defaultCalendar,
   listSeparator,
   t,
 } from "../../product-assets/public/medication/shared/i18n/locale.js";
-import { setPressed } from "../../product-assets/public/medication/shared/ui/controls.js";
 import { installInsights } from "./insights/Insights";
 import { applyDisplay } from "../../product-assets/public/medication/styles/display.js";
 import { installSettingsDialog } from "./settings/SettingsDialog";
@@ -129,6 +131,7 @@ export function installNavigation({
     getFamilyView,
     mutate,
     refreshFields,
+    openDate,
     formatDay,
     formatShortDate: (day) => dates.shortDate(day),
   });
@@ -186,7 +189,7 @@ export function installNavigation({
       show("insights");
     },
     add: () => entry?.("cycle"),
-    logDay: () => cycleDaily.open(Math.min(actionDay(), today())),
+    logDay: (day?: number) => cycleDaily.open(day ?? Math.min(actionDay(), today())),
   });
   const sleep = installSleep({
     getState,
@@ -264,8 +267,8 @@ export function installNavigation({
   });
   function showCycleHistory() {
     if (show("cycle") && !$("cycle-records").hidden) {
-      $("cycle-records").scrollIntoView({ block: "start" });
-      $("cycle-history-title").focus({ preventScroll: true });
+      $("cycle-records")?.getAttribute("data-skip");
+      $("cycle-history-title")?.focus({ preventScroll: true });
     }
   }
 
@@ -459,21 +462,41 @@ export function installNavigation({
     else if (screen === "insights") insights.paint(state, index);
   }
 
-  const visitFilters = document.querySelectorAll<HTMLElement>(
-    "[data-visit-filter]",
-  );
-  function setVisitFilter(value: string | undefined) {
-    setPressed(
-      visitFilters,
-      (option: HTMLElement) => option.dataset.visitFilter === value,
+  const visitFiltersHost = document.getElementById("visit-filters")!;
+  visitFiltersHost.removeAttribute("id");
+  visitFiltersHost.className = "program-visit";
+  let visitFilter: "day" | "all" | "upcoming" | "past" = "all";
+  function paintVisitFilters(dayLabel = t("ui.today")) {
+    paintFeature(
+      visitFiltersHost,
+      createElement(SegmentedControl<"day" | "all" | "upcoming" | "past">, {
+        mode: "group",
+        id: "visit-filters",
+        className: "plan-panel-filters segmented glass-toolbar program-visit",
+        ariaLabel: t("ui.appointment-filter"),
+        value: visitFilter,
+        options: [
+          { value: "day", label: dayLabel, dataAttrs: { "data-visit-filter": "day" } },
+          { value: "all", label: t("ui.all"), dataAttrs: { "data-visit-filter": "all" } },
+          { value: "upcoming", label: t("ui.upcoming"), dataAttrs: { "data-visit-filter": "upcoming" } },
+          { value: "past", label: t("ui.past-and-cancelled"), dataAttrs: { "data-visit-filter": "past" } },
+        ],
+        onChange: (next) => {
+          setVisitFilter(next);
+          render();
+        },
+      }),
     );
-    appointments.setFilter(value);
   }
-  for (const option of visitFilters)
-    option.addEventListener("click", () => {
-      setVisitFilter(option.dataset.visitFilter);
-      render();
-    });
+  function setVisitFilter(value: string | undefined) {
+    if (value === "day" || value === "all" || value === "upcoming" || value === "past")
+      visitFilter = value;
+    appointments.setFilter(visitFilter);
+    paintVisitFilters(
+      selectedDay() === today() ? t("ui.today") : t("ui.this-day"),
+    );
+  }
+  paintVisitFilters();
   function changeContext() {
     clearFeature($("today-timeline-react"));
     clearFeature($("cycle-tracking"));

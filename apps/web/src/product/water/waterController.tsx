@@ -7,7 +7,7 @@ import { waterGoalReached } from "@medora/domain/browser/care-plan";
 import { changeReminderRevision } from "../../../product-assets/public/medication/features/reminders/service.js";
 import { localClock } from "../../../product-assets/public/medication/shared/ui/input-values.js";
 import { renderEntries, type WaterEntry } from "./WaterEntries";
-import { clearWaterChart, renderWaterChart } from "./WaterChart";
+import { WaterTrendCard } from "./WaterTrendCard";
 import { WaterLogForm, type WaterTarget } from "./WaterLogForm";
 import { paintFeature } from "../renderer";
 import { confirmAction } from "../ConfirmDialog";
@@ -36,6 +36,7 @@ interface Options {
     day?: number,
   ): Promise<boolean>;
   refreshFields(container: HTMLElement): void;
+  openDate?: (() => void) | undefined;
   formatDay(day: number): string;
   formatShortDate(day: number): string;
 }
@@ -56,6 +57,7 @@ export function installWater({
   getFamilyView = () => null,
   mutate,
   refreshFields,
+  openDate,
   formatDay,
   formatShortDate,
 }: Options) {
@@ -190,22 +192,23 @@ export function installWater({
     fillGlass("water-summary", progress);
     const trendCard = document.getElementById("water-trend-card");
     if (trendCard) {
-      const end = Math.max(day, today());
-      const first = end - 13;
-      const range = Array.from({ length: 14 }, (_, i) => index.waterTotal(first + i));
-      const hasTrend = range.some((amount) => amount > 0);
-      trendCard.hidden = !hasTrend;
-      const goalEl = document.getElementById("report-goal-label");
-      if (goalEl) goalEl.textContent = t("ui.current-daily-goal-value-ml", numbers.format(goal));
-      if (hasTrend) {
-        renderWaterChart(range, first, goal, false, formatShortDate, formatDay, (d) => d);
-      } else {
-        clearWaterChart();
-      }
+      trendCard.hidden = false;
+      paintFeature(
+        trendCard,
+        <WaterTrendCard
+          selectedDay={day}
+          today={today()}
+          goal={goal}
+          index={index}
+          formatShortDate={formatShortDate}
+          formatDay={formatDay}
+          onOpenDate={openDate}
+        />,
+      );
     }
     const entries = [...index.waterOn(day)]
       .reverse()
-      .sort((a, b) => b.time.localeCompare(a.time));
+      .sort((a, b) => (b.time ?? "").localeCompare(a.time ?? ""));
     renderEntries($("water-entries"), {
       entries,
       view,

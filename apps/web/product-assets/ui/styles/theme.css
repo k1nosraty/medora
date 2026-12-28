@@ -76,10 +76,19 @@ html:has(body.medora[data-theme="dark"]) { background: #151b20; }
   --glass-card-blur: var(--glass-blur-md);
   --glass-card-fill: color-mix(in srgb, var(--panel) 22%, transparent);
   --glass-card-fill-strong: color-mix(in srgb, var(--panel) 40%, transparent);
+  --glass-pill-bg: linear-gradient(160deg, color-mix(in srgb, #fff 24%, transparent), transparent 55%), color-mix(in srgb, var(--action) 4%, color-mix(in srgb, var(--panel) 60%, transparent));
+  --glass-pill-border: color-mix(in srgb, #fff 44%, var(--glass-rim));
+  --glass-pill-shadow: inset 0 1px 1px color-mix(in srgb, #fff 55%, transparent), inset 0 -1px 1px color-mix(in srgb, var(--action) 8%, transparent), 0 .16rem .45rem var(--glass-shadow);
+  --glass-lens-bg: radial-gradient(ellipse 90% 60% at 50% 8%, color-mix(in srgb, #fff 52%, transparent), transparent 72%), linear-gradient(160deg, color-mix(in srgb, #fff 32%, transparent), transparent 58%), color-mix(in srgb, var(--action) 14%, color-mix(in srgb, var(--panel) 32%, transparent));
+  --glass-lens-border: color-mix(in srgb, #fff 68%, var(--action));
+  --glass-lens-shadow: inset 0 1px 1.5px color-mix(in srgb, #fff 78%, transparent), inset 0 -1.5px 2px color-mix(in srgb, var(--action) 22%, transparent), 0 .12rem .35rem color-mix(in srgb, var(--action) 14%, transparent);
   --radius-sm: .75rem;
   --radius-md: .95rem;
   --radius-lg: 1.4rem;
   --radius-pill: 999px;
+  --seg-radius: var(--radius-md);
+  --seg-item-radius: var(--radius-sm);
+  --seg-btn-height: 2.35rem;
   --status-info-bg: #dbeafe;
   --status-info-ink: #1e40af;
   --status-ok-bg: #dcfce7;
@@ -96,6 +105,13 @@ html:has(body.medora[data-theme="dark"]) { background: #151b20; }
   --category-sleep-ink: #79501f;
   --category-sleep-fill: #f0dfc7;
   --category-sleep-bar: #a36824;
+  --health-ctx-fasting: #0f766e;
+  --health-ctx-meal: #b45309;
+  --health-ctx-random: #4f46e5;
+  --bmi-under: #2563eb;
+  --bmi-normal: #15803d;
+  --bmi-over: #b45309;
+  --bmi-obese: #b91c1c;
   --z-menu-open: 10;
   --dock-clearance: calc(5.5rem + env(safe-area-inset-bottom));
   --mint: #dcf0bf;
@@ -124,6 +140,12 @@ html:has(body.medora[data-theme="dark"]) { background: #151b20; }
     --glass-rim: color-mix(in srgb, var(--action) 24%, transparent);
     --glass-glint: color-mix(in srgb, var(--action) 13%, transparent);
     --glass-shadow: #0006;
+    --glass-pill-bg: linear-gradient(160deg, color-mix(in srgb, #fff 7%, transparent), transparent 55%), color-mix(in srgb, var(--panel) 64%, transparent);
+    --glass-pill-border: color-mix(in srgb, #fff 14%, var(--glass-rim));
+    --glass-pill-shadow: inset 0 1px 1px color-mix(in srgb, #fff 16%, transparent), inset 0 -1px 1px color-mix(in srgb, #000 32%, transparent), 0 .35rem 1.05rem color-mix(in srgb, #000 42%, transparent);
+    --glass-lens-bg: radial-gradient(ellipse 90% 60% at 50% 8%, color-mix(in srgb, #fff 18%, transparent), transparent 72%), linear-gradient(160deg, color-mix(in srgb, #fff 11%, transparent), transparent 58%), color-mix(in srgb, var(--action) 16%, color-mix(in srgb, var(--panel) 44%, transparent));
+    --glass-lens-border: color-mix(in srgb, #fff 22%, var(--action));
+    --glass-lens-shadow: inset 0 1px 1.25px color-mix(in srgb, #fff 26%, transparent), inset 0 -1.5px 2px color-mix(in srgb, var(--action) 24%, transparent), 0 .25rem .75rem color-mix(in srgb, #000 30%, transparent);
     --mint: #d0e8b2;
     --mint-ink: #243b29;
     --status-info-bg: #1e3a5f;
@@ -142,6 +164,13 @@ html:has(body.medora[data-theme="dark"]) { background: #151b20; }
     --category-sleep-ink: #ffdaa7;
     --category-sleep-fill: #493629;
     --category-sleep-bar: #db9f54;
+    --health-ctx-fasting: #5eead4;
+    --health-ctx-meal: #fbbf24;
+    --health-ctx-random: #a5b4fc;
+    --bmi-under: #60a5fa;
+    --bmi-normal: #4ade80;
+    --bmi-over: #fbbf24;
+    --bmi-obese: #f87171;
     --page-background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
   background: var(--page-background);
   }
@@ -155,6 +184,12 @@ html:has(body.medora[data-theme="dark"]) { background: #151b20; }
   --glass-rim: color-mix(in srgb, var(--action) 24%, transparent);
   --glass-glint: color-mix(in srgb, var(--action) 13%, transparent);
   --glass-shadow: #0006;
+  --glass-pill-bg: linear-gradient(160deg, color-mix(in srgb, #fff 7%, transparent), transparent 55%), color-mix(in srgb, var(--panel) 64%, transparent);
+  --glass-pill-border: color-mix(in srgb, #fff 14%, var(--glass-rim));
+  --glass-pill-shadow: inset 0 1px 1px color-mix(in srgb, #fff 16%, transparent), inset 0 -1px 1px color-mix(in srgb, #000 32%, transparent), 0 .35rem 1.05rem color-mix(in srgb, #000 42%, transparent);
+  --glass-lens-bg: radial-gradient(ellipse 90% 60% at 50% 8%, color-mix(in srgb, #fff 18%, transparent), transparent 72%), linear-gradient(160deg, color-mix(in srgb, #fff 11%, transparent), transparent 58%), color-mix(in srgb, var(--action) 16%, color-mix(in srgb, var(--panel) 44%, transparent));
+  --glass-lens-border: color-mix(in srgb, #fff 22%, var(--action));
+  --glass-lens-shadow: inset 0 1px 1.25px color-mix(in srgb, #fff 26%, transparent), inset 0 -1.5px 2px color-mix(in srgb, var(--action) 24%, transparent), 0 .25rem .75rem color-mix(in srgb, #000 30%, transparent);
   --mint: #d0e8b2;
   --mint-ink: #243b29;
   --status-info-bg: #1e3a5f;
@@ -173,6 +208,13 @@ html:has(body.medora[data-theme="dark"]) { background: #151b20; }
   --category-sleep-ink: #ffdaa7;
   --category-sleep-fill: #493629;
   --category-sleep-bar: #db9f54;
+  --health-ctx-fasting: #5eead4;
+  --health-ctx-meal: #fbbf24;
+  --health-ctx-random: #a5b4fc;
+  --bmi-under: #60a5fa;
+  --bmi-normal: #4ade80;
+  --bmi-over: #fbbf24;
+  --bmi-obese: #f87171;
   --page-background: radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--cover) 40%, transparent), transparent 34rem), var(--page);
   background: var(--page-background);
 }

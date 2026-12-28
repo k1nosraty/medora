@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { EmptyState } from "../shared/EmptyState";
+import { SegmentedControl } from "../shared/SegmentedControl";
 import {
   listSeparator,
   localDigits,
@@ -12,7 +13,6 @@ import {
 } from "@medora/domain/browser/care-index";
 import { routineComplete } from "@medora/domain/browser/routine-plan";
 import { fitDialogToViewport } from "../../../product-assets/public/medication/shared/ui/dom.js";
-import { setPressed } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import type { CareState, FamilyView } from "../productState";
 import type { installDeletion } from "../DeleteConfirmation";
 import { CareActionButton, PlanDayCard, PlanOptions } from "../PlanCard";
@@ -454,20 +454,37 @@ export function installRoutines({
     );
   }
 
-  let filter = "today";
+  let filter: "today" | "all" | "history" = "today";
   let historyLimit = 14;
-  const controls = [
-    ...document.querySelectorAll<HTMLButtonElement>("[data-routine-filter]"),
-  ];
+  const filtersHost =
+    document.querySelector<HTMLElement>("[data-routine-filter]")?.parentElement;
+  if (filtersHost) filtersHost.className = "program-routine";
   const searchField = field<HTMLInputElement>("search");
   const more = field<HTMLButtonElement>("more");
-  for (const control of controls)
-    control.addEventListener("click", () => {
-      filter = control.dataset.routineFilter ?? "today";
-      searchField.value = "";
-      setPressed(controls, (item: HTMLButtonElement) => item === control);
-      render();
-    });
+  function paintFilters(todayLabel = t("ui.today")) {
+    if (!filtersHost) return;
+    paintFeature(
+      filtersHost,
+      <SegmentedControl
+        mode="group"
+        className="plan-panel-filters segmented glass-toolbar program-routine"
+        ariaLabel={t("ui.routine-view")}
+        value={filter}
+        options={[
+          { value: "today", label: todayLabel, dataAttrs: { "data-routine-filter": "today" } },
+          { value: "all", label: t("ui.all"), dataAttrs: { "data-routine-filter": "all" } },
+          { value: "history", label: t("ui.history"), dataAttrs: { "data-routine-filter": "history" } },
+        ]}
+        onChange={(next) => {
+          filter = next;
+          searchField.value = "";
+          paintFilters(todayLabel);
+          render();
+        }}
+      />,
+    );
+  }
+  paintFilters();
   searchField.addEventListener("input", () => {
     historyLimit = 14;
     render();
@@ -492,9 +509,7 @@ export function installRoutines({
           localDigits(entries.length),
         )
       : t("ui.no-routines-for-this-day");
-    controls.find(
-      (control) => control.dataset.routineFilter === "today",
-    )!.textContent = t(day === today() ? "ui.today" : "ui.this-day");
+    paintFilters(t(day === today() ? "ui.today" : "ui.this-day"));
     field("search-wrap").hidden =
       filter === "today" ||
       (filter === "all" ? !plans.length : !Object.keys(logs).length);

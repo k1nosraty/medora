@@ -1,6 +1,7 @@
 import { TodaySleep } from "../TodaySleep";
 import { renderSleepHistory } from "./SleepHistory";
 import { SleepCharts, type SleepCandle } from "./SleepCharts";
+import { PeriodBar } from "../shared/PeriodBar";
 import { equalCareValues } from "@medora/domain/browser/care-contract";
 import { localZone } from "@medora/domain/browser/care-plan";
 import { isoDay } from "@medora/domain/browser/care-index";
@@ -20,7 +21,6 @@ import {
   weekIndex,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
-import { setPressed } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import { sleepDuration } from "../../../product-assets/public/medication/features/sleep/presentation.js";
 import { SleepForm, type SleepRecord, type WakeDraft } from "./SleepForm";
 import { paintFeature } from "../renderer";
@@ -245,27 +245,60 @@ export function installSleep({
           : dates.monthStart(first + 32) - 1;
     return { first, last, ...sleepReport(state?.sleepRecords, first, last) };
   }
-  for (const mode of ["day", "week", "month"] as const)
-    $(`sleep-${mode}`).addEventListener("click", () => {
-      period = mode;
-      selection = undefined;
-      chartDay = undefined;
-      setPressed(
-        [$("sleep-day"), $("sleep-week"), $("sleep-month")],
-        (control: HTMLElement) => control.id === `sleep-${period}`,
-      );
-      render();
-    });
-  for (const [direction, offset] of [
-    ["previous", -1],
-    ["next", 1],
-  ] as const)
-    $(`sleep-${direction}`).addEventListener("click", () => {
-      const { first, last } = range(getState());
-      selection = offset > 0 ? last + 1 : first - 1;
-      chartDay = undefined;
-      render();
-    });
+  const periodsHost = $("sleep-day").parentElement!;
+  periodsHost.textContent = "";
+  periodsHost.hidden = true;
+  const periodBarHost = $("sleep-range").closest<HTMLElement>(".cycle-week-heading")!;
+  periodBarHost.className = "sleep-period-bar-host";
+
+  function shift(dir: -1 | 1) {
+    const { first, last } = range(getState());
+    selection = dir > 0 ? last + 1 : first - 1;
+    chartDay = undefined;
+    render();
+  }
+
+  function paintPeriodBar(first?: number, last?: number) {
+    const bounds =
+      first !== undefined && last !== undefined
+        ? { first, last }
+        : range(getState());
+    const dates = getDates();
+    const now = today();
+    const anchor = Math.min(bounds.last, now);
+    const canNext = bounds.last < now;
+    const rangeLabel =
+      period === "day"
+        ? dates.formatDay(bounds.first, true)
+        : t(
+            "ui.sleep-range",
+            dates.shortDate(bounds.first),
+            dates.shortDate(bounds.last),
+          );
+    paintFeature(
+      periodBarHost,
+      <PeriodBar
+        label={rangeLabel}
+        anchorDay={anchor}
+        maxDay={now}
+        canGoNext={canNext}
+        mode={period}
+        modeOptions={[
+          { id: "sleep-day", value: "day", label: t("ui.health-period-day") },
+          { id: "sleep-week", value: "week", label: t("ui.sleep-week") },
+          { id: "sleep-month", value: "month", label: t("ui.sleep-month") },
+        ]}
+        onShift={shift}
+        onModeChange={(next) => {
+          period = next;
+          selection = undefined;
+          chartDay = undefined;
+          render();
+        }}
+      />,
+    );
+  }
+  paintPeriodBar();
 
   function draw(state: CareState) {
     const rows = state.sleepRecords ?? {};
@@ -299,11 +332,7 @@ export function installSleep({
     const dates = getDates();
     const chart = $("sleep-chart");
     chart.dataset.period = period;
-    $("sleep-range").textContent =
-      period === "day"
-        ? dates.formatDay(first, true)
-        : t("ui.sleep-range", dates.shortDate(first), dates.shortDate(last));
-    $<HTMLButtonElement>("sleep-next").disabled = last >= today();
+    paintPeriodBar(first, last);
     const metrics = [];
     if (average !== null)
       metrics.push(
@@ -359,48 +388,64 @@ export function installSleep({
       );
     $("sleep-empty").hidden = Boolean(entries.length);
     const personal = !getFamilyView();
+    const goalMin = state.sleepSettings?.goal || 480;
     renderSleepHistory(
       $("sleep-history"),
-      entries.map(([id, row]) => ({
-        id,
-        title:
+      entries.map(([id, row]) => {
+        const isActive = row.end === null;
+        const durationMin = isActive ? null : sleepMinutes(row);
+        const durationText = isActive
+          ? t("ui.sleep-in-progress")
+          : sleepDuration(durationMin!);
+        const kind = isActive ? "active" : row.kind === "nap" ? "nap" : "main";
+        const kindLabel = isActive
+          ? t("ui.sleep-in-progress")
+          : t(row.kind === "main" ? "ui.sleep-main" : "ui.sleep-nap");
+        const dateText = dates.formatDay(sleepDay(row), true);
+        const timesText =
           row.end === null
-            ? t("ui.sleep-in-progress")
-            : t(row.kind === "main" ? "ui.sleep-main" : "ui.sleep-nap") +
-              " · \u2067" +
-              sleepDuration(sleepMinutes(row)) +
-              "\u2069",
-        when:
-          dates.formatDay(sleepDay(row), true) +
-          " · " +
-          (row.end === null
             ? timeOf(row.start, row.zone)
             : t(
                 "ui.sleep-times",
                 timeOf(row.start, row.zone),
                 timeOf(row.end, row.zone),
-              )),
-        quality: row.quality ? t(`ui.sleep-${row.quality}`) : "",
-        note: row.note ?? "",
-        actions: personal
-          ? {
-              editLabel: t("ui.edit"),
-              removeLabel: t("ui.delete"),
-              edit: () => open(id),
-              remove: () =>
-                requestDeletion({
-                  title: t("ui.sleep-delete"),
-                  message: dates.formatDay(sleepDay(row)),
-                  success: t("ui.sleep-deleted"),
-                  change: (next) => {
-                    if (!equalCareValues(next.sleepRecords?.[id], row))
-                      throw new CareInputError(t("ui.sleep-entry-changed"));
-                    delete next.sleepRecords?.[id];
-                  },
-                }),
-            }
-          : null,
-      })),
+              );
+        return {
+          id,
+          title: isActive
+            ? t("ui.sleep-in-progress")
+            : kindLabel + " · \u2067" + durationText + "\u2069",
+          durationText,
+          durationMin,
+          goalMin,
+          kind,
+          kindLabel,
+          dateText,
+          timesText,
+          when: dateText + " · " + timesText,
+          qualityKey: row.quality || "",
+          quality: row.quality ? t(`ui.sleep-${row.quality}`) : "",
+          note: row.note ?? "",
+          actions: personal
+            ? {
+                editLabel: t("ui.edit"),
+                removeLabel: t("ui.delete"),
+                edit: () => open(id),
+                remove: () =>
+                  requestDeletion({
+                    title: t("ui.sleep-delete"),
+                    message: dates.formatDay(sleepDay(row)),
+                    success: t("ui.sleep-deleted"),
+                    change: (next) => {
+                      if (!equalCareValues(next.sleepRecords?.[id], row))
+                        throw new CareInputError(t("ui.sleep-entry-changed"));
+                      delete next.sleepRecords?.[id];
+                    },
+                  }),
+              }
+            : null,
+        };
+      }),
     );
   }
   return {
@@ -415,6 +460,7 @@ export function installSleep({
     reset() {
       period = "week";
       selection = chartDay = undefined;
+      paintPeriodBar();
       dialog.close();
     },
   };

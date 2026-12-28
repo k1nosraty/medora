@@ -111,7 +111,7 @@ interface Options {
   requestDeletion: ReturnType<typeof installDeletion>;
   refreshFields(host: HTMLElement): void;
   add(): void;
-  logDay(): void;
+  logDay(day?: number): void;
   openCalendar(day: number): void;
 }
 
@@ -358,7 +358,8 @@ export function installCycle({
   });
   return {
     open,
-    render: (state: CareState) => overview.render(state.cycleRecords ?? {}),
+    render: (state: CareState) =>
+      overview.render(state.cycleRecords ?? {}, state.cycleDays ?? {}),
     reset: overview.reset,
   };
 }

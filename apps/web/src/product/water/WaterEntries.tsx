@@ -1,5 +1,6 @@
 import { paintFeature } from "../renderer";
 import { EmptyState } from "../shared/EmptyState";
+import { HistoryList, HistoryRow } from "../shared/HistoryRow";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 
 export interface WaterEntry {
@@ -16,39 +17,36 @@ interface HistoryProps {
   edit(entry: WaterEntry): void;
   remove(entry: WaterEntry): void;
 }
-const action = "secondary glass-secondary-action tracker-utility";
 function WaterEntries({ entries, view, label, edit, remove }: HistoryProps) {
   if (!entries.length)
     return <EmptyState variant="empty" message={t("ui.no-water-logged-for-this-day")} />;
-  return entries.map((entry) => (
-    <article
-      key={entry.id}
-      className="entry-row program-water"
-      data-focus-scope={"water:" + entry.id}
-    >
-      <span>{label(entry)}</span>
-      {view ? (
-        entry.recordedBy && (
-          <small className="family-stamp">
-            {t("ui.recorded-by-value", view.authorName(entry))}
-          </small>
-        )
-      ) : (
-        <>
-          <button type="button" className={action} onClick={() => edit(entry)}>
-            {t("ui.edit")}
-          </button>
-          <button
-            type="button"
-            className={action + " water-entry-remove"}
-            onClick={() => remove(entry)}
-          >
-            {t("ui.delete-entry")}
-          </button>
-        </>
+  return (
+    <HistoryList
+      items={entries}
+      keyOf={(entry) => entry.id}
+      renderItem={(entry) => (
+        <HistoryRow
+          title={label(entry)}
+          meta={
+            view && entry.recordedBy
+              ? t("ui.recorded-by-value", view.authorName(entry))
+              : undefined
+          }
+          dataFocusScope={"water:" + entry.id}
+          actions={
+            view
+              ? null
+              : {
+                  editLabel: t("ui.edit"),
+                  removeLabel: t("ui.delete-entry"),
+                  edit: () => edit(entry),
+                  remove: () => remove(entry),
+                }
+          }
+        />
       )}
-    </article>
-  ));
+    />
+  );
 }
 export function renderEntries(host: HTMLElement, props: HistoryProps) {
   paintFeature(host, <WaterEntries {...props} />);

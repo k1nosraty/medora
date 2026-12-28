@@ -9,13 +9,6 @@
   align-items: center;
   justify-content: center;
   gap: .35rem;
-  border-radius: .9rem;
-  border-color: transparent;
-}
-.medora .insights-tabs button[aria-pressed="true"] {
-  background: var(--dock-active);
-  color: var(--action);
-  border-color: transparent;
 }
 .medora .insights-tabs svg { inline-size: 1.13rem; block-size: 1.13rem; }
 .medora .calendar-card {
@@ -97,8 +90,38 @@
   display: grid;
   gap: .5rem;
   margin-block-end: 0;
-  padding: .55rem;
-  border-radius: 1.15rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.medora #reports-overview > div:first-child,
+.medora #report-plans-summary {
+  border: 1px solid color-mix(in srgb, var(--action) 16%, var(--glass-pill-border));
+  background: color-mix(in srgb, var(--action) 4%, color-mix(in srgb, var(--panel) 72%, transparent));
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+}
+.medora #report-plans-summary li,
+.medora #report-plans-summary article {
+  background: color-mix(in srgb, var(--action) 5%, var(--panel));
+  border-color: color-mix(in srgb, var(--action) 12%, var(--outline));
+}
+.medora [aria-label="مقایسه همزمان"] {
+  gap: .35rem;
+}
+.medora [aria-label="مقایسه همزمان"] button {
+  min-block-size: 2rem;
+  padding: .22rem .6rem;
+  font-size: .78rem;
+}
+.medora #routine-search-wrap input:focus-visible {
+  border-color: var(--routine-ink, var(--action));
+  outline-color: var(--routine-ink, var(--action));
+  outline-offset: -2px;
 }
 .report-period-row {
   display: flex;
@@ -112,18 +135,15 @@
   min-inline-size: 0;
   flex-wrap: wrap;
   gap: .2rem;
-  background: transparent;
-  padding: 0;
 }
 .medora #report-range button {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-inline-size: 0;
-  min-block-size: 2.35rem;
-  padding-inline: .55rem;
-  font-size: .8rem;
+  min-block-size: var(--seg-btn-height);
+  padding-inline: .35rem;
+  font-size: .78rem;
   font-weight: 650;
   white-space: nowrap;
-  border-radius: .85rem;
 }
 .medora .report-print-button {
   display: inline-flex;
@@ -162,7 +182,37 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem;
-  padding-block-start: .45rem;
+  padding-block-start: .25rem;
+}
+.medora .report-custom-range label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  font-size: .78rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.medora .report-custom-range :is(.picker-field, button, input) {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: 2.55rem;
+  border-radius: .82rem;
+  border: 1px solid #fff6;
+  background:
+    radial-gradient(ellipse 105% 95% at 70% 0%, #fff4, transparent 78%),
+    linear-gradient(170deg, #fff1 35%, #0001);
+  color: var(--action);
+  font-weight: 640;
+  box-shadow: inset 0 1px 1px #fff5, inset 0 -1px 1px #0001, 0 .14rem .35rem #0002;
+}
+.medora[data-theme="dark"] .report-custom-range :is(.picker-field, button, input) {
+  border-color: color-mix(in srgb, #fff 18%, var(--glass-rim));
+  background:
+    radial-gradient(ellipse 105% 95% at 70% 0%, rgba(255,255,255,.11), transparent 78%),
+    linear-gradient(170deg, rgba(255,255,255,.06) 35%, rgba(0,0,0,.1));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.16), inset 0 -1px 1px rgba(0,0,0,.18), 0 .14rem .35rem rgba(0,0,0,.22);
+}
   border-block-start: 1px solid color-mix(in srgb, var(--outline) 80%, transparent);
 }
 .report-custom-field {

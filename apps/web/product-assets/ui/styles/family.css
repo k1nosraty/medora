@@ -103,6 +103,14 @@
 .family-avatar[data-tint="1"] { --avatar-tint: #36aea3; }
 .family-avatar[data-tint="2"] { --avatar-tint: #c089d4; }
 .family-avatar[data-tint="3"] { --avatar-tint: #e28a76; }
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) .family-avatar[data-tint="1"] { --avatar-tint: #5fd1c6; }
+  .medora:not([data-theme="light"]) .family-avatar[data-tint="2"] { --avatar-tint: #d8a9eb; }
+  .medora:not([data-theme="light"]) .family-avatar[data-tint="3"] { --avatar-tint: #f2a694; }
+}
+.medora[data-theme="dark"] .family-avatar[data-tint="1"] { --avatar-tint: #5fd1c6; }
+.medora[data-theme="dark"] .family-avatar[data-tint="2"] { --avatar-tint: #d8a9eb; }
+.medora[data-theme="dark"] .family-avatar[data-tint="3"] { --avatar-tint: #f2a694; }
 .family-avatar-stack .family-avatar { inline-size: 1.57rem; block-size: 1.57rem; font-size: .6rem; margin-inline-end: -.35rem; }
 .medora .family-switcher .family-chevron { inline-size: 1rem; block-size: 1rem; color: var(--action); }
 .medora .family-member-identity, .medora .family-home { display: flex; align-items: center; gap: .38rem; color: var(--ink); }

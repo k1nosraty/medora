@@ -1,8 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, PlanArtwork } from "../PlanCard";
+import { HistoryList, HistoryRow, type HistoryBadge } from "../shared/HistoryRow";
+import { MoreMenu } from "../shared/MoreMenu";
+import { SegmentedControl } from "../shared/SegmentedControl";
 import { clearFeature, paintFeature } from "../renderer";
-import { cycleEstimate } from "@medora/domain/browser/cycle";
+import { describeCycleDay, type CycleDayLabel } from "./cycleLabels";
+import { cycleEstimate, cyclePatterns } from "@medora/domain/browser/cycle";
 import {
   localDigits,
   t,
@@ -37,7 +41,7 @@ interface OverviewOptions {
   openCalendar: (day: number) => void;
   edit: (day: number, options?: { end: boolean }) => void;
   add(): void;
-  logDay(): void;
+  logDay(day?: number): void;
   remove: (day: number) => void;
 }
 
@@ -59,8 +63,14 @@ const flowLabels = {
 export function installCycleOverview(options: OverviewOptions) {
   const host = $("cycle-overview-react");
   return {
-    render(records: Records) {
-      paintFeature(host, <CycleOverview {...options} records={records} />);
+    render(
+      records: Records,
+      cycleDays: Record<string, CycleDayLabel> = {},
+    ) {
+      paintFeature(
+        host,
+        <CycleOverview {...options} records={records} cycleDays={cycleDays} />,
+      );
     },
     reset() {
       clearFeature(host);
@@ -82,20 +92,33 @@ function CycleOverview({
   logDay,
   remove,
   records,
-}: OverviewOptions & { records: Records }) {
+  cycleDays,
+}: OverviewOptions & {
+  records: Records;
+  cycleDays: Record<string, CycleDayLabel>;
+}) {
+  const now = today();
   const [selection, setSelection] = useState<number>();
-  const [requestedMetric, setMetric] = useState<Metric>("interval");
+  const [selectedDay, setSelectedDay] = useState<number>(now);
+  const [trendRange, setTrendRange] = useState<"1m" | "3m" | "1y">("3m");
+  const [historyTab, setHistoryTab] = useState<"periods" | "daily">("periods");
   const previousWeek = useRef<HTMLButtonElement>(null);
   const nextWeek = useRef<HTMLButtonElement>(null);
   const reactivate = useRef(false);
-  const now = today();
   const view = getFamilyView();
   const dates = getDates();
   const entries = Object.entries(records)
     .map(([day, record]) => ({ ...record, day: Number(day) }))
     .sort((a, b) => b.day - a.day);
+  const dailyDays = Object.keys(cycleDays)
+    .map(Number)
+    .filter(Number.isFinite)
+    .sort((a, b) => b - a);
   const latest = entries[0];
-  const first = weekStart(entries.at(-1)?.day ?? now);
+  const hasAnyHistory = Boolean(latest) || dailyDays.length > 0;
+  const first = weekStart(
+    Math.min(entries.at(-1)?.day ?? now, dailyDays.at(-1) ?? now),
+  );
   const forecast = cycleEstimate(records);
   const current = forecast && forecast.last >= now ? forecast : null;
   const last = weekStart(
@@ -111,13 +134,30 @@ function CycleOverview({
     ),
   };
   const metrics = (["interval", "duration"] as const).filter(
-    (metric) => series[metric].length >= 2,
+    (metric) => series[metric].length >= 1,
   );
-  const metric = metrics.includes(requestedMetric)
-    ? requestedMetric
-    : (metrics[0] ?? "interval");
+  const { logged, total, summaries } = (() => {
+    if (view) return { logged: 0, total: 0, summaries: [] as string[] };
+    const { logged, total, symptoms, spotting, longest } = cyclePatterns(
+      records,
+      cycleDays,
+    );
+    const list = symptoms.map(([key, count]) =>
+      t(
+        "ui.cycle-days-symptoms-by-period",
+        t(`ui.cycle-${key}`),
+        localDigits(count),
+        localDigits(logged),
+      ),
+    );
+    if (longest) list.push(t("ui.cycle-longest", localDigits(longest)));
+    if (spotting)
+      list.push(t("ui.cycle-spotting-total", localDigits(spotting)));
+    return { logged, total, summaries: list };
+  })();
 
   function showRecord(day: number) {
+    setHistoryTab("periods");
     const card = $("cycle-entry-" + day);
     card?.focus({ preventScroll: true });
     card?.scrollIntoView({ block: "center" });
@@ -132,7 +172,14 @@ function CycleOverview({
 
   function shift(days: number) {
     reactivate.current = true;
-    setSelection(week + days);
+    const nextWeekStart = Math.max(first, Math.min(last, week + days));
+    setSelection(nextWeekStart);
+    if (
+      (selectedDay < nextWeekStart || selectedDay > nextWeekStart + 6) &&
+      nextWeekStart <= now
+    ) {
+      setSelectedDay(Math.min(now, nextWeekStart + 6));
+    }
   }
   const days = Array.from({ length: 7 }, (_, offset): WeekCell => {
     const day = week + offset;
@@ -150,6 +197,8 @@ function CycleOverview({
       mark,
       date: dates.dayNumber(day),
       current: day === now,
+      hasLog: Boolean(cycleDays[day]),
+      selected: day === selectedDay,
       label: mark
         ? label +
           " · " +
@@ -159,19 +208,31 @@ function CycleOverview({
               : "ui.estimated-cycle-start",
           )
         : label,
-      choose: entry && (() => showRecord(entry.day)),
+      choose: day <= now ? () => setSelectedDay(day) : undefined,
     };
   });
-  const points = series[metric].slice(0, 6).reverse();
-  const scale = Math.max(...points.map((point) => point.value));
-  const bars = points.map(({ day, value }) => ({
-    key: `cycle-bar-${metric}-${day}`,
-    label: dates.formatDay(day) + " · " + dayCount(value),
-    amount: dayCount(value),
-    date: dates.shortDate(day),
-    height: `${(100 * value) / scale}%`,
-    choose: () => showRecord(day),
-  }));
+  const selectedDayLog = cycleDays[selectedDay];
+  const selectedDayLabels = selectedDayLog
+    ? describeCycleDay(selectedDayLog)
+    : [];
+  const spanDays = trendRange === "1m" ? 30 : trendRange === "3m" ? 90 : 365;
+  function makeBars(key: Metric): TrendBar[] {
+    const list = series[key]
+      .filter((point) => point.day >= now - spanDays)
+      .reverse();
+    const maxVal = Math.max(...list.map((point) => point.value), 1);
+    return list.map(({ day, value }) => ({
+      key: `cycle-bar-${key}-${day}`,
+      label: dates.formatDay(day) + " · " + dayCount(value),
+      amount: dayCount(value),
+      value,
+      date: dates.shortDate(day),
+      height: `${(100 * value) / maxVal}%`,
+      choose: () => showRecord(day),
+    }));
+  }
+  const intervalBars = makeBars("interval");
+  const durationBars = makeBars("duration");
   const range =
     current &&
     (current.first === current.last
@@ -188,9 +249,10 @@ function CycleOverview({
     banner.classList.add("day-card");
     banner.dataset.cardKind = "cycle";
     banner.dataset.featured = "";
-    $("cycle-calendar").hidden = $("cycle-records").hidden = !latest;
-    $("cycle-trend").hidden = !metrics.length;
-  }, [latest, metrics.length]);
+    $("cycle-calendar").hidden = $("cycle-records").hidden = !hasAnyHistory;
+    $("cycle-trend").hidden =
+      !metrics.length && (Boolean(view) || summaries.length === 0);
+  }, [hasAnyHistory, metrics.length, view, summaries.length]);
   const missingEnd = latest && latest.end == null;
   const rows = entries.map((entry): HistoryRow => {
     const { day, end, flow, note, sharedNote, recordedBy } = entry;
@@ -298,7 +360,7 @@ function CycleOverview({
               type="button"
               data-cycle-log=""
               hidden={Boolean(view)}
-              onClick={logDay}
+              onClick={() => logDay()}
             >
               {t("ui.cycle-day-log")}
             </button>
@@ -334,7 +396,7 @@ function CycleOverview({
               <Icon name="expand" />
             </button>
             <p id="cycle-week-label" aria-live="polite">
-              {latest &&
+              {hasAnyHistory &&
                 t(
                   "ui.cycle-date-range",
                   dates.shortDate(week),
@@ -355,8 +417,35 @@ function CycleOverview({
             </button>
           </div>
           <div id="cycle-days" className="cycle-days">
-            {latest && <CycleWeek days={days} />}
+            {hasAnyHistory && <CycleWeek days={days} />}
           </div>
+          {hasAnyHistory && (
+            <div className="cycle-selected-day">
+              <div className="cycle-selected-day-info">
+                <strong>{dates.formatDay(selectedDay, true)}</strong>
+                {selectedDayLabels.length > 0 ? (
+                  <div className="cycle-selected-day-chips">
+                    {selectedDayLabels.map((label) => (
+                      <span key={label} className="cycle-selected-chip">
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="quiet">{t("ui.sleep-no-record")}</p>
+                )}
+              </div>
+              {!view && selectedDay <= now && (
+                <button
+                  type="button"
+                  className="secondary cycle-selected-day-action"
+                  onClick={() => logDay(selectedDay)}
+                >
+                  {t(selectedDayLog ? "ui.edit" : "ui.cycle-day-log")}
+                </button>
+              )}
+            </div>
+          )}
           <ul className="cycle-calendar-key">
             <li>
               <span data-cycle-mark="recorded" aria-hidden="true" />
@@ -372,47 +461,131 @@ function CycleOverview({
       )}
       {createPortal(
         <>
-          <h2 id="cycle-trend-title">{t("ui.cycle-recent-trend")}</h2>
-          <div
-            className="cycle-metrics"
-            role="group"
-            aria-labelledby="cycle-trend-title"
-          >
-            <button
-              type="button"
-              className="secondary"
-              data-cycle-metric="interval"
-              aria-pressed={metric === "interval"}
-              hidden={!metrics.includes("interval")}
-              onClick={() => setMetric("interval")}
-            >
-              {t("ui.cycle-start-interval")}
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              data-cycle-metric="duration"
-              aria-pressed={metric === "duration"}
-              hidden={!metrics.includes("duration")}
-              onClick={() => setMetric("duration")}
-            >
-              {t("ui.cycle-period-duration")}
-            </button>
+          <div className="cycle-trend-head">
+            <h2 id="cycle-trend-title">{t("ui.cycle-recent-trend")}</h2>
+            {metrics.length > 0 && (
+              <SegmentedControl
+                mode="group"
+                className="cycle-metrics"
+                ariaLabel={t("ui.cycle-recent-trend")}
+                value={trendRange}
+                options={[
+                  { value: "1m", label: t("ui.sleep-month") },
+                  { value: "3m", label: t("ui.report-quarter") },
+                  { value: "1y", label: t("ui.year") },
+                ]}
+                onChange={(next) => setTrendRange(next)}
+              />
+            )}
           </div>
-          <ol id="cycle-bars" className="cycle-bars" aria-live="polite">
-            {metrics.length > 0 && <CycleTrend bars={bars} />}
-          </ol>
+          {metrics.length > 0 &&
+            (intervalBars.length > 0 || durationBars.length > 0 ? (
+              <div className="cycle-trend-stack">
+                {intervalBars.length > 0 && (
+                  <div className="cycle-trend-section">
+                    <span className="cycle-trend-label">
+                      {t("ui.cycle-start-interval")}
+                    </span>
+                    <CycleTrend bars={intervalBars} />
+                  </div>
+                )}
+                {durationBars.length > 0 && (
+                  <div className="cycle-trend-section">
+                    <span className="cycle-trend-label">
+                      {t("ui.cycle-period-duration")}
+                    </span>
+                    <CycleTrend bars={durationBars} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="quiet">{t("ui.no-cycle-records-in-this-period")}</p>
+            ))}
+          {!view && summaries.length > 0 && (
+            <div className="cycle-trend-patterns">
+              {total > 0 && (
+                <p id="cycle-patterns" className="quiet">
+                  {t(
+                    "ui.cycle-trend-coverage",
+                    localDigits(logged),
+                    localDigits(total),
+                  )}
+                </p>
+              )}
+              <ul id="cycle-pattern-list" className="cycle-pattern-chips">
+                {summaries.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>,
         $("cycle-trend"),
       )}
       {createPortal(
         <>
-          <h2 id="cycle-history-title" tabIndex={-1}>
-            {t("ui.cycle-history")}
-          </h2>
-          <div id="cycle-history">
-            <CycleHistory rows={rows} />
+          <div className="cycle-records-head">
+            <h2 id="cycle-history-title" tabIndex={-1}>
+              {t("ui.cycle-history")}
+            </h2>
+            {!view && (
+              <SegmentedControl
+                mode="group"
+                className="cycle-metrics"
+                ariaLabel={t("ui.cycle-history")}
+                value={historyTab}
+                options={[
+                  { value: "periods", label: t("ui.cycle") },
+                  { value: "daily", label: t("ui.cycle-daily-records") },
+                ]}
+                onChange={(next) => setHistoryTab(next)}
+              />
+            )}
           </div>
+          {view || historyTab === "periods" ? (
+            <div id="cycle-history">
+              {rows.length > 0 ? (
+                <CycleHistory rows={rows} />
+              ) : (
+                <p className="quiet">{t("ui.no-cycles-logged-yet")}</p>
+              )}
+            </div>
+          ) : (
+            <div id="cycle-daily-records">
+              {dailyDays.length > 0 ? (
+                <HistoryList
+                  items={dailyDays}
+                  keyOf={(day) => String(day)}
+                  renderItem={(day) => {
+                    const row = cycleDays[day]!;
+                    const badges: HistoryBadge[] = describeCycleDay(row)
+                      .slice(0, 4)
+                      .map((label) => ({ label, tone: "accent" }));
+                    return (
+                      <HistoryRow
+                        title={dates.formatDay(day, true)}
+                        badges={badges.length ? badges : undefined}
+                        stackBadges
+                        note={row.note || undefined}
+                        trailing={
+                          <MoreMenu
+                            items={[
+                              {
+                                label: t("ui.edit"),
+                                onSelect: () => logDay(day),
+                              },
+                            ]}
+                          />
+                        }
+                      />
+                    );
+                  }}
+                />
+              ) : (
+                <p className="quiet">{t("ui.cycle-history-empty")}</p>
+              )}
+            </div>
+          )}
         </>,
         $("cycle-records"),
       )}
@@ -425,63 +598,166 @@ interface WeekCell {
   mark: string;
   date: string;
   current: boolean;
+  hasLog: boolean;
+  selected: boolean;
   label: string;
   choose: (() => void) | undefined;
 }
 
 function CycleWeek({ days }: { days: WeekCell[] }) {
-  return days.map(({ day, mark, date, current, label, choose }) => {
-    const attributes = {
-      "data-focus-key": "cycle-day-" + day,
-      "data-cycle-mark": mark || undefined,
-      "aria-current": current ? ("date" as const) : undefined,
-      "aria-label": label,
-    };
-    return choose ? (
-      <button
-        key={day}
-        {...attributes}
-        type="button"
-        className="secondary"
-        onClick={choose}
-      >
-        {date}
-      </button>
-    ) : (
-      <span key={day} {...attributes} role="img">
-        {date}
-      </span>
-    );
-  });
+  return days.map(
+    ({ day, mark, date, current, hasLog, selected, label, choose }) => {
+      const attributes = {
+        "data-focus-key": "cycle-day-" + day,
+        "data-cycle-mark": mark || undefined,
+        "data-has-log": hasLog ? "" : undefined,
+        "data-selected": selected ? "" : undefined,
+        "aria-current": current ? ("date" as const) : undefined,
+        "aria-label": label,
+      };
+      return choose ? (
+        <button
+          key={day}
+          {...attributes}
+          type="button"
+          className="secondary"
+          aria-pressed={selected}
+          onClick={choose}
+        >
+          {date}
+        </button>
+      ) : (
+        <span key={day} {...attributes} role="img">
+          {date}
+        </span>
+      );
+    },
+  );
 }
 
 interface TrendBar {
   key: string;
   label: string;
   amount: string;
+  value: number;
   date: string;
   height: string;
   choose: () => void;
 }
 
 function CycleTrend({ bars }: { bars: TrendBar[] }) {
-  return bars.map(({ key, label, amount, date, height, choose }) => (
-    <li key={key}>
-      <button
-        type="button"
-        className="secondary"
-        data-focus-key={key}
-        aria-label={label}
-        onClick={choose}
-      >
-        <strong>{amount}</strong>
-        <span className="cycle-bar-track">
-          <span className="cycle-bar" style={{ blockSize: height }} />
-        </span>
-        <small>{date}</small>
-      </button>
-    </li>
-  ));
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const parsed = bars;
+  const rawMax = Math.max(...parsed.map((b) => b.value), 1);
+  const maxVal = rawMax <= 10 ? Math.ceil(rawMax) : Math.ceil(rawMax / 5) * 5;
+  const avgVal =
+    parsed.length > 0
+      ? Math.round(parsed.reduce((s, b) => s + b.value, 0) / parsed.length)
+      : 0;
+  const active = parsed.find((b) => b.key === selectedKey) ?? null;
+
+  const width = 340;
+  const height = 132;
+  const padStart = 36;
+  const padEnd = 10;
+  const padTop = 18;
+  const padBot = 8;
+  const plotW = width - padStart - padEnd;
+  const plotH = height - padTop - padBot;
+  const yOf = (v: number) => padTop + plotH - (v / maxVal) * plotH;
+  const stepW = plotW / Math.max(1, parsed.length);
+  const barW = Math.max(10, Math.min(28, stepW * 0.56));
+
+  return (
+    <div id="cycle-bars" className="cycle-trend-inner" aria-live="polite">
+      {active && (
+        <div className="cycle-readout">
+          <span>{active.date}</span>
+          <strong>{active.amount}</strong>
+        </div>
+      )}
+      <div className="cycle-chart-block">
+        <svg viewBox={`0 0 ${width} ${height}`} className="cycle-svg" role="img">
+          {[0, Math.round(maxVal / 2), maxVal].map((tick) => {
+            const y = yOf(tick);
+            return (
+              <g key={tick}>
+                <line
+                  x1={padStart}
+                  y1={y}
+                  x2={width - padEnd}
+                  y2={y}
+                  className="cycle-grid"
+                />
+                <text
+                  x={padStart - 6}
+                  y={y + 3.5}
+                  textAnchor="end"
+                  className="cycle-axis"
+                >
+                  {localDigits(String(tick))}
+                </text>
+              </g>
+            );
+          })}
+          {avgVal > 0 && parsed.length > 1 && (
+            <line
+              x1={padStart}
+              y1={yOf(avgVal)}
+              x2={width - padEnd}
+              y2={yOf(avgVal)}
+              className="cycle-avg-line"
+            />
+          )}
+          {parsed.map((b, idx) => {
+            const x = padStart + idx * stepW + (stepW - barW) / 2;
+            const h = Math.max(8, plotH - (yOf(b.value) - padTop));
+            const y = padTop + plotH - h;
+            const isActive = b.key === selectedKey;
+            return (
+              <g
+                key={b.key}
+                className="cycle-hit"
+                onClick={() => {
+                  setSelectedKey(isActive ? null : b.key);
+                  b.choose();
+                }}
+              >
+                <rect
+                  x={padStart + idx * stepW}
+                  y={padTop}
+                  width={stepW}
+                  height={plotH}
+                  fill="transparent"
+                />
+                <rect
+                  x={x}
+                  y={y}
+                  width={barW}
+                  height={h}
+                  rx={Math.min(7, barW / 2)}
+                  className={`cycle-svg-bar${isActive ? " is-active" : ""}`}
+                />
+                <text
+                  x={x + barW / 2}
+                  y={Math.max(10, y - 4)}
+                  textAnchor="middle"
+                  className="cycle-bar-val"
+                >
+                  {b.amount}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        <div className="cycle-x-axis">
+          {parsed.map((b) => (
+            <span key={b.key}>{b.date}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 interface HistoryRow {
@@ -495,76 +771,33 @@ interface HistoryRow {
 }
 
 function CycleHistory({ rows }: { rows: HistoryRow[] }) {
-  return rows.map(({ id, date, duration, flow, note, author, actions }) => (
-    <article
-      key={id}
-      id={id}
-      className="cycle-record"
-      tabIndex={-1}
-      data-focus-scope={id}
-    >
-      <div className="cycle-record-heading">
-        <h3>{date}</h3>
-        {actions && (
-          <details
-            className="day-card-more"
-            name="day-card-options"
-            onKeyDown={(event) => {
-              if (event.key !== "Escape" || !event.currentTarget.open) return;
-              event.preventDefault();
-              event.stopPropagation();
-              event.currentTarget.open = false;
-              event.currentTarget.querySelector("summary")?.focus();
-            }}
-          >
-            <summary aria-label={t("ui.cycle-record-options")}>⋯</summary>
-            <div
-              className="day-card-menu"
-              onClick={(event) => {
-                if (!(event.target instanceof HTMLButtonElement)) return;
-                const menu = event.currentTarget;
-                const details = menu.closest("details");
-                if (menu.contains(document.activeElement))
-                  details
-                    ?.querySelector("summary")
-                    ?.focus({ preventScroll: true });
-                if (details) details.open = false;
-              }}
-            >
-              <button
-                type="button"
-                className="secondary"
-                onClick={actions.edit}
-              >
-                {t("ui.edit")}
-              </button>
-              <button
-                type="button"
-                className="secondary danger-link"
-                onClick={actions.remove}
-              >
-                {t("ui.delete")}
-              </button>
-            </div>
-          </details>
-        )}
-      </div>
-      <div className="cycle-record-facts">
-        <span>{duration}</span>
-        {flow && <span>{flow}</span>}
-      </div>
-      {note && (
-        <details className="cycle-record-note">
-          <summary>
-            <span>{t("ui.cycle-note-details")}</span>
-            <span className="cycle-note-preview" dir="auto">
-              {note}
-            </span>
-          </summary>
-          <p dir="auto">{note}</p>
-        </details>
-      )}
-      {author && <small className="family-stamp">{author}</small>}
-    </article>
-  ));
+  return (
+    <HistoryList
+      items={rows}
+      keyOf={(r) => r.id}
+      renderItem={({ id, date, duration, flow, note, author, actions }) => {
+        const badges: HistoryBadge[] = [{ label: duration, tone: "accent" }];
+        if (flow) badges.push({ label: flow, tone: "info" });
+        return (
+          <HistoryRow
+            title={date}
+            badges={badges}
+            meta={author}
+            note={note}
+            dataFocusScope={id}
+            actions={
+              actions
+                ? {
+                    editLabel: t("ui.edit"),
+                    removeLabel: t("ui.delete"),
+                    edit: actions.edit,
+                    remove: actions.remove,
+                  }
+                : null
+            }
+          />
+        );
+      }}
+    />
+  );
 }

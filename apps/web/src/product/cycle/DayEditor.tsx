@@ -26,7 +26,6 @@ interface DayEditorProps {
   remove(): void;
 }
 const flows = [
-  ["", "ui.not-selected"],
   ["none", "ui.cycle-no-flow"],
   ["spotting", "ui.cycle-spotting"],
   ["light", "ui.cycle-flow-light"],
@@ -106,69 +105,101 @@ function DayEditor({
           change={setDate}
           required
         />
-        <label>
-          {t("ui.flow-optional")}
-          <select
+        <fieldset>
+          <legend>{t("ui.flow-optional")}</legend>
+          <div
             id="cycle-day-flow"
-            value={flow}
-            onChange={(event) => setFlow(event.target.value)}
+            className="cycle-flow-chips"
+            role="group"
+            aria-label={t("ui.flow-optional")}
           >
             {flows.map(([value, label]) => (
-              <option key={value} value={value}>
+              <button
+                key={value}
+                type="button"
+                className="cycle-flow-chip"
+                data-flow={value}
+                aria-pressed={flow === value}
+                onClick={() => setFlow(flow === value ? "" : value)}
+              >
                 {t(label)}
-              </option>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+        </fieldset>
         <fieldset>
           <legend>{t("ui.cycle-symptoms")}</legend>
-          <div id="cycle-symptom-controls" className="cycle-symptom-controls">
-            {order.map((key) => (
-              <label key={key}>
-                {t(`ui.cycle-${key}`)}
-                <select
-                  value={symptoms[key] ?? ""}
-                  onChange={(event) => {
-                    const value = Number(event.target.value);
+          <div id="cycle-symptom-controls" className="cycle-symptom-chips">
+            {order.map((key) => {
+              const level = symptoms[key] ?? 0;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className="cycle-symptom-chip"
+                  data-strength={level || undefined}
+                  aria-pressed={level > 0}
+                  onClick={() => {
                     setSymptoms((current) => {
+                      const next = ((current[key] ?? 0) + 1) % 4;
                       const updated = { ...current };
-                      if (value) updated[key] = value;
+                      if (next) updated[key] = next;
                       else delete updated[key];
                       return updated;
                     });
                   }}
                 >
-                  <option value="">{t("ui.not-selected")}</option>
-                  {[1, 2, 3].map((value) => (
-                    <option key={value} value={value}>
-                      {t(`ui.cycle-strength-${value}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
+                  <span className="cycle-symptom-name">
+                    {t(`ui.cycle-${key}`)}
+                  </span>
+                  {level > 0 && (
+                    <span className="cycle-strength-meta">
+                      <span className="cycle-strength-label">
+                        {t(`ui.cycle-strength-${level}`)}
+                      </span>
+                      <span className="cycle-strength-dots" aria-hidden="true">
+                        {[1, 2, 3].map((dot) => (
+                          <i
+                            key={dot}
+                            className={dot <= level ? "is-filled" : ""}
+                          />
+                        ))}
+                      </span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
-        <label>
-          {t("ui.cycle-tags")}
-          <input
-            id="cycle-day-tags"
-            type="text"
-            maxLength={180}
-            value={tags}
-            onChange={(event) => setTags(event.target.value)}
-          />
-        </label>
-        <label>
-          {t("ui.sleep-note")}
-          <textarea
-            id="cycle-day-note"
-            maxLength={500}
-            rows={2}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </label>
+        <details
+          className="cycle-extra-fields"
+          open={Boolean(previous?.tags || previous?.note)}
+        >
+          <summary>
+            {t("ui.sleep-note")} / {t("ui.cycle-tags")}
+          </summary>
+          <label>
+            {t("ui.cycle-tags")}
+            <input
+              id="cycle-day-tags"
+              type="text"
+              maxLength={180}
+              value={tags}
+              onChange={(event) => setTags(event.target.value)}
+            />
+          </label>
+          <label>
+            {t("ui.sleep-note")}
+            <textarea
+              id="cycle-day-note"
+              maxLength={500}
+              rows={2}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </label>
+        </details>
         <p id="cycle-day-error" className="field-error" role="alert">
           {error}
         </p>

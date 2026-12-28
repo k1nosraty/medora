@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "../../product-assets/public/medication/shared/i18n/locale.js";
 import { artworkPath } from "../../product-assets/public/medication/design/three-dimensional.js";
 
@@ -92,17 +92,35 @@ export function PlanOptions({
 }) {
   const trigger = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
   function close() {
     if (!panel.current?.open) return;
     if (panel.current.contains(document.activeElement))
       trigger.current?.focus({ preventScroll: true });
     panel.current.open = false;
+    setOpen(false);
   }
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: PointerEvent) {
+      if (
+        panel.current &&
+        event.target instanceof Node &&
+        !panel.current.contains(event.target)
+      ) {
+        panel.current.open = false;
+        setOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [open]);
   return (
     <details
       className="day-card-more"
       name="day-card-options"
       ref={panel}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
       onKeyDown={(event) => {
         if (event.key === "Escape" && panel.current?.open) {
           event.preventDefault();

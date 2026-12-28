@@ -189,8 +189,8 @@ html[dir="ltr"] .medora select { background-position: right .8rem center; }
 .medora svg.water-glass { inline-size: 3.6rem; block-size: 4.4rem; }
 .medora .water-summary .water-glass { inline-size: 4.65rem; block-size: 5.5rem; }
 .glass-water { fill: url(#glass-water-fill); stroke: none; }
-.medora .water-progress { display: block; inline-size: 100%; block-size: .25rem; border: 0; border-radius: 1rem; margin-block: .38rem; background: #075e8a26; color: var(--water-ink); appearance: none; -webkit-appearance: none; }
-.water-progress::-webkit-progress-bar { background: #075e8a26; border-radius: 1rem; }
+.medora .water-progress { display: block; inline-size: 100%; block-size: .25rem; border: 0; border-radius: 1rem; margin-block: .38rem; background: color-mix(in srgb, var(--water-ink, var(--action)) 20%, transparent); color: var(--water-ink); appearance: none; -webkit-appearance: none; }
+.water-progress::-webkit-progress-bar { background: color-mix(in srgb, var(--water-ink, var(--action)) 20%, transparent); border-radius: 1rem; }
 .water-progress::-webkit-progress-value { background: var(--water-ink); border-radius: 1rem; }
 .water-progress::-moz-progress-bar { background: var(--water-ink); border-radius: 1rem; }
 .medora .block-action { display: block; inline-size: 100%; margin-block-start: .35rem; }
@@ -266,7 +266,7 @@ html[dir="ltr"] .medora select { background-position: right .8rem center; }
 .medora .sheet-body .fields label { flex-basis: 7rem; }
 .medora .editor-field { padding: .4rem .65rem; margin-block: .6rem; border-radius: .9rem; border: 1px solid var(--outline); background: var(--field); color: var(--muted); }
 .medora .editor-field input, .medora .editor-field textarea { padding: 0; min-block-size: 1.8rem; border: 0; border-radius: 0; inline-size: 100%; background: transparent; }
-.medora :is(.editor-field, .cabinet-search):has(:is(input, textarea):focus) { outline: .15rem solid var(--action); outline-offset: .15rem; }
+.medora :is(.editor-field, .cabinet-search):has(:is(input, textarea):focus) { outline: .15rem solid var(--action); outline-offset: -2px; }
 .medora :is(.editor-field, .cabinet-search) :is(input, textarea):focus-visible { outline: none; }
 .editor-options { border-radius: 1rem; padding: .55rem .75rem; background: var(--panel); margin-block: .5rem; }
 .medora summary { cursor: pointer; }
@@ -294,11 +294,11 @@ html[dir="ltr"] .medora select { background-position: right .8rem center; }
 .medora .intro-mark { inline-size: min(9rem, 26vh); block-size: min(9rem, 26vh); color: var(--lime); margin-block: 1rem .65rem; }
 .medora .welcome h1 { font-size: 2.35rem; }
 .medora .welcome h2 { margin-block: 1.1rem .75rem; font-size: 1.25rem; }
-.medora .welcome p { color: #ddf1e8; }
+.medora .welcome p { color: color-mix(in srgb, var(--cover-text) 88%, transparent); }
 .medora .welcome button { margin-block: clamp(2rem, 12vh, 5rem) .8rem; border-radius: 3rem; background: var(--lime); color: var(--lime-ink); }
 .permission-art { position: relative; block-size: min(15rem, 33vh); }
 .medora .permission-art .intro-landscape { block-size: 100%; }
-.medora .permission-art .intro-mark { position: relative; z-index: 1; inline-size: 5rem; block-size: 5rem; color: #9e6515; stroke-width: .8; }
+.medora .permission-art .intro-mark { position: relative; z-index: 1; inline-size: 5rem; block-size: 5rem; color: var(--category-sleep-ink); stroke-width: .8; }
 .medora #permission-screen h1, .medora #permission-screen p { margin-block: 1rem; }
 .medora .editor-switch { display: flex; gap: .6rem; align-items: center; padding-block: .2rem; }
 .medora .editor-switch input { flex: none; }

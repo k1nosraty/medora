@@ -79,8 +79,61 @@ html[dir="ltr"] .medora [data-date-arrow="next"] svg { transform: rotate(-90deg)
 .medora :is(#calendar-days, #picker-days) button[aria-current="date"]:not([aria-pressed="true"]) {
   box-shadow: inset 0 0 0 1px var(--action);
 }
-.medora .segmented { flex-wrap: wrap; }
-.medora .segmented button { min-block-size: 2.75rem; min-inline-size: min(4rem, 100%); overflow-wrap: anywhere; }
+.medora .day-controls.compact-day {
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+}
+.medora :is(.cabinet-search, #routine-search-wrap input, .choice-search) {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+}
+.medora input:is([type="search"], [type="text"], :not([type])):is(:focus, :focus-visible) {
+  outline-offset: -2px;
+}
+.medora .segmented {
+  display: flex;
+  inline-size: 100%;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: .25rem;
+  padding: .25rem;
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--seg-radius);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+}
+.medora .segmented button {
+  flex: 1 1 0;
+  min-block-size: var(--seg-btn-height);
+  min-inline-size: 0;
+  padding: .2rem .6rem;
+  border: 1px solid transparent;
+  border-radius: var(--seg-item-radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 620;
+  white-space: nowrap;
+  transition: background 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out, color 160ms ease-out;
+}
+.medora .segmented button[aria-pressed="true"] {
+  border-color: var(--glass-lens-border);
+  background: var(--glass-lens-bg);
+  color: var(--action);
+  font-weight: 760;
+  box-shadow: var(--glass-lens-shadow);
+}
 
 .medora #reports-panel .report-card:has(> .report-card-open) { padding-block-end: 3.25rem; }
 .medora .report-open-label, .medora .report-water-link {

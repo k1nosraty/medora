@@ -163,14 +163,22 @@
 .medora button.health-snap-add svg { inline-size: .88rem; block-size: .88rem; }
 
 /* One UI report card — spacious, no nested boxes */
+.medora [data-screen="health"] {
+  --ds-tint: var(--category-health-bar);
+  --ds-fill: var(--category-health-fill);
+  --ds-ink: var(--category-health-ink);
+}
 .medora .sh-report-card,
 .medora .sh-card {
   display: grid;
   gap: .85rem;
   padding: .95rem 1rem;
-  border-radius: 1.4rem;
-  background: var(--panel);
-  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--category-health-bar) 4%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--category-health-bar) 16%, var(--glass-pill-border));
+  box-shadow: var(--glass-pill-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
 }
 .medora .sh-card-head {
   display: flex;
@@ -179,31 +187,37 @@
   gap: .5rem;
 }
 .medora .sh-card-head h3 { margin: 0; font-size: 1.02rem; font-weight: 790; }
+.medora .sh-card-head .text-button { color: var(--category-health-ink); }
 
 .medora .sh-segmented {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: .15rem;
   padding: .24rem;
-  border-radius: 999px;
-  background: var(--stage);
+  border-radius: var(--seg-radius);
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  box-shadow: var(--glass-pill-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
 }
 .medora .sh-segmented button {
-  min-block-size: 2.15rem;
+  min-block-size: var(--seg-btn-height);
   padding: .2rem .25rem;
-  border: 0;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: var(--seg-item-radius);
   background: transparent;
   color: var(--muted);
-  font-size: .78rem;
-  font-weight: 680;
+  font-size: .82rem;
+  font-weight: 620;
   cursor: pointer;
   white-space: nowrap;
 }
 .medora .sh-segmented button.is-active {
-  background: var(--panel);
+  background: var(--glass-lens-bg);
+  border-color: var(--glass-lens-border);
   color: var(--category-health-ink);
-  box-shadow: 0 2px 8px #00000012;
+  box-shadow: var(--glass-lens-shadow);
 }
 
 .medora .sh-hero-row {
@@ -236,7 +250,7 @@
   font-size: .76rem;
   font-weight: 720;
   padding: .24rem .68rem;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
   background: var(--health-soft);
   color: var(--category-health-ink);
 }
@@ -288,7 +302,7 @@
   align-items: center;
   justify-content: center;
   padding: .2rem .65rem;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
   background: var(--stage);
   cursor: pointer;
 }
@@ -318,18 +332,30 @@
   cursor: pointer;
 }
 .medora .sh-period-toggle {
-  display: inline-flex;
-  gap: .15rem;
-  padding: .18rem;
-  border-radius: 999px;
-  background: var(--stage);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  gap: .2rem;
+  padding: .2rem;
+  border-radius: var(--seg-radius);
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  box-shadow: var(--glass-pill-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+}
+.medora .sh-period-toggle button {
+  min-block-size: var(--seg-btn-height);
+  padding-inline: .6rem;
+  border-radius: var(--seg-item-radius);
 }
 .medora .sh-period-toggle button {
   min-inline-size: 0;
   min-block-size: 0;
   padding: .24rem .62rem;
-  border: 0;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: var(--seg-item-radius);
   background: transparent;
   color: var(--muted);
   font-size: .74rem;
@@ -337,9 +363,10 @@
   cursor: pointer;
 }
 .medora .sh-period-toggle button.is-active {
-  background: var(--panel);
+  background: var(--glass-lens-bg);
+  border-color: var(--glass-lens-border);
   color: var(--category-health-ink);
-  box-shadow: 0 1px 4px #00000014;
+  box-shadow: var(--glass-lens-shadow);
 }
 
 .medora .sh-chart-shell { display: grid; gap: .35rem; }
@@ -378,7 +405,7 @@
   direction: ltr;
 }
 .medora .sh-guide { stroke: color-mix(in srgb, var(--category-health-bar) 45%, transparent); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.medora .sh-temp-ref { stroke: #d97706; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.medora .sh-temp-ref { stroke: var(--health-ctx-meal); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .medora .sh-curve {
   fill: none;
   stroke: var(--category-health-bar);
@@ -405,21 +432,21 @@
   display: inline-block;
   inline-size: .5rem;
   block-size: .5rem;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
   margin-inline-end: .3rem;
   vertical-align: middle;
 }
 .medora .legend-ctx.ctx-fasting::before,
-.medora .sh-dot.ctx-fasting { background: #128a8e; stroke: #128a8e; }
-.medora .sh-dot.ctx-fasting.is-active { fill: #128a8e; stroke: var(--panel); }
+.medora .sh-dot.ctx-fasting { background: var(--health-ctx-fasting); stroke: var(--health-ctx-fasting); }
+.medora .sh-dot.ctx-fasting.is-active { fill: var(--health-ctx-fasting); stroke: var(--panel); }
 .medora .legend-ctx.ctx-after_meal::before,
-.medora .sh-dot.ctx-after_meal { background: #d97706; stroke: #d97706; }
-.medora .sh-dot.ctx-after_meal.is-active { fill: #d97706; stroke: var(--panel); }
+.medora .sh-dot.ctx-after_meal { background: var(--health-ctx-meal); stroke: var(--health-ctx-meal); }
+.medora .sh-dot.ctx-after_meal.is-active { fill: var(--health-ctx-meal); stroke: var(--panel); }
 .medora .legend-ctx.ctx-random::before,
-.medora .sh-dot.ctx-random { background: #6366f1; stroke: #6366f1; }
-.medora .sh-dot.ctx-random.is-active { fill: #6366f1; stroke: var(--panel); }
-.medora .sh-halo.ctx-after_meal { fill: color-mix(in srgb, #d97706 24%, transparent); }
-.medora .sh-halo.ctx-random { fill: color-mix(in srgb, #6366f1 24%, transparent); }
+.medora .sh-dot.ctx-random { background: var(--health-ctx-random); stroke: var(--health-ctx-random); }
+.medora .sh-dot.ctx-random.is-active { fill: var(--health-ctx-random); stroke: var(--panel); }
+.medora .sh-halo.ctx-after_meal { fill: color-mix(in srgb, var(--health-ctx-meal) 24%, transparent); }
+.medora .sh-halo.ctx-random { fill: color-mix(in srgb, var(--health-ctx-random) 24%, transparent); }
 
 .medora .sh-empty-chart {
   display: grid;
@@ -450,21 +477,21 @@
   display: grid;
   grid-template-columns: 17.5% 32.5% 25% 25%;
   block-size: .68rem;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
 }
 .medora .sh-bmi.is-large .sh-bmi-track { block-size: .86rem; }
 .medora .sh-bmi-track span:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
 .medora .sh-bmi-track span:nth-child(4) { border-start-end-radius: 999px; border-end-end-radius: 999px; }
-.medora .bmi-under { background: #60a5fa; }
-.medora .bmi-normal { background: #22b8a7; }
-.medora .bmi-over { background: #f59e0b; }
-.medora .bmi-obese { background: #ef4444; }
+.medora .bmi-under { background: var(--bmi-under); }
+.medora .bmi-normal { background: var(--bmi-normal); }
+.medora .bmi-over { background: var(--bmi-over); }
+.medora .bmi-obese { background: var(--bmi-obese); }
 .medora .sh-bmi-pin {
   position: absolute;
   inset-block-start: 50%;
   inline-size: 1rem;
   block-size: 1rem;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
   background: var(--panel);
   border: 3px solid var(--ink);
   transform: translate(50%, -50%);
@@ -511,6 +538,7 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
 .medora .health-row-main small { font-size: .75rem; color: var(--muted); }
 .medora .health-row-note { margin: .1rem 0 0; font-size: .79rem; color: var(--muted); }
 .medora .health-row-actions { display: flex; gap: .35rem; flex-shrink: 0; }
+.medora .health-row-actions .text-button:not(.danger-text) { color: var(--category-health-ink); }
 .medora .health-empty { margin: .1rem 0; font-size: .84rem; }
 
 .medora .health-form {
@@ -567,15 +595,19 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
 .medora .health-form .block-action {
   inline-size: 100%;
   min-block-size: 2.85rem;
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
 }
 .medora .health-kind-tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .18rem;
   padding: .24rem;
-  border-radius: 999px;
-  background: var(--stage);
+  border-radius: var(--seg-radius);
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  box-shadow: var(--glass-pill-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
 }
 .medora .health-kind-tabs > .health-chip {
   display: grid;
@@ -583,8 +615,8 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
   min-inline-size: 0;
   min-block-size: 2.2rem;
   padding: .2rem .12rem;
-  border: 0;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: var(--seg-radius);
   background: transparent;
   color: var(--muted);
   font-size: .73rem;
@@ -593,16 +625,15 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
   cursor: pointer;
 }
 .medora .health-kind-tabs > .health-chip.is-active {
-  background: var(--category-health-bar);
-  color: #fff;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--category-health-bar) 25%, transparent);
+  background: var(--glass-lens-bg);
+  border-color: var(--glass-lens-border);
+  color: var(--category-health-ink);
+  box-shadow: var(--glass-lens-shadow);
 }
-.medora[data-theme="dark"] .health-kind-tabs > .health-chip.is-active,
 .medora[data-theme="dark"] .health-chip.is-active {
   color: #0e2629;
 }
 @media (prefers-color-scheme: dark) {
-  .medora:not([data-theme="light"]) .health-kind-tabs > .health-chip.is-active,
   .medora:not([data-theme="light"]) .health-chip.is-active {
     color: #0e2629;
   }
@@ -611,7 +642,7 @@ html[dir="ltr"] .medora .sh-bmi-pin { transform: translate(-50%, -50%); }
   border: 1px solid var(--outline);
   background: var(--field);
   color: var(--muted);
-  border-radius: 999px;
+  border-radius: var(--seg-radius);
   padding: .28rem .72rem;
   font-size: .8rem;
   font-weight: 660;

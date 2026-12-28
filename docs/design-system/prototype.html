@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Medora Design System — Interactive Prototype</title>
+  <style>
+    /* =====================================================================
+       MEDORA UNIFIED DESIGN SYSTEM — 3-LAYER TOKEN ARCHITECTURE
+       Layer 1: Primitives → Layer 2: Semantic → Layer 3: Component
+       ===================================================================== */
+    @font-face {
+      font-family: "Medora Vazirmatn";
+      src: url("/vazirmatn.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    :root {
+      /* --- Spacing (4px base rhythm) --- */
+      --space-1: .25rem;   /* 4px */
+      --space-2: .5rem;    /* 8px */
+      --space-3: .75rem;   /* 12px */
+      --space-4: 1rem;     /* 16px */
+      --space-5: 1.25rem;  /* 20px */
+      --space-6: 1.5rem;   /* 24px */
+      --space-8: 2rem;     /* 32px */
+
+      /* --- Radii (Strict 4-tier system — eliminates 14+ ad-hoc radii) --- */
+      --radius-sm: .65rem;   /* inner segments, popovers, inputs */
+      --radius-md: .9rem;    /* buttons, segmented tracks, list rows */
+      --radius-lg: 1.35rem;  /* primary cards, category banners, sheets */
+      --radius-pill: 999px;  /* dock, badges, chips, avatar dots */
+
+      /* --- Typography --- */
+      --font-sans: "Medora Vazirmatn", system-ui, -apple-system, sans-serif;
+      --text-xs: .72rem;
+      --text-sm: .80rem;
+      --text-base: .90rem;
+      --text-lg: 1.05rem;
+      --text-xl: 1.32rem;
+      --text-2xl: 1.65rem;
+
+      /* --- Control Heights --- */
+      --control-sm: 2.15rem;
+      --control-md: 2.45rem;
+      --control-lg: 2.85rem;
+
+      /* --- Motion --- */
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+      --dur-fast: 140ms;
+      --dur-base: 220ms;
+
+      /* --- Default Accent: Indigo (Blue) --- */
+      --accent-light: #423997;
+      --accent-dark: #bacaff;
+      --accent-cover: #4c47bb;
+      --accent-dark-cover: #243356;
+
+      /* --- Semantic Category Palettes (Light) --- */
+      --cat-med-ink: #5a3875;    --cat-med-fill: #ebe2f3;    --cat-med-bar: #7b4ca0;
+      --cat-visit-ink: #1e5c45;  --cat-visit-fill: #dcece5;  --cat-visit-bar: #2b8262;
+      --cat-routine-ink: #7d3e44;--cat-routine-fill: #f1e1e3;--cat-routine-bar: #a6575e;
+      --cat-water-ink: #1d4e89;  --cat-water-fill: #dde9fa;  --cat-water-bar: #2e77c9;
+      --cat-sleep-ink: #79501f;  --cat-sleep-fill: #f2e4ce;  --cat-sleep-bar: #b07428;
+      --cat-health-ink: #0f686b; --cat-health-fill: #d0ecea; --cat-health-bar: #128a8e;
+      --cat-cycle-ink: #832d53;  --cat-cycle-fill: #f5e2ea;  --cat-cycle-bar: #b04172;
+
+      /* --- Semantic Status (Light) --- */
+      --ok-bg: #dcfce7;    --ok-ink: #166534;
+      --warn-bg: #fef3c7;  --warn-ink: #92400e;
+      --danger-bg: #fee2e2;--danger-ink: #991b1b;
+      --info-bg: #dbeafe;  --info-ink: #1e40af;
+
+      /* --- Core Surface Tokens (Light) --- */
+      --page: #f3f2f9;
+      --panel: #faf9fe;
+      --ink: #201c38;
+      --muted: #5d5775;
+      --outline: #dbd8ed;
+      --action: var(--accent-light);
+      --on-action: #ffffff;
+      --cover: var(--accent-cover);
+
+      /* --- Optical Glass System (Light) --- */
+      --glass-blur: blur(16px) saturate(145%);
+      --glass-bg: linear-gradient(160deg, color-mix(in srgb, #fff 36%, transparent), transparent 60%), color-mix(in srgb, var(--action) 4%, color-mix(in srgb, var(--panel) 68%, transparent));
+      --glass-border: color-mix(in srgb, #fff 68%, var(--outline));
+      --glass-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 4px 14px color-mix(in srgb, var(--action) 10%, transparent);
+      --lens-bg: radial-gradient(ellipse 90% 65% at 50% 8%, rgba(255,255,255,.62), transparent 72%), color-mix(in srgb, var(--action) 13%, color-mix(in srgb, var(--panel) 45%, transparent));
+      --lens-border: color-mix(in srgb, #fff 62%, var(--action));
+      --lens-shadow: inset 0 1px 1px rgba(255,255,255,.8), 0 2px 8px color-mix(in srgb, var(--action) 14%, transparent);
+    }
+
+    /* --- 7 Accent Themes --- */
+    [data-accent="green"] { --accent-light:#236b43; --accent-dark:#d0e99d; --accent-cover:#246b51; --accent-dark-cover:#233940; }
+    [data-accent="teal"]  { --accent-light:#0f7679; --accent-dark:#8ee3e0; --accent-cover:#117b7e; --accent-dark-cover:#19393e; }
+    [data-accent="lilac"] { --accent-light:#734092; --accent-dark:#e6b9ff; --accent-cover:#70459e; --accent-dark-cover:#3f2c4f; }
+    [data-accent="coral"] { --accent-light:#9a4136; --accent-dark:#ffb9ac; --accent-cover:#a54f51; --accent-dark-cover:#4d2c30; }
+    [data-accent="amber"] { --accent-light:#8b540f; --accent-dark:#ffd8a5; --accent-cover:#ad6b20; --accent-dark-cover:#473012; }
+    [data-accent="berry"] { --accent-light:#832d53; --accent-dark:#f7b8d2; --accent-cover:#963d65; --accent-dark-cover:#452739; }
+
+    /* --- Dark Mode --- */
+    [data-theme="dark"] {
+      --page: #13181e;
+      --panel: #1b222b;
+      --ink: #f1f4f9;
+      --muted: #a2adbc;
+      --outline: #2c3644;
+      --action: var(--accent-dark);
+      --on-action: #141a21;
+      --cover: var(--accent-dark-cover);
+
+      --cat-med-ink: #dfc4f7;    --cat-med-fill: #32263f;    --cat-med-bar: #b282de;
+      --cat-visit-ink: #a3e4c7;  --cat-visit-fill: #1f3c33;  --cat-visit-bar: #4db891;
+      --cat-routine-ink: #f0bcc1;--cat-routine-fill: #3d282c;--cat-routine-bar: #d48289;
+      --cat-water-ink: #a8d0ff;  --cat-water-fill: #1e314b;  --cat-water-bar: #589df0;
+      --cat-sleep-ink: #ffdaa7;  --cat-sleep-fill: #3f2f21;  --cat-sleep-bar: #db9f54;
+      --cat-health-ink: #9bf0ec; --cat-health-fill: #1a383b; --cat-health-bar: #49c4c0;
+      --cat-cycle-ink: #f7b8d2;  --cat-cycle-fill: #3b222f;  --cat-cycle-bar: #dc7ca4;
+
+      --ok-bg: #143528;    --ok-ink: #bbf7d0;
+      --warn-bg: #452e0d;  --warn-ink: #fde68a;
+      --danger-bg: #4c1d1d;--danger-ink: #fecaca;
+      --info-bg: #1e3a5f;  --info-ink: #bfdbfe;
+
+      --glass-bg: linear-gradient(160deg, rgba(255,255,255,.07), transparent 58%), color-mix(in srgb, var(--panel) 74%, transparent);
+      --glass-border: color-mix(in srgb, #fff 13%, var(--outline));
+      --glass-shadow: inset 0 1px 1px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.38);
+      --lens-bg: radial-gradient(ellipse 90% 60% at 50% 8%, rgba(255,255,255,.16), transparent 72%), color-mix(in srgb, var(--action) 16%, color-mix(in srgb, var(--panel) 50%, transparent));
+      --lens-border: color-mix(in srgb, #fff 20%, var(--action));
+      --lens-shadow: inset 0 1px 1px rgba(255,255,255,.22), 0 3px 10px rgba(0,0,0,.28);
+    }
+
+    /* Matte finish overrides */
+    [data-finish="matte"] {
+      --glass-blur: none;
+      --glass-bg: var(--panel);
+      --glass-shadow: 0 1px 3px rgba(0,0,0,.06);
+      --lens-bg: color-mix(in srgb, var(--action) 14%, var(--panel));
+      --lens-shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(ellipse 65rem 35rem at 15% 0%, color-mix(in srgb, var(--action) 12%, transparent), transparent 65%),
+        var(--page);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 6.5rem;
+      line-height: 1.55;
+      transition: background 240ms var(--ease-out), color 200ms var(--ease-out);
+    }
+
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--action);
+      outline-offset: -2px;
+    }
+
+    /* =====================================================================
+       WORKSPACE CHROME (Prototype Toolbar)
+       ===================================================================== */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--glass-bg);
+      border-bottom: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: 800;
+      font-size: var(--text-base);
+    }
+    .proto-badge {
+      padding: .1rem .55rem;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      background: color-mix(in srgb, var(--action) 16%, transparent);
+      color: var(--action);
+    }
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .swatch-row { display: flex; gap: .32rem; align-items: center; }
+    .swatch {
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch[aria-pressed="true"] { border-color: var(--ink); transform: scale(1.15); }
+    .proto-chip {
+      height: 2rem;
+      padding: 0 .7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--ink);
+      font-size: var(--text-xs);
+      font-weight: 660;
+    }
+
+    /* =====================================================================
+       PAGE SWITCHER (Shell Layout)
+       ===================================================================== */
+    .shell {
+      max-width: 58rem;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-4) var(--space-6);
+    }
+    .page-nav {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: .25rem;
+      padding: .25rem;
+      margin-bottom: var(--space-5);
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: var(--glass-blur);
+    }
+    .page-nav button {
+      min-height: var(--control-md);
+      padding: 0 .4rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--text-sm);
+      font-weight: 650;
+      white-space: nowrap;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+    .page-nav button[aria-selected="true"] {
+      background: var(--lens-bg);
+      border-color: var(--lens-border);
+      box-shadow: var(--lens-shadow);
+      color: var(--action);
+      font-weight: 760;
+    }
+    @media (max-width: 640px) {
+      .page-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .app-frame {
+      max-width: 34rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-3);
+    }
+    .app-frame.wide { max-width: 56rem; }
+    .panel[hidden] { display: none !important; }
+
+    /* =====================================================================
+       REUSABLE PRIMITIVE COMPONENTS (Unified Design Language)
+       ===================================================================== */
+
+    /* Surface Card */
+    .ds-surface {
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      border: 1px solid color-mix(in srgb, var(--tint, var(--action)) 16%, var(--glass-border));
+      background: color-mix(in srgb, var(--tint, var(--action)) 4%, var(--panel));
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: var(--glass-blur);
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    /* Category Hero Banner (Shared across ALL category pages) */
+    .ds-banner {
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      border: 1px solid color-mix(in srgb, var(--cat-bar) 30%, var(--glass-border));
+      background:
+        radial-gradient(ellipse at 12% 8%, color-mix(in srgb, #fff 28%, transparent), transparent 58%),
+        radial-gradient(ellipse at 90% 95%, color-mix(in srgb, var(--cat-bar) 26%, transparent), transparent 65%),
+        var(--cat-fill);
+      color: var(--cat-ink);
+      box-shadow: var(--glass-shadow);
+      display: grid;
+      gap: var(--space-3);
+    }
+    [data-theme="dark"] .ds-banner {
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(255,255,255,.08), transparent 55%),
+        radial-gradient(ellipse at 90% 95%, color-mix(in srgb, var(--cat-bar) 22%, transparent), transparent 65%),
+        var(--cat-fill);
+    }
+    .ds-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .ds-banner-title { margin: 0; font-size: var(--text-xl); font-weight: 820; }
+    .ds-banner-sub { margin: .15rem 0 0; font-size: var(--text-sm); opacity: .86; }
+    .ds-banner-icon {
+      width: 3.4rem;
+      height: 3.4rem;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--cat-bar) 18%, var(--panel));
+      display: grid;
+      place-items: center;
+      flex: none;
+      font-size: 1.7rem;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,.45);
+    }
+    .ds-banner-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+      gap: var(--space-2);
+    }
+
+    /* Buttons (Unified 4 variants — NEVER mixed radii) */
+    .ds-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      min-height: var(--control-md);
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    }
+    .ds-btn:active { transform: scale(.97); }
+    .ds-btn-primary {
+      background:
+        radial-gradient(ellipse 100% 90% at 65% 0%, rgba(255,255,255,.18), transparent 72%),
+        var(--btn-accent, var(--action));
+      color: var(--on-action);
+      border-color: color-mix(in srgb, #fff 25%, var(--btn-accent, var(--action)));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 3px 10px color-mix(in srgb, var(--btn-accent, var(--action)) 24%, transparent);
+    }
+    .ds-btn-secondary {
+      background: color-mix(in srgb, var(--panel) 74%, transparent);
+      color: var(--btn-ink, var(--ink));
+      border-color: color-mix(in srgb, var(--btn-accent, var(--action)) 28%, var(--glass-border));
+      box-shadow: var(--glass-shadow);
+    }
+    .ds-btn-ghost {
+      background: transparent;
+      color: var(--btn-ink, var(--action));
+    }
+    .ds-btn-ghost:hover { background: color-mix(in srgb, var(--btn-accent, var(--action)) 10%, transparent); }
+    .ds-btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: color-mix(in srgb, var(--danger-ink) 20%, transparent);
+    }
+
+    /* Segmented Control (Equal-width, single-line, soft-rect glass) */
+    .ds-seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: .22rem;
+      padding: .22rem;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: var(--glass-blur);
+    }
+    .ds-seg button {
+      min-height: var(--control-sm);
+      padding: 0 .5rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--text-sm);
+      font-weight: 630;
+      white-space: nowrap;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+    .ds-seg button[aria-pressed="true"] {
+      background: var(--lens-bg);
+      border-color: color-mix(in srgb, var(--seg-accent, var(--action)) 38%, var(--lens-border));
+      color: var(--seg-accent, var(--action));
+      box-shadow: var(--lens-shadow);
+      font-weight: 760;
+    }
+
+    /* Unified Single-Row Toolbar (Date Bar + Period Toggle) */
+    .ds-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .ds-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .15rem;
+      padding: .18rem .3rem;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ds-date-pill button {
+      width: 1.9rem;
+      height: 1.9rem;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--action);
+      font-size: 1rem;
+    }
+
+    /* Unified Search Input (Inner focus ring — never clipped) */
+    .ds-search {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      min-height: var(--control-md);
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+    .ds-search:focus-within {
+      outline: 2px solid var(--tint, var(--action));
+      outline-offset: -2px;
+    }
+    .ds-search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: var(--text-sm);
+      outline: none;
+    }
+
+    /* Badges */
+    .ds-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: .1rem .5rem;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ds-badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .ds-badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .ds-badge.danger { background: var(--danger-bg); color: var(--danger-ink); }
+    .ds-badge.info { background: var(--info-bg); color: var(--info-ink); }
+
+    /* Compact History Row (Used in Sleep, Water, Health) */
+    .ds-history-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 4px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .65rem;
+      padding: .62rem .72rem;
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in srgb, var(--tint, var(--action)) 14%, var(--glass-border));
+      background: color-mix(in srgb, var(--tint, var(--action)) 5%, var(--panel));
+    }
+    .ds-history-strip {
+      align-self: stretch;
+      border-radius: var(--radius-pill);
+      background: var(--strip, var(--tint, var(--action)));
+    }
+    .ds-history-main { display: grid; gap: .18rem; min-width: 0; }
+    .ds-history-top { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    .ds-history-meta { font-size: var(--text-xs); color: var(--muted); }
+    .ds-mini-bar {
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background: color-mix(in srgb, var(--tint, var(--action)) 16%, transparent);
+      overflow: hidden;
+      margin-top: .15rem;
+    }
+    .ds-mini-bar > span { display: block; height: 100%; background: var(--tint, var(--action)); border-radius: inherit; }
+    .ds-row-menu { position: relative; }
+    .ds-row-menu > summary {
+      display: grid;
+      place-items: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: var(--radius-sm);
+      list-style: none;
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+    .ds-row-menu > summary::-webkit-details-marker { display: none; }
+    .ds-row-menu[open] > summary { background: color-mix(in srgb, var(--tint, var(--action)) 12%, transparent); color: var(--tint, var(--action)); }
+    .ds-popover {
+      position: absolute;
+      top: calc(100% + .25rem);
+      inset-inline-end: 0;
+      z-index: 25;
+      display: grid;
+      min-width: 6.8rem;
+      padding: .25rem;
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    }
+    .ds-popover button {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: start;
+      padding: .4rem .65rem;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      font-weight: 640;
+    }
+    .ds-popover button:hover { background: color-mix(in srgb, var(--action) 10%, transparent); }
+    .ds-popover button.danger { color: var(--danger-ink); }
+
+    /* Bento Grid */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+    .bento-tile {
+      padding: var(--space-3);
+      border-radius: var(--radius-lg);
+      background: var(--cat-fill);
+      color: var(--cat-ink);
+      border: 1px solid color-mix(in srgb, var(--cat-bar) 24%, transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .bento-tile strong { display: block; font-size: var(--text-base); }
+    .bento-tile small { font-size: var(--text-xs); opacity: .82; }
+    .metric-tile {
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--cat-health-bar) 10%, var(--panel));
+      border: 1px solid color-mix(in srgb, var(--cat-health-bar) 22%, transparent);
+      text-align: start;
+      color: var(--ink);
+    }
+    .metric-tile.is-active {
+      border-color: var(--cat-health-bar);
+      background: color-mix(in srgb, var(--cat-health-bar) 18%, var(--panel));
+    }
+    .metric-tile span { display: block; font-size: var(--text-xs); color: var(--cat-health-ink); font-weight: 700; }
+    .metric-tile strong { display: block; font-size: var(--text-lg); margin-top: .15rem; }
+
+    /* Floating Optical Dock (Brand Signature — ALWAYS pill) */
+    .floating-dock {
+      position: fixed;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .35rem .45rem;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: var(--glass-blur);
+    }
+    .dock-tab {
+      min-height: 2.55rem;
+      padding: 0 1.05rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--text-sm);
+      font-weight: 660;
+    }
+    .dock-tab[aria-current="page"] {
+      background: var(--lens-bg);
+      border-color: var(--lens-border);
+      color: var(--action);
+      box-shadow: var(--lens-shadow);
+      font-weight: 780;
+    }
+    .dock-fab {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      border: 1px solid color-mix(in srgb, #fff 40%, var(--action));
+      background: var(--action);
+      color: var(--on-action);
+      font-size: 1.35rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--action) 36%, transparent);
+    }
+
+    /* Token Grid inside Design System tab */
+    .token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--space-2); }
+    .token-card {
+      padding: .6rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--outline);
+      background: var(--panel);
+      display: grid;
+      gap: .35rem;
+    }
+    .token-swatch { height: 2.2rem; border-radius: var(--radius-sm); }
+    .token-card code { font-size: .7rem; color: var(--muted); }
+    .section-label { margin: 0; font-size: var(--text-sm); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
+    .water-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+    .chart-svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <!-- Prototype Chrome -->
+  <header class="proto-bar">
+    <div class="proto-brand">
+      <span>مدورا · Medora</span>
+      <span class="proto-badge">Design System v2</span>
+    </div>
+    <div class="proto-controls">
+      <div class="swatch-row" aria-label="Accent">
+        <button class="swatch" data-accent-btn="blue" style="background:#4c47bb" aria-pressed="true" title="Indigo"></button>
+        <button class="swatch" data-accent-btn="teal" style="background:#117b7e" aria-pressed="false" title="Teal"></button>
+        <button class="swatch" data-accent-btn="green" style="background:#246b51" aria-pressed="false" title="Green"></button>
+        <button class="swatch" data-accent-btn="lilac" style="background:#70459e" aria-pressed="false" title="Lilac"></button>
+        <button class="swatch" data-accent-btn="coral" style="background:#a54f51" aria-pressed="false" title="Coral"></button>
+        <button class="swatch" data-accent-btn="amber" style="background:#ad6b20" aria-pressed="false" title="Amber"></button>
+        <button class="swatch" data-accent-btn="berry" style="background:#963d65" aria-pressed="false" title="Berry"></button>
+      </div>
+      <button class="proto-chip" id="toggle-theme">🌙 Dark</button>
+      <button class="proto-chip" id="toggle-finish">◇ Matte</button>
+      <button class="proto-chip" id="toggle-dir">EN / LTR</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Unified Navigation -->
+    <nav class="page-nav" role="tablist" aria-label="Prototype Views">
+      <button role="tab" data-tab="system" aria-selected="true" data-fa="سیستم طراحی" data-en="Design System">سیستم طراحی</button>
+      <button role="tab" data-tab="today" aria-selected="false" data-fa="امروز" data-en="Today">امروز</button>
+      <button role="tab" data-tab="sleep" aria-selected="false" data-fa="خواب" data-en="Sleep">خواب</button>
+      <button role="tab" data-tab="water" aria-selected="false" data-fa="آب" data-en="Water">آب</button>
+      <button role="tab" data-tab="health" aria-selected="false" data-fa="سلامتی" data-en="Health">سلامتی</button>
+      <button role="tab" data-tab="insights" aria-selected="false" data-fa="گزارش‌ها" data-en="Insights">گزارش‌ها</button>
+    </nav>
+
+    <!-- =================================================================
+         TAB 1: DESIGN SYSTEM SPECIFICATION
+         ================================================================= -->
+    <section class="panel app-frame wide" data-panel="system">
+      <div class="ds-surface">
+        <p class="section-label">1. Category Semantic Palettes (7 Care Domains)</p>
+        <div class="token-grid">
+          <div class="token-card"><div class="token-swatch" style="background:var(--cat-med-fill);border:1px solid var(--cat-med-bar)"></div><strong>دارو · Meds</strong><code>--cat-med-*</code></div>
+          <div class="token-card"><div class="token-swatch" style="background:var(--cat-visit-fill);border:1px solid var(--cat-visit-bar)"></div><strong>قرار · Visits</strong><code>--cat-visit-*</code></div>
+          <div class="token-card"><div class="token-swatch" style="background:var(--cat-routine-fill);border:1px solid var(--cat-routine-bar)"></div><strong>روتین · Routine</strong><code>--cat-routine-*</code></div>
+          <div class="token-card"><div class="token-swatch" style="background:var(--cat-water-fill);border:1px solid var(--cat-water-bar)"></div><strong>آب · Water</strong><code>--cat-water-*</code></div>
+          <div class="token-card"><div class="token-swatch" style="background:var(--cat-sleep-fill);border:1px solid var(--cat-sleep-bar)"></div><strong>خواب · Sleep</strong><code>--cat-sleep-*</code></div>
+          <div class="token-card"><div class="token-swatch" style="background:var(--cat-health-fill);border:1px solid var(--cat-health-bar)"></div><strong>سلامتی · Health</strong><code>--cat-health-*</code></div>
+          <div class="token-card"><div class="token-swatch" style="background:var(--cat-cycle-fill);border:1px solid var(--cat-cycle-bar)"></div><strong>چرخه · Cycle</strong><code>--cat-cycle-*</code></div>
+        </div>
+      </div>
+
+      <div class="bento-2">
+        <div class="ds-surface">
+          <p class="section-label">2. Button Hierarchy (Always --radius-md)</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+            <button class="ds-btn ds-btn-primary">Primary</button>
+            <button class="ds-btn ds-btn-secondary">Secondary</button>
+            <button class="ds-btn ds-btn-ghost">Ghost</button>
+            <button class="ds-btn ds-btn-danger">Danger</button>
+          </div>
+          <p class="section-label" style="margin-top:.5rem">3. Status Badges (Always pill)</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+            <span class="ds-badge ok">خوب · Good</span>
+            <span class="ds-badge warn">معمولی · Fair</span>
+            <span class="ds-badge danger">نامطلوب · Poor</span>
+            <span class="ds-badge info">در حال اجرا · Active</span>
+          </div>
+        </div>
+
+        <div class="ds-surface">
+          <p class="section-label">4. Segmented Controls (Always equal-width)</p>
+          <div class="ds-seg" data-demo-seg>
+            <button aria-pressed="true">امروز</button>
+            <button aria-pressed="false">همه</button>
+            <button aria-pressed="false">پیش‌رو</button>
+            <button aria-pressed="false">گذشته</button>
+          </div>
+          <p class="section-label" style="margin-top:.5rem">5. Unified Search Input (Inner focus ring)</p>
+          <label class="ds-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" placeholder="جست‌وجوی دارو، روتین یا قرار..." />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: TODAY
+         ================================================================= -->
+    <section class="panel app-frame" data-panel="today" hidden>
+      <div class="ds-banner" style="--cat-fill:var(--cover);--cat-ink:#faf7ff;--cat-bar:#9fa8ff">
+        <div class="ds-banner-top">
+          <div>
+            <span class="ds-badge" style="background:rgba(0,0,0,.22);color:#fff">یکشنبه، ۶ دی</span>
+            <h1 class="ds-banner-title" style="margin-top:.35rem">امروز با مدورا</h1>
+            <p class="ds-banner-sub">۹ نوبت دارو · ۱ قرار · ۴ روتین</p>
+          </div>
+          <div class="ds-banner-icon" style="background:rgba(255,255,255,.16)">🌿</div>
+        </div>
+      </div>
+
+      <div class="ds-surface" style="--tint:var(--cat-water-bar)">
+        <div class="ds-banner-top">
+          <div>
+            <strong style="font-size:1.05rem">مصرف آب امروز</strong>
+            <div class="ds-history-meta">۱٬۵۰۰ از ۲٬۰۰۰ میلی‌لیتر</div>
+          </div>
+          <span class="ds-badge info">۷۵٪</span>
+        </div>
+        <div class="ds-mini-bar" style="height:6px"><span style="width:75%"></span></div>
+        <div class="water-row" style="--btn-accent:var(--cat-water-bar);--btn-ink:var(--cat-water-ink)">
+          <button class="ds-btn ds-btn-primary">ثبت آب</button>
+          <button class="ds-btn ds-btn-secondary">+۲۵۰</button>
+          <button class="ds-btn ds-btn-secondary">+۵۰۰</button>
+          <button class="ds-btn ds-btn-secondary">سوابق</button>
+        </div>
+      </div>
+
+      <div class="bento-2">
+        <div class="bento-tile" style="--cat-fill:var(--cat-med-fill);--cat-ink:var(--cat-med-ink);--cat-bar:var(--cat-med-bar)"><div><strong>دارو</strong><small>۹ نوبت</small></div><span>💊</span></div>
+        <div class="bento-tile" style="--cat-fill:var(--cat-visit-fill);--cat-ink:var(--cat-visit-ink);--cat-bar:var(--cat-visit-bar)"><div><strong>قرار</strong><small>۱ قرار امروز</small></div><span>📅</span></div>
+        <div class="bento-tile" style="--cat-fill:var(--cat-routine-fill);--cat-ink:var(--cat-routine-ink);--cat-bar:var(--cat-routine-bar)"><div><strong>روتین</strong><small>۴ روتین</small></div><span>📋</span></div>
+        <div class="bento-tile" style="--cat-fill:var(--cat-health-fill);--cat-ink:var(--cat-health-ink);--cat-bar:var(--cat-health-bar)"><div><strong>سلامتی</strong><small>۷۲٫۸ کیلوگرم</small></div><span>💚</span></div>
+      </div>
+
+      <div class="ds-surface" style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
+        <div>
+          <strong style="font-size:.95rem">یادآوری‌ها</strong>
+          <div class="ds-history-meta">اعلان همین دستگاه را برای یادآوری به‌موقع فعال کنید.</div>
+        </div>
+        <button class="ds-btn ds-btn-secondary" style="flex:none">تنظیم</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: SLEEP (With Redesigned Compact History)
+         ================================================================= -->
+    <section class="panel app-frame" data-panel="sleep" hidden style="--tint:var(--cat-sleep-bar)">
+      <div class="ds-banner" style="--cat-fill:var(--cat-sleep-fill);--cat-ink:var(--cat-sleep-ink);--cat-bar:var(--cat-sleep-bar)">
+        <div class="ds-banner-top">
+          <div>
+            <h1 class="ds-banner-title">خواب من</h1>
+            <p class="ds-banner-sub">۷ ساعت و ۴۵ دقیقه · ۲۳:۳۰ تا ۰۷:۱۵</p>
+          </div>
+          <div class="ds-banner-icon">🌙</div>
+        </div>
+        <div class="ds-banner-actions" style="--btn-accent:var(--cat-sleep-ink);--btn-ink:var(--cat-sleep-ink)">
+          <button class="ds-btn ds-btn-primary">الان می‌خوابم</button>
+          <button class="ds-btn ds-btn-secondary">الان بیدار شدم</button>
+          <button class="ds-btn ds-btn-secondary">+ ثبت دستی</button>
+        </div>
+      </div>
+
+      <div class="ds-surface">
+        <div class="ds-date-row">
+          <div class="ds-date-pill"><button>›</button><span>۵ دی — ۱۱ دی</span><button>‹</button></div>
+          <div class="ds-seg" style="--seg-accent:var(--cat-sleep-ink);min-width:11rem" data-demo-seg>
+            <button aria-pressed="false">روز</button>
+            <button aria-pressed="true">هفته</button>
+            <button aria-pressed="false">ماه</button>
+          </div>
+        </div>
+        <div class="ds-history-meta" style="display:flex;justify-content:space-between">
+          <span>میانگین: <strong style="color:var(--cat-sleep-ink)">۷ س و ۱۵ د</strong></span>
+          <span>هدف: ۸ ساعت</span>
+        </div>
+      </div>
+
+      <div class="ds-surface">
+        <strong style="color:var(--cat-sleep-ink)">سوابق خواب</strong>
+        <div class="ds-history-row" style="--strip:var(--ok-ink)">
+          <span class="ds-history-strip"></span>
+          <div class="ds-history-main">
+            <div class="ds-history-top"><strong>۷ ساعت و ۴۵ دقیقه</strong><span class="ds-badge ok">خوب</span></div>
+            <div class="ds-history-meta">یکشنبه، ۶ دی · ۲۳:۳۰ تا ۰۷:۱۵ · خواب عمیق و راحت</div>
+            <div class="ds-mini-bar"><span style="width:97%"></span></div>
+          </div>
+          <details class="ds-row-menu"><summary>⋯</summary><div class="ds-popover"><button>ویرایش</button><button class="danger">حذف</button></div></details>
+        </div>
+        <div class="ds-history-row" style="--strip:var(--warn-ink)">
+          <span class="ds-history-strip"></span>
+          <div class="ds-history-main">
+            <div class="ds-history-top"><strong>۶ ساعت و ۵۰ دقیقه</strong><span class="ds-badge warn">معمولی</span></div>
+            <div class="ds-history-meta">شنبه، ۵ دی · ۰۰:۱۵ تا ۰۷:۰۵</div>
+            <div class="ds-mini-bar"><span style="width:85%"></span></div>
+          </div>
+          <details class="ds-row-menu"><summary>⋯</summary><div class="ds-popover"><button>ویرایش</button><button class="danger">حذف</button></div></details>
+        </div>
+        <div class="ds-history-row" style="--strip:var(--danger-ink)">
+          <span class="ds-history-strip"></span>
+          <div class="ds-history-main">
+            <div class="ds-history-top"><strong>۶ ساعت</strong><span class="ds-badge danger">نامطلوب</span></div>
+            <div class="ds-history-meta">پنجشنبه، ۳ دی · ۰۱:۰۰ تا ۰۷:۰۰ · بیداری نیمه‌شب</div>
+            <div class="ds-mini-bar"><span style="width:75%"></span></div>
+          </div>
+          <details class="ds-row-menu"><summary>⋯</summary><div class="ds-popover"><button>ویرایش</button><button class="danger">حذف</button></div></details>
+        </div>
+        <button class="ds-btn ds-btn-secondary" style="--btn-ink:var(--cat-sleep-ink)">نمایش سوابق بیشتر (۲۱ مورد دیگر)</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: WATER
+         ================================================================= -->
+    <section class="panel app-frame" data-panel="water" hidden style="--tint:var(--cat-water-bar)">
+      <div class="ds-banner" style="--cat-fill:var(--cat-water-fill);--cat-ink:var(--cat-water-ink);--cat-bar:var(--cat-water-bar)">
+        <div class="ds-banner-top">
+          <div>
+            <h1 class="ds-banner-title">مصرف آب</h1>
+            <p class="ds-banner-sub">۱٬۵۰۰ از ۲٬۰۰۰ میلی‌لیتر · ۵۰۰ میلی‌لیتر تا هدف</p>
+          </div>
+          <div class="ds-banner-icon">💧</div>
+        </div>
+        <div class="ds-mini-bar" style="height:6px;background:rgba(255,255,255,.3)"><span style="width:75%;background:var(--cat-water-bar)"></span></div>
+        <div class="water-row" style="--btn-accent:var(--cat-water-bar);--btn-ink:var(--cat-water-ink)">
+          <button class="ds-btn ds-btn-secondary">+۱۵۰</button>
+          <button class="ds-btn ds-btn-secondary">+۲۵۰</button>
+          <button class="ds-btn ds-btn-secondary">+۵۰۰</button>
+          <button class="ds-btn ds-btn-primary">دلخواه</button>
+        </div>
+      </div>
+
+      <div class="ds-surface">
+        <strong style="color:var(--cat-water-ink)">مصرف این روز</strong>
+        <div class="ds-history-row"><span class="ds-history-strip"></span><div class="ds-history-main"><strong>۵۰۰ میلی‌لیتر</strong><div class="ds-history-meta">ساعت ۱۳:۲۰</div></div><details class="ds-row-menu"><summary>⋯</summary><div class="ds-popover"><button>ویرایش</button><button class="danger">حذف</button></div></details></div>
+        <div class="ds-history-row"><span class="ds-history-strip"></span><div class="ds-history-main"><strong>۲۵۰ میلی‌لیتر</strong><div class="ds-history-meta">ساعت ۱۱:۰۵</div></div><details class="ds-row-menu"><summary>⋯</summary><div class="ds-popover"><button>ویرایش</button><button class="danger">حذف</button></div></details></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 5: HEALTH
+         ================================================================= -->
+    <section class="panel app-frame" data-panel="health" hidden style="--tint:var(--cat-health-bar)">
+      <div class="ds-banner" style="--cat-fill:var(--cat-health-fill);--cat-ink:var(--cat-health-ink);--cat-bar:var(--cat-health-bar)">
+        <div class="ds-banner-top">
+          <div>
+            <h1 class="ds-banner-title">سلامتی</h1>
+            <p class="ds-banner-sub">آخرین اندازه‌گیری: وزن ۷۲٫۸ کیلوگرم</p>
+          </div>
+          <div class="ds-banner-icon">💚</div>
+        </div>
+        <div class="bento-3">
+          <div class="metric-tile is-active"><span>وزن</span><strong>۷۲٫۸ kg</strong></div>
+          <div class="metric-tile"><span>فشار · BP</span><strong>۱۱۷/۷۶</strong></div>
+          <div class="metric-tile"><span>قند · Glucose</span><strong>۸۹</strong></div>
+          <div class="metric-tile"><span>دما · Temp</span><strong>۳۶٫۵°</strong></div>
+          <div class="metric-tile"><span>قد</span><strong>۱۷۴ cm</strong></div>
+          <div class="metric-tile"><span>گروه خون</span><strong>O+</strong></div>
+        </div>
+      </div>
+
+      <div class="ds-surface">
+        <div class="ds-seg" style="--seg-accent:var(--cat-health-ink)" data-demo-seg>
+          <button aria-pressed="true">وزن</button>
+          <button aria-pressed="false">فشار</button>
+          <button aria-pressed="false">قند</button>
+          <button aria-pressed="false">دما</button>
+        </div>
+        <div class="ds-date-row">
+          <div class="ds-date-pill"><button>›</button><span>دی ۱۴۰۵</span><button>‹</button></div>
+          <div class="ds-seg" style="--seg-accent:var(--cat-health-ink);min-width:11rem" data-demo-seg>
+            <button aria-pressed="false">روز</button>
+            <button aria-pressed="false">هفته</button>
+            <button aria-pressed="true">ماه</button>
+          </div>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 360 95" aria-hidden="true">
+          <polyline fill="none" stroke="var(--cat-health-bar)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="20,25 100,38 180,50 260,64 340,75"/>
+          <circle cx="20" cy="25" r="4.5" fill="var(--panel)" stroke="var(--cat-health-bar)" stroke-width="2.5"/>
+          <circle cx="100" cy="38" r="4.5" fill="var(--panel)" stroke="var(--cat-health-bar)" stroke-width="2.5"/>
+          <circle cx="180" cy="50" r="4.5" fill="var(--panel)" stroke="var(--cat-health-bar)" stroke-width="2.5"/>
+          <circle cx="260" cy="64" r="4.5" fill="var(--panel)" stroke="var(--cat-health-bar)" stroke-width="2.5"/>
+          <circle cx="340" cy="75" r="6" fill="var(--cat-health-bar)" stroke="var(--panel)" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="ds-surface">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="color:var(--cat-health-ink)">تاریخچه</strong>
+          <button class="ds-btn ds-btn-ghost" style="--btn-ink:var(--cat-health-ink);min-height:2rem;padding:0 .5rem">+ ثبت مورد</button>
+        </div>
+        <div class="ds-history-row"><span class="ds-history-strip"></span><div class="ds-history-main"><strong>۷۲٫۸ کیلوگرم</strong><div class="ds-history-meta">۶ دی ۱۴۰۵ · ۰۸:۰۰</div></div><details class="ds-row-menu"><summary>⋯</summary><div class="ds-popover"><button>ویرایش</button><button class="danger">حذف</button></div></details></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 6: INSIGHTS
+         ================================================================= -->
+    <section class="panel app-frame" data-panel="insights" hidden>
+      <div class="ds-seg" data-demo-seg>
+        <button aria-pressed="true">گزارش‌ها</button>
+        <button aria-pressed="false">تقویم</button>
+      </div>
+      <div class="ds-seg" data-demo-seg>
+        <button aria-pressed="false">هفته</button>
+        <button aria-pressed="true">ماه</button>
+        <button aria-pressed="false">۳ ماه</button>
+        <button aria-pressed="false">سال</button>
+        <button aria-pressed="false">دلخواه</button>
+      </div>
+      <div class="ds-surface">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>پایبندی کلی</strong>
+          <span style="font-weight:800;color:var(--action)">۵۲٪</span>
+        </div>
+        <div class="ds-mini-bar" style="height:6px"><span style="width:52%"></span></div>
+      </div>
+      <div class="bento-2">
+        <div class="bento-tile" style="--cat-fill:var(--cat-med-fill);--cat-ink:var(--cat-med-ink);--cat-bar:var(--cat-med-bar)"><div><strong>دارو</strong><small>۹ از ۱۸</small></div><span>۵۰٪</span></div>
+        <div class="bento-tile" style="--cat-fill:var(--cat-water-fill);--cat-ink:var(--cat-water-ink);--cat-bar:var(--cat-water-bar)"><div><strong>آب</strong><small>۱٬۷۵۰ میانگین</small></div><span>۸۷٪</span></div>
+        <div class="bento-tile" style="--cat-fill:var(--cat-sleep-fill);--cat-ink:var(--cat-sleep-ink);--cat-bar:var(--cat-sleep-bar)"><div><strong>خواب</strong><small>۷ س و ۱۵ د</small></div><span>۹۱٪</span></div>
+        <div class="bento-tile" style="--cat-fill:var(--cat-health-fill);--cat-ink:var(--cat-health-ink);--cat-bar:var(--cat-health-bar)"><div><strong>سلامتی</strong><small>۱۹ ثبت</small></div><span>فعال</span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Signature Optical Glass Dock -->
+  <nav class="floating-dock" aria-label="App Dock">
+    <button class="dock-tab" data-dock="today" aria-current="page">امروز</button>
+    <button class="dock-fab" aria-label="Quick Add">+</button>
+    <button class="dock-tab" data-dock="insights">گزارش</button>
+  </nav>
+
+  <script>
+    const root = document.documentElement;
+    // Tab switching
+    const tabs = document.querySelectorAll('[data-tab]');
+    const panels = document.querySelectorAll('[data-panel]');
+    const dockTabs = document.querySelectorAll('[data-dock]');
+    function showTab(name) {
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+      panels.forEach(p => { p.hidden = p.dataset.panel !== name; });
+      dockTabs.forEach(d => {
+        if (d.dataset.dock === name) d.setAttribute('aria-current', 'page');
+        else d.removeAttribute('aria-current');
+      });
+    }
+    tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+    dockTabs.forEach(d => d.addEventListener('click', () => showTab(d.dataset.dock)));
+
+    // Accent swatches
+    document.querySelectorAll('[data-accent-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const accent = btn.dataset.accentBtn;
+        root.dataset.accent = accent;
+        document.querySelectorAll('[data-accent-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      });
+    });
+
+    // Dark / Light toggle
+    const themeBtn = document.getElementById('toggle-theme');
+    themeBtn.addEventListener('click', () => {
+      const dark = root.dataset.theme === 'dark';
+      root.dataset.theme = dark ? 'light' : 'dark';
+      themeBtn.textContent = dark ? '🌙 Dark' : '☀️ Light';
+    });
+
+    // Glass / Matte toggle
+    const finishBtn = document.getElementById('toggle-finish');
+    finishBtn.addEventListener('click', () => {
+      const matte = root.dataset.finish === 'matte';
+      root.dataset.finish = matte ? 'glass' : 'matte';
+      finishBtn.textContent = matte ? '◇ Matte' : '◆ Glass';
+    });
+
+    // RTL / LTR toggle
+    const dirBtn = document.getElementById('toggle-dir');
+    dirBtn.addEventListener('click', () => {
+      const ltr = root.dir === 'ltr';
+      root.dir = ltr ? 'rtl' : 'ltr';
+      root.lang = ltr ? 'fa' : 'en';
+      dirBtn.textContent = ltr ? 'EN / LTR' : 'FA / RTL';
+      tabs.forEach(t => { t.textContent = ltr ? t.dataset.fa : t.dataset.en; });
+    });
+
+    // Interactive segmented controls
+    document.querySelectorAll('[data-demo-seg]').forEach(seg => {
+      const btns = seg.querySelectorAll('button');
+      btns.forEach(btn => btn.addEventListener('click', () => {
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      }));
+    });
+  </script>
+</body>
+</html>

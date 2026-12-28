@@ -284,10 +284,6 @@ export function SleepCharts({
             );
           })}
         </svg>
-        <div className="sleep-x-axis">
-          <span dir="auto">{formatDay(first)}</span>
-          {first !== last && <span dir="auto">{formatDay(last)}</span>}
-        </div>
       </div>
 
       <div className="sleep-chart-block">

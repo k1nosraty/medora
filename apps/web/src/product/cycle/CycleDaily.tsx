@@ -1,25 +1,18 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  cycleEntries,
-  cycleEstimate,
-  cycleOn,
-  cyclePatterns,
-} from "@medora/domain/browser/cycle";
+import { cycleEstimate, cycleOn } from "@medora/domain/browser/cycle";
 import { equalCareValues } from "@medora/domain/browser/care-contract";
 import { cycleIsEnabled } from "@medora/domain/browser/profile";
 import { CareInputError } from "../../../product-assets/public/medication/shared/ui/care-error.js";
 import {
-  listSeparator,
   localDigits,
-  locale,
   t,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import type { calendarFormat } from "../../../product-assets/public/medication/shared/ui/calendar-format.js";
 import type { createCareIndex } from "@medora/domain/browser/care-index";
 import { Icon, PlanArtwork, PlanOptions } from "../PlanCard";
 import type { CareState } from "../productState";
-import { paintFeature } from "../renderer";
+import { clearFeature, paintFeature } from "../renderer";
 import { describeCycleDay } from "./cycleLabels";
 import type { MutateSettings } from "../settings/CyclePreferences";
 import type { CyclePeriod } from "./PeriodEditor";
@@ -365,155 +358,6 @@ function CycleToday({
   );
 }
 
-const offsets = [-2, -1, 0, 1, 2];
-const signed = new Intl.NumberFormat(locale, { signDisplay: "always" }).format;
-
-function DailyRecords({
-  state,
-  today,
-  personal,
-  dates,
-  index,
-  open,
-}: CycleOptions & { index: ReturnType<typeof createCareIndex> }) {
-  const { logged, total, symptoms, spotting, longest } = personal
-    ? cyclePatterns(state.cycleRecords, state.cycleDays)
-    : { logged: 0, total: 0, symptoms: [], spotting: 0, longest: 0 };
-  const summaries = symptoms.map(([key, count]) =>
-    t(
-      "ui.cycle-days-symptoms-by-period",
-      t(`ui.cycle-${key}`),
-      localDigits(count),
-      localDigits(logged),
-    ),
-  );
-  if (longest) summaries.push(t("ui.cycle-longest", localDigits(longest)));
-  if (spotting)
-    summaries.push(t("ui.cycle-spotting-total", localDigits(spotting)));
-  const daily = state.cycleDays ?? {};
-  const periods = cycleEntries(state.cycleRecords);
-  const nearest = periods.slice(0, 12);
-  const medicineDates = Object.values(state.doses ?? {})
-    .filter(
-      (dose) =>
-        dose.status === "taken" &&
-        nearest.some(
-          (row) =>
-            dose.day >= row.start - 2 && dose.day <= (row.end ?? row.start) + 2,
-        ),
-    )
-    .map((dose) => dose.day);
-  const entries = [
-    ...new Set([...Object.keys(daily).map(Number), ...medicineDates]),
-  ].sort((a, b) => b - a);
-  return (
-    <>
-      <h2>{t("ui.cycle-daily-records")}</h2>
-      <p id="cycle-patterns" className="quiet">
-        {personal && total
-          ? t(
-              "ui.cycle-trend-coverage",
-              localDigits(logged),
-              localDigits(total),
-            )
-          : ""}
-      </p>
-      <div id="cycle-symptom-map">
-        {personal && total > 0 && Object.keys(daily).length > 0 && (
-          <table>
-            <caption>{t("ui.cycle-map-title")}</caption>
-            <thead>
-              <tr>
-                <th>{t("ui.start-date")}</th>
-                {offsets.map((offset) => (
-                  <th key={offset} scope="col">
-                    {offset ? signed(offset) : t("ui.cycle-map-start")}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {periods.slice(0, 6).map(({ start }) => (
-                <tr key={start}>
-                  <th scope="row">{dates.shortDate(start)}</th>
-                  {offsets.map((offset) => {
-                    const day = start + offset;
-                    const row = daily[day];
-                    return (
-                      <td key={offset}>
-                        <button
-                          type="button"
-                          className="secondary"
-                          data-logged={Boolean(row)}
-                          disabled={day > today}
-                          aria-label={
-                            dates.formatDay(day) +
-                            " · " +
-                            (row
-                              ? describeCycleDay(row).join(listSeparator)
-                              : t("ui.sleep-no-record"))
-                          }
-                          onClick={() => open(day)}
-                        >
-                          {row
-                            ? localDigits(
-                                Object.keys(row.symptoms ?? {}).length,
-                              )
-                            : "·"}
-                        </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-      <ul id="cycle-pattern-list">
-        {personal && summaries.map((line) => <li key={line}>{line}</li>)}
-      </ul>
-      <div id="cycle-daily-records">
-        {personal &&
-          entries.map((day) => {
-            const row = daily[day];
-            const doses = index
-              .dosesOn(day)
-              .filter((dose: { status?: string }) => dose.status === "taken")
-              .map(
-                (dose: { medicineId: string; name?: string }) =>
-                  state.medicines[dose.medicineId]?.name ?? dose.name,
-              )
-              .filter(Boolean);
-            return (
-              <article className="cycle-record" key={day}>
-                <button
-                  className="text-button"
-                  type="button"
-                  onClick={() => open(day)}
-                >
-                  {dates.formatDay(day, true)}
-                </button>
-                <p>
-                  {row
-                    ? describeCycleDay(row).join(" · ")
-                    : t("ui.cycle-history-empty")}
-                </p>
-                {doses.length > 0 && (
-                  <p className="quiet">
-                    {t("ui.cycle-dose-taken-day") +
-                      " · " +
-                      [...new Set(doses)].join(listSeparator)}
-                  </p>
-                )}
-              </article>
-            );
-          })}
-      </div>
-    </>
-  );
-}
-
 function Preparation({ state, today, personal, mutate }: CycleOptions) {
   const estimate = personal ? cycleEstimate(state.cycleRecords) : undefined;
   const list = personal ? (state.cycleChecklist ?? []) : [];
@@ -576,8 +420,8 @@ export function renderCycleDaily(
   },
 ) {
   const tracking = document.getElementById("cycle-tracking")!;
-  tracking.hidden = !options.personal;
-  paintFeature(tracking, <DailyRecords {...options} />);
+  tracking.hidden = true;
+  clearFeature(tracking);
   paintFeature(
     document.getElementById("cycle-preparation-react")!,
     <Preparation {...options} />,
