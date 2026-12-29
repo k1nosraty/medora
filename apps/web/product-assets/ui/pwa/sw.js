@@ -12,7 +12,7 @@ const openShell = () => caches.open(cacheName);
 
 self.addEventListener("install", event => {
   const requests = shell.map(path =>
-    versioned.test(path) || path === "/vazirmatn.woff2"
+    versioned.test(path) || path === "/vazirmatn.woff2" || path.endsWith(".webp")
       ? new Request(path)
       : new Request(path, { cache: "reload" }),
   );
