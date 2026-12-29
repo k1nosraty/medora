@@ -7,11 +7,15 @@ const artworkCache = artPrefix + "{{version}}";
 const shell = {{assets}};
 const versioned = /^\/medication\/bundles\/(?:bootstrap|medora|chunk|style)-[a-z0-9]+\.(?:css|js)$/i;
 const legacyModule = /^\/medication\/(?!bundles\/|sw\.js$).+\.(?:css|js)$/i;
-const optionalArt = /^\/design\/optical-glass\/(?:colors\/(?:gold|peach|coral|rose|purple|indigo|blue|green|pistachio|slate)\/)?[a-z0-9-]+\.webp$/;
+const optionalArt = /^\/(?:design\/optical-glass\/(?:colors\/(?:gold|peach|coral|rose|purple|indigo|blue|green|pistachio|slate)\/)?|medication\/assets\/illustrations\/)[a-z0-9-]+\.webp$/;
 const openShell = () => caches.open(cacheName);
 
 self.addEventListener("install", event => {
-  const requests = shell.map(path => new Request(path, { cache: "reload" }));
+  const requests = shell.map(path =>
+    versioned.test(path) || path === "/vazirmatn.woff2"
+      ? new Request(path)
+      : new Request(path, { cache: "reload" }),
+  );
   event.waitUntil(openShell().then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
