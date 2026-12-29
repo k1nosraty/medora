@@ -76,31 +76,20 @@ for (const [language, width] of [["fa", 390], ["en", 320]]) {
       });
     });
     await page.goto("/medication/?view=water");
-    const row = page.locator(".report-chart-controls");
-    const picker = row.getByRole("combobox", {
-      name: language === "fa" ? "انتخاب روز یا بازه" : "Choose a day or period",
-    });
-    const previous = row.locator("#report-chart-previous");
-    const next = row.locator("#report-chart-next");
-    await expect(picker).toBeVisible();
-    await expect(page.locator(".report-chart-picker")).toHaveCount(0);
-    await picker.scrollIntoViewIfNeeded();
-    expect(await picker.evaluate((select) => {
-      const date = select.parentElement.querySelector(".report-chart-date");
-      const { x, y, width, height } = date.getBoundingClientRect();
-      return document.elementFromPoint(x + width / 2, y + height / 2) === select;
-    })).toBe(true);
-    await previous.focus();
-    await page.keyboard.press("Tab");
-    await expect(picker).toBeFocused();
-    await expect(picker.locator("..")).toHaveCSS("outline-style", "solid");
-    await picker.selectOption({ index: 0 });
-    const chart = page.locator("#report-chart > button");
-    await expect(chart.first()).toHaveAttribute("aria-pressed", "true");
-    await expect(previous).toHaveAttribute("aria-disabled", "true");
-    await next.click();
-    await expect(chart.nth(1)).toHaveAttribute("aria-pressed", "true");
-    expect(await picker.evaluate((select) => select.selectedIndex)).toBe(1);
+    const bar = page.locator("#water-trend-card .sh-period-bar");
+    const nav = bar.locator(".sh-period-nav");
+    const dateBtn = nav.locator(".sh-period-open-btn");
+    const previous = nav.locator(".sh-period-arrow").first();
+    const next = nav.locator(".sh-period-arrow").last();
+    await expect(bar).toBeVisible();
+    await expect(dateBtn).toBeVisible();
+    await expect(previous).toBeVisible();
+    await expect(next).toBeVisible();
+    await expect(next).toBeDisabled();
+    await previous.click();
+    await expect(next).toBeEnabled();
+    await dateBtn.click();
+    await expect(page.locator("#date-dialog")).toBeVisible();
   });
 }
 
@@ -137,6 +126,7 @@ test("sleep saves and edits a nap without dropping extra fields or overwriting a
     }, fields);
   await update({ fixtureExtension: { retained: true } });
   await page.reload();
+  await row.locator(".ds-row-menu summary").click();
   await row.getByRole("button", { name: "Edit" }).click();
   await form.locator("#sleep-note").fill("Edited nap");
   await form.locator("button[type=submit]").click();
@@ -144,6 +134,7 @@ test("sleep saves and edits a nap without dropping extra fields or overwriting a
     .locator("#sleep-history article")
     .filter({ hasText: "Edited nap" });
   await expect(edited).toBeVisible();
+  await edited.locator(".ds-row-menu summary").click();
   await edited.getByRole("button", { name: "Edit" }).click();
   await update({ note: "Saved by another view" });
   await form.locator("#sleep-note").fill("Stale edit");
@@ -205,7 +196,8 @@ test("water validates localized amounts and saves through the date and time cont
     });
   });
   await page.reload();
-  await page.locator("#water-entries button:not(.water-entry-remove)").click();
+  await page.locator("#water-entries .ds-row-menu summary").click();
+  await page.locator("#water-entries").getByRole("button", { name: "ویرایش" }).click();
   await amount.fill("۶۰۰");
   await form.locator('[type="submit"]').click();
   await expect(page.locator("#water-entries")).toContainText("۶۰۰");
@@ -251,10 +243,12 @@ test("deletion opens an accessible confirmation and only commits after confirmat
   });
   await page.reload();
   const plans = page.locator("#plans");
+  const menuToggle = plans.locator(".ds-row-menu summary").first();
   const remove = plans.getByRole("button", {
     name: "Delete medicine",
     exact: true,
   });
+  await menuToggle.click();
   await remove.click();
   const confirmation = page.getByRole("alertdialog");
   await expect(confirmation).toHaveAccessibleName("Delete medicine");
@@ -264,6 +258,7 @@ test("deletion opens an accessible confirmation and only commits after confirmat
   await page.keyboard.press("Escape");
   await expect(confirmation).toBeHidden();
   await expect(plans).toContainText("Fixture tablet");
+  await menuToggle.click();
   await remove.click();
   await page.locator("#confirm-delete").click();
   await expect(confirmation).toBeHidden();

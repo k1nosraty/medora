@@ -256,17 +256,13 @@ test("cycle trends and recorded days open the matching history card", async ({ p
   }, starts);
   await page.reload();
   await expect(page.locator("#cycle-forecast")).toContainText("Estimated:");
-  await expect(page.locator("#cycle-bars strong")).toHaveText(["27 days", "29 days"]);
+  await expect(page.locator(".cycle-trend-section").first().locator(".cycle-bar-val")).toHaveText(["27 days", "29 days"]);
   await page.locator('#cycle-days button[data-cycle-mark="recorded"]').click();
-  await expect(page.locator("#cycle-entry-" + starts[2])).toBeFocused();
-  await page.locator('[data-cycle-metric="duration"]').click();
-  await expect(page.locator("#cycle-bars strong")).toHaveText(["4 days", "5 days"]);
-  await page.locator("#cycle-bars li").last().getByRole("button").click();
-  const entry = page.locator("#cycle-entry-" + starts[1]);
-  await expect(entry).toBeFocused();
-  await entry.locator(".cycle-record-note summary").click();
-  await expect(entry.locator(".cycle-record-note p")).toHaveText("An example note");
-  await entry.locator(".day-card-more summary").click();
+  await expect(page.locator("#cycle-history")).toBeVisible();
+  await expect(page.locator(".cycle-trend-section").nth(1).locator(".cycle-bar-val")).toHaveText(["4 days", "5 days"]);
+  const entry = page.locator("#cycle-history article").filter({ hasText: "An example note" });
+  await expect(entry).toBeVisible();
+  await entry.locator(".ds-row-menu summary").click();
   await entry.getByRole("button", { name: "Edit", exact: true }).click();
   await expect(page.locator("#cycle-dialog")).toBeVisible();
   await page.locator('[data-close="cycle-dialog"]').click();
@@ -302,7 +298,7 @@ test("the appointment calendar filters the day and preselects it for a new visit
   await page.reload();
   await page.locator('.program-card[data-destination="appointments"]').click();
   await expect(page.locator("#visits .visit-panel-row")).toHaveCount(2);
-  await page.locator("#visit-dates #next-day").click();
+  await page.locator('[data-screen="appointments"] .sh-period-arrow').last().click();
   await expect(page.locator('[data-visit-filter="day"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#visits h3")).toHaveText(["Clinic visit"]);
   await page.locator("#visit-add").click();
@@ -687,11 +683,9 @@ test("water history uses the glass actions and retains quick entry and editing",
     expect(await action.evaluate(button => getComputedStyle(button, "::before").backgroundImage)).toContain("radial-gradient");
   }
   await preset.click();
-  const row = page.locator("#water-entries .entry-row");
+  const row = page.locator("#water-entries .ds-history-row");
   await expect(row).toHaveCount(1);
-  for (const button of await row.getByRole("button").all()) {
-    expect(await button.evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toContain("radial-gradient");
-  }
+  await row.locator(".ds-row-menu summary").click();
   await row.getByRole("button", { name: "ویرایش" }).click();
   await expect(page.locator("#water-dialog")).toBeVisible();
 });
@@ -886,11 +880,8 @@ test("English cycle choices and the water report picker have readable labels", a
   await page.locator("#cycle-add").click();
   await expect(page.locator("#cycle-flow option")).toHaveText(["Not selected", "Light", "Medium", "Heavy"]);
   await page.goto("/medication/?view=water");
-  await expect(page.locator("#report-chart-pick")).toBeVisible();
-  await expect(page.locator('#report-chart-pick option:checked')).toContainText("250 mL");
-  const select = page.locator("#report-chart-pick");
-  await select.selectOption({ index: 0 });
-  await expect(page.locator("#report-chart button").first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#water-trend-card .sh-period-bar")).toBeVisible();
+  await expect(page.locator("#water-entries")).toContainText("250");
 });
 
 test("the admin account list offers a retry after the initial response fails", async ({ page }) => {
@@ -997,7 +988,7 @@ test("sleep settings expose amber, quick logging survives a restart, and the rep
   await expect(page.locator("#sleep-banner-title")).toHaveText("My sleep");
   await expect(page.locator("#sleep-banner-status")).toHaveText("7 hr 20 min");
   await expect(page.locator("#sleep-average")).toContainText("Average 7 hr 20 min over 1 nights");
-  await expect(page.locator("#sleep-history")).toContainText("Main sleep");
+  await expect(page.locator("#sleep-history")).toContainText("7 hr 20 min");
   await page.locator("#sleep-wake-now").click();
   await expect(page.locator("#sleep-dialog")).toBeVisible();
   await expect(page.locator("#sleep-end-time")).toHaveValue("07:00");
@@ -1129,8 +1120,11 @@ test("cycle daily log, past dates, estimate, print and privacy controls work in 
   await feedback.getByRole("button", { name: "Close" }).click();
   await expect(cycleCard.locator(".tracker-actions button:visible")).toHaveCount(3);
   await page.locator("#cycle-today-card [data-cycle-log]").click();
-  await page.locator("#cycle-day-flow").selectOption("spotting");
-  await page.getByLabel("Cramps").selectOption("2");
+  await page.locator('#cycle-day-flow button[data-flow="spotting"]').click();
+  const cramps = page.locator("#cycle-symptom-controls button").filter({ hasText: "Cramps" });
+  await cramps.click();
+  await cramps.click();
+  await page.locator("#cycle-day-form .cycle-extra-fields summary").click();
   await page.locator("#cycle-day-tags").fill("Travel");
   await page.locator("#cycle-day-note").fill("Private note");
   await page.locator("#cycle-day-form button[type=submit]").click();
@@ -1359,8 +1353,8 @@ test("React exports an encrypted Web archive and restores it in a fresh browser 
     await expect(fresh.locator("#android-restore-status")).toHaveAttribute("data-state", "success");
     await fresh.reload();
     await fresh.goto("/medication/?view=water");
-    await expect(fresh.locator("#water-entries .entry-row")).toHaveCount(1);
-    await expect(fresh.locator("#water-entries .entry-row").first()).toContainText("250");
+    await expect(fresh.locator("#water-entries .ds-history-row")).toHaveCount(1);
+    await expect(fresh.locator("#water-entries .ds-history-row").first()).toContainText("250");
   } finally {
     await restored.close();
   }

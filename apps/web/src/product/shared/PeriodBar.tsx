@@ -96,7 +96,7 @@ export function PeriodBar<T extends string>({
           <button
             type="button"
             className="sh-period-picker sh-period-open-btn"
-            aria-label={t("ui.date")}
+            aria-label={`${label}, ${t("ui.date")}`}
             disabled={navDisabled}
             onClick={onOpenDate}
           >

@@ -591,7 +591,8 @@ test("offline React medication changes survive reload and reconcile after a lost
       .click();
     await page.locator("#name").fill("Edited offline");
     await saveEditor(page);
-    await planNamed(page, removed.name).locator(".danger-link").click();
+    await planNamed(page, removed.name).locator(".ds-row-menu summary").click();
+    await planNamed(page, removed.name).locator(".ds-menu-btn.is-danger").click();
     await page.locator("#confirm-delete").click();
     await expect(planNamed(page, removed.name)).toHaveCount(0);
     const dose = page
