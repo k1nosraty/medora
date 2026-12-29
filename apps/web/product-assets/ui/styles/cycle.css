@@ -189,14 +189,13 @@
   font-size: .8rem;
 }
 .medora .cycle-records-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .5rem;
   margin-block-end: .55rem;
 }
 .medora .cycle-records-head .cycle-metrics {
+  inline-size: 100%;
   margin-block: 0;
 }
 .cycle-metrics {
@@ -230,10 +229,8 @@
   font-weight: 720;
 }
 .medora .cycle-trend-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .5rem;
 }
 .medora .cycle-trend-stack { display: grid; gap: .95rem; }

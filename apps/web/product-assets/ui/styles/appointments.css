@@ -1,14 +1,57 @@
 .medora .glass-toolbar:not(.segmented) { padding: .3rem; border-radius: 1.18rem; }
 .medora #visit-filters button { min-inline-size: 0; text-wrap: balance; }
-.medora #visits-more { justify-self: center; padding-inline: 1rem; }
-.medora #visits > h2 { margin: .35rem .1rem 0; font-size: .88rem; }
+.medora #visits-more { justify-self: stretch; inline-size: 100%; padding-inline: 1rem; }
+.medora #visits > h2 { color: var(--ds-ink, var(--program-visit-ink)); margin: .15rem .1rem 0; font-size: .95rem; font-weight: 760; }
 .medora .visit-panel-row .plan-panel-art > .glass-object { max-inline-size: none; aspect-ratio: 1; object-fit: contain; }
+.medora .visit-panel-row .plan-panel-copy {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+}
 .medora .visit-panel-row :is(h3, p) { margin: 0; }
 .medora .visit-panel-row h3 { font-size: 1rem; }
 .medora .visit-panel-row p { font-size: .8rem; }
 .medora .visit-panel-row .badge { justify-self: start; }
 .medora .visit-panel-row .visit-next-label { color: var(--pill-ink); font-weight: 750; }
-.medora .visit-panel-row > button { min-block-size: 2.75rem; padding: .2rem .42rem; font-size: .78rem; }
+.medora .visit-panel-row > button { min-block-size: 2.75rem; padding: .25rem .65rem; font-size: .78rem; }
+.visit-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .42rem;
+}
+.visit-inline-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: .1rem .48rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pill-ink, var(--ds-ink)) 12%, var(--panel));
+  color: var(--pill-ink, var(--ds-ink));
+  font-size: .72rem;
+  font-weight: 680;
+  line-height: 1.45;
+}
+.visit-inline-chip.is-next {
+  background: var(--pill-ink, var(--ds-ink));
+  color: var(--on-action);
+}
+.visit-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .15rem .35rem;
+  font-size: .78rem;
+  color: color-mix(in srgb, var(--pill-ink, var(--ds-ink)) 78%, var(--muted));
+  line-height: 1.45;
+}
+.visit-row-note {
+  margin: 0;
+  font-size: .78rem;
+  color: color-mix(in srgb, var(--pill-ink, var(--ds-ink)) 74%, var(--muted));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .visit-when, .medora .fields.plan-dates, .slot-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

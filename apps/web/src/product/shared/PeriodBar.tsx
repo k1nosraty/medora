@@ -11,11 +11,17 @@ export function PeriodBar<T extends string>({
   anchorDay,
   maxDay,
   canGoNext,
+  navDisabled = false,
+  isToday = true,
+  resetLabel,
+  className = "",
+  toggleId,
   mode,
   modeOptions,
   onShift,
   onPickDay,
   onOpenDate,
+  onResetToday,
   onModeChange,
 }: {
   pickerId?: string | undefined;
@@ -24,20 +30,37 @@ export function PeriodBar<T extends string>({
   anchorDay: number;
   maxDay: number;
   canGoNext: boolean;
+  navDisabled?: boolean | undefined;
+  isToday?: boolean | undefined;
+  resetLabel?: string | undefined;
+  className?: string | undefined;
+  toggleId?: string | undefined;
   mode: T;
   modeOptions: readonly SegmentedOption<T>[];
   onShift(dir: -1 | 1): void;
   onPickDay?: ((day: number) => void) | undefined;
   onOpenDate?: (() => void) | undefined;
+  onResetToday?: (() => void) | undefined;
   onModeChange(mode: T): void;
 }) {
   return (
-    <div className="sh-period-bar">
-      <div className="sh-period-nav">
+    <div className={"sh-period-bar" + (className ? " " + className : "")}>
+      <SegmentedControl
+        id={toggleId}
+        className="sh-period-toggle"
+        options={modeOptions}
+        value={mode}
+        onChange={onModeChange}
+      />
+      <div
+        className={"sh-period-nav" + (navDisabled ? " is-disabled" : "")}
+        aria-disabled={navDisabled || undefined}
+      >
         <button
           type="button"
           className="sh-period-arrow"
           aria-label={t("ui.previous-chart-period")}
+          disabled={navDisabled}
           onClick={() => onShift(-1)}
         >
           ‹
@@ -54,6 +77,7 @@ export function PeriodBar<T extends string>({
                 value={iso(anchorDay)}
                 aria-label={t("ui.date")}
                 hidden
+                disabled={navDisabled}
                 onChange={(event) => {
                   const val = event.currentTarget.value;
                   if (!val) return;
@@ -65,6 +89,7 @@ export function PeriodBar<T extends string>({
               type="button"
               className="picker-field sh-period-trigger"
               aria-label={t("ui.date")}
+              disabled={navDisabled}
             />
           </div>
         ) : onOpenDate ? (
@@ -72,6 +97,7 @@ export function PeriodBar<T extends string>({
             type="button"
             className="sh-period-picker sh-period-open-btn"
             aria-label={t("ui.date")}
+            disabled={navDisabled}
             onClick={onOpenDate}
           >
             <span className="sh-period-label">{label}</span>
@@ -81,22 +107,27 @@ export function PeriodBar<T extends string>({
             <span className="sh-period-label">{label}</span>
           </div>
         )}
+        {onResetToday && !isToday && (
+          <button
+            type="button"
+            className="sh-period-reset"
+            aria-label={resetLabel ?? t("ui.today-return-label")}
+            disabled={navDisabled}
+            onClick={onResetToday}
+          >
+            {resetLabel ?? t("ui.today")}
+          </button>
+        )}
         <button
           type="button"
           className="sh-period-arrow"
           aria-label={t("ui.next-chart-period")}
-          disabled={!canGoNext}
+          disabled={navDisabled || !canGoNext}
           onClick={() => onShift(1)}
         >
           ›
         </button>
       </div>
-      <SegmentedControl
-        className="sh-period-toggle"
-        options={modeOptions}
-        value={mode}
-        onChange={onModeChange}
-      />
     </div>
   );
 }

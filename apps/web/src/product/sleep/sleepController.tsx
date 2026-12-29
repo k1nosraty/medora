@@ -278,10 +278,12 @@ export function installSleep({
     paintFeature(
       periodBarHost,
       <PeriodBar
+        pickerId="sleep-period-day"
         label={rangeLabel}
         anchorDay={anchor}
         maxDay={now}
         canGoNext={canNext}
+        isToday={bounds.last >= now}
         mode={period}
         modeOptions={[
           { id: "sleep-day", value: "day", label: t("ui.health-period-day") },
@@ -289,6 +291,16 @@ export function installSleep({
           { id: "sleep-month", value: "month", label: t("ui.sleep-month") },
         ]}
         onShift={shift}
+        onPickDay={(next) => {
+          selection = next;
+          chartDay = undefined;
+          render();
+        }}
+        onResetToday={() => {
+          selection = undefined;
+          chartDay = undefined;
+          render();
+        }}
         onModeChange={(next) => {
           period = next;
           selection = undefined;
@@ -297,6 +309,7 @@ export function installSleep({
         }}
       />,
     );
+    if (getState()) refreshFields(periodBarHost);
   }
   paintPeriodBar();
 

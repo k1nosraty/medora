@@ -105,10 +105,20 @@ export function installDayNavigation({
           selectedDates.get(destination) ??
           (mode === "replace" ? selectedDay() : today()),
       );
-      host.append(dayControls);
+      if (
+        destination !== "medications" &&
+        destination !== "appointments" &&
+        destination !== "routines"
+      ) {
+        host.append(dayControls);
+      }
     }
     screen = destination;
-    dayControls.hidden = !host;
+    dayControls.hidden =
+      !host ||
+      destination === "medications" ||
+      destination === "appointments" ||
+      destination === "routines";
     dayControls.classList.toggle("single-date", screen !== "today");
     dayControls.classList.toggle("compact-day", screen !== "today");
     $("today-dates").hidden = screen !== "today";

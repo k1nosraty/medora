@@ -100,12 +100,29 @@ export function hasSlot(
     .some((slot: { minuteOfDay: number }) => slot.minuteOfDay === dose.minute);
 }
 
-export function deleteSchedule(state: MedicationCare, id: string, now: number) {
+export function deleteSchedule(
+  state: MedicationCare,
+  id: string,
+  now: number,
+  includeHistory = false,
+) {
   const saved = state.medicines[id];
   if (!saved) return;
-  trackSchedule(state, "medicines", saved, null, now);
+  if (includeHistory) {
+    const history = (state as { scheduleHistory?: { medicines?: { plan?: { id?: string } }[] } }).scheduleHistory;
+    if (history?.medicines) {
+      history.medicines = history.medicines.filter((entry) => entry?.plan?.id !== id);
+      if (!history.medicines.length) delete history.medicines;
+    }
+  } else {
+    trackSchedule(state, "medicines", saved, null, now);
+  }
   for (const [key, dose] of Object.entries(state.doses)) {
     if (dose.medicineId !== id) continue;
+    if (includeHistory) {
+      delete state.doses[key];
+      continue;
+    }
     if (
       (!dose.status || dose.status === "snoozed") &&
       doseTime(dose.day, dose.minute) > now

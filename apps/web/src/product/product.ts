@@ -280,6 +280,8 @@ const routines = installRoutines({
   requestDeletion,
   formatDay: dashboard.formatDay,
   refreshFields: pickers.refresh,
+  chooseDay: dashboard.chooseDay,
+  openDate: () => pickers.openMainDate(),
 });
 const medicines = installMedication({
   getState: viewState,

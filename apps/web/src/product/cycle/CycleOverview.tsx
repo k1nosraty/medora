@@ -4,11 +4,13 @@ import { Icon, PlanArtwork } from "../PlanCard";
 import { HistoryList, HistoryRow, type HistoryBadge } from "../shared/HistoryRow";
 import { MoreMenu } from "../shared/MoreMenu";
 import { SegmentedControl } from "../shared/SegmentedControl";
+import { PeriodBar } from "../shared/PeriodBar";
 import { clearFeature, paintFeature } from "../renderer";
 import { describeCycleDay, type CycleDayLabel } from "./cycleLabels";
 import { cycleEstimate, cyclePatterns } from "@medora/domain/browser/cycle";
 import {
   localDigits,
+  locale,
   t,
   weekIndex,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
@@ -101,6 +103,7 @@ function CycleOverview({
   const [selection, setSelection] = useState<number>();
   const [selectedDay, setSelectedDay] = useState<number>(now);
   const [trendRange, setTrendRange] = useState<"1m" | "3m" | "1y">("3m");
+  const [trendEnd, setTrendEnd] = useState<number>(() => today());
   const [historyTab, setHistoryTab] = useState<"periods" | "daily">("periods");
   const previousWeek = useRef<HTMLButtonElement>(null);
   const nextWeek = useRef<HTMLButtonElement>(null);
@@ -216,9 +219,16 @@ function CycleOverview({
     ? describeCycleDay(selectedDayLog)
     : [];
   const spanDays = trendRange === "1m" ? 30 : trendRange === "3m" ? 90 : 365;
+  const clampedTrendEnd = Math.min(now, trendEnd);
+  const trendStart = clampedTrendEnd - spanDays;
+  const trendRangeLabel = t(
+    "ui.cycle-date-range",
+    dates.shortDate(trendStart),
+    dates.shortDate(clampedTrendEnd),
+  );
   function makeBars(key: Metric): TrendBar[] {
     const list = series[key]
-      .filter((point) => point.day >= now - spanDays)
+      .filter((point) => point.day >= trendStart && point.day <= clampedTrendEnd)
       .reverse();
     const maxVal = Math.max(...list.map((point) => point.value), 1);
     return list.map(({ day, value }) => ({
@@ -464,17 +474,40 @@ function CycleOverview({
           <div className="cycle-trend-head">
             <h2 id="cycle-trend-title">{t("ui.cycle-recent-trend")}</h2>
             {metrics.length > 0 && (
-              <SegmentedControl
-                mode="group"
-                className="cycle-metrics"
-                ariaLabel={t("ui.cycle-recent-trend")}
-                value={trendRange}
-                options={[
+              <PeriodBar<"1m" | "3m" | "1y">
+                label={trendRangeLabel}
+                anchorDay={clampedTrendEnd}
+                maxDay={now}
+                canGoNext={clampedTrendEnd < now}
+                isToday={clampedTrendEnd >= now}
+                resetLabel={
+                  locale.startsWith("fa")
+                    ? trendRange === "1m"
+                      ? "ماه اخیر"
+                      : trendRange === "3m"
+                        ? "۳ ماه اخیر"
+                        : "سال اخیر"
+                    : trendRange === "1m"
+                      ? "Last month"
+                      : trendRange === "3m"
+                        ? "Last 3 months"
+                        : "Last year"
+                }
+                mode={trendRange}
+                modeOptions={[
                   { value: "1m", label: t("ui.sleep-month") },
                   { value: "3m", label: t("ui.report-quarter") },
                   { value: "1y", label: t("ui.year") },
                 ]}
-                onChange={(next) => setTrendRange(next)}
+                onOpenDate={() => openCalendar(clampedTrendEnd)}
+                onShift={(dir) =>
+                  setTrendEnd((prev) => Math.min(now, prev + dir * spanDays))
+                }
+                onResetToday={() => setTrendEnd(now)}
+                onModeChange={(next) => {
+                  setTrendRange(next);
+                  setTrendEnd(now);
+                }}
               />
             )}
           </div>

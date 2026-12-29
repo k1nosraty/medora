@@ -87,13 +87,18 @@ html[dir="ltr"] .medora [data-date-arrow="next"] svg { transform: rotate(-90deg)
   backdrop-filter: var(--glass-blur-md);
   box-shadow: var(--glass-pill-shadow);
 }
-.medora :is(.cabinet-search, #routine-search-wrap input, .choice-search) {
-  border-radius: var(--radius-md);
+.medora :is(.cabinet-search, .choice-search) {
+  min-block-size: 2.75rem;
+  border-radius: .9rem;
   border: 1px solid var(--glass-pill-border);
   background: var(--glass-pill-bg);
   -webkit-backdrop-filter: var(--glass-blur-md);
   backdrop-filter: var(--glass-blur-md);
   box-shadow: var(--glass-pill-shadow);
+}
+.medora .cabinet-search:focus-within {
+  outline: 2px solid var(--ds-ink, var(--action));
+  outline-offset: -2px;
 }
 .medora input:is([type="search"], [type="text"], :not([type])):is(:focus, :focus-visible) {
   outline-offset: -2px;
@@ -180,7 +185,7 @@ html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale:
 .medora .empty-state { margin: 0; font-size: .88rem; color: var(--muted); }
 .medora .plan-panel-row { position: relative; }
 .medora .plan-panel-row:has(.day-card-more[open]) { z-index: var(--z-menu-open); }
-.medora .plan-panel-actions { display: grid; justify-items: end; gap: .2rem; min-inline-size: 0; max-inline-size: 6rem; }
+.medora .plan-panel-actions { display: grid; align-items: center; justify-items: end; gap: .25rem; min-inline-size: 0; max-inline-size: 8.5rem; }
 .medora .plan-panel-actions > .day-card-more { inline-size: auto; block-size: auto; }
 .medora .plan-panel-actions > .day-card-more > summary { inline-size: 2.75rem; color: var(--pill-ink); }
 .medora :is(.day-card .day-card-actions, .plan-panel-actions) > button {

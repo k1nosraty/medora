@@ -129,6 +129,7 @@ export function WaterTrendCard({
         anchorDay={range.last}
         maxDay={today}
         canGoNext={canGoNext}
+        isToday={!canGoNext && offset === 0}
         mode={period}
         modeOptions={[
           { value: "day", label: t("ui.health-period-day") },
@@ -136,6 +137,14 @@ export function WaterTrendCard({
           { value: "month", label: t("ui.sleep-month") },
         ]}
         onOpenDate={onOpenDate}
+        onResetToday={() => {
+          setOffset(0);
+          setActiveIndex(null);
+          if (period === "day") {
+            const reset = document.getElementById("today-reset") as HTMLButtonElement | null;
+            reset?.click();
+          }
+        }}
         onShift={(dir) => {
           setActiveIndex(null);
           if (period === "day") {

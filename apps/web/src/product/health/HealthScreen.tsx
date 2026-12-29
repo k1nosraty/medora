@@ -317,12 +317,17 @@ export function HealthScreen({
           anchorDay={anchorDay}
           maxDay={today}
           canGoNext={canGoNext}
+          isToday={anchorDay >= today}
           mode={mode}
           modeOptions={periodModes.map((item) => ({
             value: item,
             label: t(`ui.health-period-${item}`),
           }))}
           onShift={shiftPeriod}
+          onResetToday={() => {
+            setAnchorDay(today);
+            setSelectedId(null);
+          }}
           onPickDay={(next) => {
             setAnchorDay(next);
             setSelectedId(null);

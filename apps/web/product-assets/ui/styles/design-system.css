@@ -212,13 +212,16 @@
   border-start-end-radius: 0;
 }
 
-.medora button.ds-history-more {
+.medora :is(button.ds-history-more, button.ds-show-more, #visits-more, #routine-more) {
   inline-size: 100%;
+  justify-self: stretch;
   min-block-size: 2.55rem;
   margin-block-start: .25rem;
   border-radius: var(--radius-md);
   border: 1px solid color-mix(in srgb, var(--ds-tint, var(--action)) 24%, var(--glass-pill-border));
   background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
   color: var(--ds-ink, var(--action));
   font-size: .82rem;
   font-weight: 660;
@@ -505,8 +508,315 @@
 .medora [data-screen="cycle"],
 .medora [data-screen="health"],
 .medora [data-screen="sleep"],
-.medora [data-screen="water"] {
+.medora [data-screen="water"],
+.medora [data-screen="medications"],
+.medora [data-screen="routines"],
+.medora [data-screen="appointments"] {
   padding-block-end: var(--dock-clearance);
+}
+
+/* Unified Screen Rail, Identity Tokens & Vertical Rhythm (Medications, Routines, Appointments) */
+.medora [data-screen="medications"] {
+  --ds-tint: var(--category-med-ink, var(--category-medicine-ink));
+  --ds-ink: var(--category-med-ink, var(--category-medicine-ink));
+  --ds-fill: var(--category-med-fill, var(--category-medicine-fill));
+}
+.medora [data-screen="routines"] {
+  --ds-tint: var(--category-routine-ink, var(--routine-ink));
+  --ds-ink: var(--category-routine-ink, var(--routine-ink));
+  --ds-fill: var(--category-routine-fill, var(--routine-fill));
+}
+.medora [data-screen="appointments"] {
+  --ds-tint: var(--category-visit-ink, var(--program-visit-ink));
+  --ds-ink: var(--category-visit-ink, var(--program-visit-ink));
+  --ds-fill: var(--category-visit-fill, var(--program-visit-fill));
+}
+.medora :is([data-screen="medications"], [data-screen="routines"], [data-screen="appointments"]):not([hidden]) {
+  display: grid;
+  gap: .75rem;
+  inline-size: var(--today-rail-width);
+  margin-inline: auto;
+}
+.medora :is([data-screen="medications"], [data-screen="routines"], [data-screen="appointments"]) > * {
+  margin: 0;
+}
+.medora :is([data-screen="medications"], [data-screen="routines"], [data-screen="appointments"]) :is([hidden], [data-day-host]:empty) {
+  display: none;
+}
+
+/* Category-Tinted Section Headings (Medications, Appointments, Routines) */
+.medora :is(#med-day-title, #visits > h2, .routine-day-heading) {
+  color: var(--ds-ink, var(--action));
+  font-size: .95rem;
+  font-weight: 760;
+  margin: .15rem .1rem 0;
+}
+.medora .care-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.medora .care-section-head > h2 {
+  margin: 0;
+  color: var(--ds-ink, var(--action));
+  font-size: .96rem;
+  font-weight: 780;
+}
+.medora .care-section-head .segmented {
+  margin: 0;
+  inline-size: auto;
+}
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* PeriodBar-style compact date navigation (Medications, Routines, Appointments) */
+.medora #day-controls.compact-day {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  inline-size: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.medora #day-controls.compact-day #previous-day {
+  order: 1;
+}
+.medora #day-controls.compact-day .day-toolbar {
+  order: 2;
+  gap: .32rem;
+}
+.medora #day-controls.compact-day #next-day {
+  order: 3;
+}
+.medora #day-controls.compact-day > button:not(#pick-day),
+.medora #day-controls.compact-day button.day-arrow {
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  min-inline-size: 2.2rem;
+  min-block-size: 2.2rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--ds-ink, var(--ink));
+  display: grid;
+  place-items: center;
+}
+.medora #day-controls.compact-day #pick-day {
+  min-block-size: 2.2rem;
+  padding: .2rem .82rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 680;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+/* Harmonious Translucent Glass Status Badges */
+.medora .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .14rem .62rem;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 640;
+  background: color-mix(in srgb, var(--warn) 12%, color-mix(in srgb, var(--panel) 84%, transparent));
+  border: 1px solid color-mix(in srgb, var(--warn) 24%, transparent);
+  color: color-mix(in srgb, var(--warn) 86%, var(--ink));
+}
+.medora .badge[data-status="taken"],
+.medora .badge.visit-attended {
+  background: color-mix(in srgb, var(--ok) 13%, color-mix(in srgb, var(--panel) 86%, transparent));
+  border: 1px solid color-mix(in srgb, var(--ok) 24%, transparent);
+  color: color-mix(in srgb, var(--ok) 82%, var(--ink));
+}
+.medora .badge[data-status="skipped"] {
+  background: color-mix(in srgb, var(--error) 12%, color-mix(in srgb, var(--panel) 86%, transparent));
+  border: 1px solid color-mix(in srgb, var(--error) 24%, transparent);
+  color: color-mix(in srgb, var(--error) 86%, var(--ink));
+}
+.medora .badge[data-status="snoozed"] {
+  background: color-mix(in srgb, var(--warn) 14%, color-mix(in srgb, var(--panel) 84%, transparent));
+  border: 1px solid color-mix(in srgb, var(--warn) 26%, transparent);
+  color: color-mix(in srgb, var(--warn) 86%, var(--ink));
+}
+.medora[data-theme="dark"] .badge {
+  background: color-mix(in srgb, var(--warn) 16%, color-mix(in srgb, var(--panel) 82%, transparent));
+  border-color: color-mix(in srgb, var(--warn) 32%, transparent);
+  color: color-mix(in srgb, var(--warn) 92%, var(--ink));
+}
+.medora[data-theme="dark"] .badge[data-status="taken"],
+.medora[data-theme="dark"] .badge.visit-attended {
+  background: color-mix(in srgb, var(--ok) 17%, color-mix(in srgb, var(--panel) 84%, transparent));
+  border-color: color-mix(in srgb, var(--ok) 32%, transparent);
+  color: color-mix(in srgb, var(--ok) 92%, var(--ink));
+}
+.medora[data-theme="dark"] .badge[data-status="skipped"] {
+  background: color-mix(in srgb, var(--error) 16%, color-mix(in srgb, var(--panel) 84%, transparent));
+  border-color: color-mix(in srgb, var(--error) 32%, transparent);
+  color: color-mix(in srgb, var(--error) 92%, var(--ink));
+}
+.medora[data-theme="dark"] .badge[data-status="snoozed"] {
+  background: color-mix(in srgb, var(--warn) 18%, color-mix(in srgb, var(--panel) 82%, transparent));
+  border-color: color-mix(in srgb, var(--warn) 34%, transparent);
+  color: color-mix(in srgb, var(--warn) 92%, var(--ink));
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) .badge {
+    background: color-mix(in srgb, var(--warn) 16%, color-mix(in srgb, var(--panel) 82%, transparent));
+    border-color: color-mix(in srgb, var(--warn) 32%, transparent);
+    color: color-mix(in srgb, var(--warn) 92%, var(--ink));
+  }
+  .medora:not([data-theme="light"]) .badge[data-status="taken"],
+  .medora:not([data-theme="light"]) .badge.visit-attended {
+    background: color-mix(in srgb, var(--ok) 17%, color-mix(in srgb, var(--panel) 84%, transparent));
+    border-color: color-mix(in srgb, var(--ok) 32%, transparent);
+    color: color-mix(in srgb, var(--ok) 92%, var(--ink));
+  }
+  .medora:not([data-theme="light"]) .badge[data-status="skipped"] {
+    background: color-mix(in srgb, var(--error) 16%, color-mix(in srgb, var(--panel) 84%, transparent));
+    border-color: color-mix(in srgb, var(--error) 32%, transparent);
+    color: color-mix(in srgb, var(--error) 92%, var(--ink));
+  }
+  .medora:not([data-theme="light"]) .badge[data-status="snoozed"] {
+    background: color-mix(in srgb, var(--warn) 18%, color-mix(in srgb, var(--panel) 82%, transparent));
+    border-color: color-mix(in srgb, var(--warn) 34%, transparent);
+    color: color-mix(in srgb, var(--warn) 92%, var(--ink));
+  }
+}
+
+/* Harmonious Frosted-Glass #status Toast (lifted cleanly above floating dock) */
+.medora #status:empty {
+  margin: 0;
+}
+.medora #status:not(:empty) {
+  inline-size: fit-content;
+  max-inline-size: min(100%, var(--today-rail-width, 43rem));
+  margin-block: .65rem calc(var(--dock-clearance, 5rem) + .35rem);
+  margin-inline: auto;
+  padding: .52rem .95rem;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--glass-glint) 45%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ok) 10%, color-mix(in srgb, var(--panel) 66%, transparent));
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  border: 1px solid color-mix(in srgb, var(--ok) 28%, var(--glass-pill-border));
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--ink);
+  border-radius: .95rem;
+  font-size: .84rem;
+  font-weight: 620;
+  text-align: center;
+}
+.medora[data-theme="dark"] #status:not(:empty) {
+  background:
+    linear-gradient(160deg, color-mix(in srgb, #fff 8%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ok) 14%, color-mix(in srgb, var(--panel) 72%, transparent));
+  border-color: color-mix(in srgb, var(--ok) 34%, var(--glass-pill-border));
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) #status:not(:empty) {
+    background:
+      linear-gradient(160deg, color-mix(in srgb, #fff 8%, transparent), transparent 55%),
+      color-mix(in srgb, var(--ok) 14%, color-mix(in srgb, var(--panel) 72%, transparent));
+    border-color: color-mix(in srgb, var(--ok) 34%, var(--glass-pill-border));
+  }
+}
+#routine-cabinet {
+  display: grid;
+  gap: .6rem;
+}
+#routine-daily-section {
+  display: grid;
+  gap: .65rem;
+}
+
+/* Unified Plan-Panel & Visit Card Action Buttons — Medora Today Secondary Button Grammar */
+.medora :is(.plan-panel-actions > button, .visit-panel-row > button) {
+  min-block-size: 2.75rem;
+  padding: .25rem .65rem;
+  border-radius: .82rem;
+  border: 1px solid color-mix(in srgb, var(--pill-ink, var(--ds-ink, var(--action))) 26%, var(--glass-pill-border));
+  background:
+    radial-gradient(ellipse 105% 95% at 70% 0%, color-mix(in srgb, #fff 55%, transparent), transparent 78%),
+    linear-gradient(170deg, color-mix(in srgb, var(--panel) 84%, transparent) 35%, color-mix(in srgb, var(--pill-fill, var(--ds-fill, var(--panel))) 65%, var(--panel)));
+  color: var(--pill-ink, var(--ds-ink, var(--action)));
+  font-size: .78rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, #fff 60%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, #000 6%, transparent),
+    0 .12rem .3rem color-mix(in srgb, var(--pill-ink, var(--ds-ink, var(--action))) 10%, transparent);
+  transition: background 140ms ease-out, border-color 140ms ease-out, transform 120ms cubic-bezier(.22, 1, .36, 1);
+}
+.medora :is(.plan-panel-actions > button, .visit-panel-row > button):is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--pill-ink, var(--ds-ink, var(--action))) 42%, var(--glass-pill-border));
+  background:
+    radial-gradient(ellipse 105% 95% at 70% 0%, color-mix(in srgb, #fff 65%, transparent), transparent 78%),
+    linear-gradient(170deg, color-mix(in srgb, var(--panel) 78%, transparent) 35%, color-mix(in srgb, var(--pill-fill, var(--ds-fill, var(--panel))) 82%, var(--panel)));
+}
+.medora :is(.plan-panel-actions > button, .visit-panel-row > button):active {
+  transform: scale(.98);
+}
+.medora[data-theme="dark"] :is(.plan-panel-actions > button, .visit-panel-row > button) {
+  border-color: color-mix(in srgb, var(--pill-ink, var(--ds-ink, var(--action))) 32%, var(--glass-pill-border));
+  background:
+    radial-gradient(ellipse 105% 95% at 70% 0%, rgba(255, 255, 255, .12), transparent 78%),
+    linear-gradient(170deg, color-mix(in srgb, var(--panel) 76%, transparent) 35%, color-mix(in srgb, var(--pill-fill, var(--ds-fill, var(--panel))) 54%, var(--panel)));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .16),
+    inset 0 -1px 1px rgba(0, 0, 0, .2),
+    0 .12rem .32rem rgba(0, 0, 0, .24);
+}
+.medora[data-theme="dark"] :is(.plan-panel-actions > button, .visit-panel-row > button):is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--pill-ink, var(--ds-ink, var(--action))) 48%, var(--glass-pill-border));
+  background:
+    radial-gradient(ellipse 105% 95% at 70% 0%, rgba(255, 255, 255, .16), transparent 78%),
+    linear-gradient(170deg, color-mix(in srgb, var(--panel) 70%, transparent) 35%, color-mix(in srgb, var(--pill-fill, var(--ds-fill, var(--panel))) 68%, var(--panel)));
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) :is(.plan-panel-actions > button, .visit-panel-row > button) {
+    border-color: color-mix(in srgb, var(--pill-ink, var(--ds-ink, var(--action))) 32%, var(--glass-pill-border));
+    background:
+      radial-gradient(ellipse 105% 95% at 70% 0%, rgba(255, 255, 255, .12), transparent 78%),
+      linear-gradient(170deg, color-mix(in srgb, var(--panel) 76%, transparent) 35%, color-mix(in srgb, var(--pill-fill, var(--ds-fill, var(--panel))) 54%, var(--panel)));
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, .16),
+      inset 0 -1px 1px rgba(0, 0, 0, .2),
+      0 .12rem .32rem rgba(0, 0, 0, .24);
+  }
+  .medora:not([data-theme="light"]) :is(.plan-panel-actions > button, .visit-panel-row > button):is(:hover, :focus-visible) {
+    border-color: color-mix(in srgb, var(--pill-ink, var(--ds-ink, var(--action))) 48%, var(--glass-pill-border));
+    background:
+      radial-gradient(ellipse 105% 95% at 70% 0%, rgba(255, 255, 255, .16), transparent 78%),
+      linear-gradient(170deg, color-mix(in srgb, var(--panel) 70%, transparent) 35%, color-mix(in srgb, var(--pill-fill, var(--ds-fill, var(--panel))) 68%, var(--panel)));
+  }
 }
 
 /* Unified Cycle secondary buttons — Medora Today/banner button grammar */
@@ -580,5 +890,253 @@
   .medora:not([data-theme="light"]) [data-screen="cycle"] #cycle-personal-tools button.secondary:active {
     transform: scale(.98);
     background: color-mix(in srgb, var(--cycle-ink) 16%, var(--panel));
+  }
+}
+
+/* Section head: one-tab title pill, disabled date nav, shelf menus open upward */
+.medora h2.care-tab-title {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-block-size: calc(var(--seg-btn-height) + .5rem);
+  margin: 0;
+  padding: .25rem;
+  border-radius: var(--seg-radius);
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  box-shadow: var(--glass-pill-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  font-size: .8rem;
+  font-weight: 720;
+  color: var(--ds-ink, var(--action));
+}
+.medora h2.care-tab-title::before { content: none; }
+.medora h2.care-tab-title { padding-inline: 1.1rem; position: relative; }
+.medora h2.care-tab-title::after {
+  content: "";
+  position: absolute;
+  inset: .25rem;
+  z-index: -1;
+  border-radius: var(--seg-item-radius);
+  background: var(--glass-lens-bg);
+  border: 1px solid color-mix(in srgb, var(--ds-ink, var(--action)) 32%, var(--glass-pill-border));
+  box-shadow: var(--glass-lens-shadow);
+}
+.medora h2.care-tab-title { isolation: isolate; }
+.medora .care-section-head > [data-day-host].is-disabled {
+  opacity: .42;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.medora :is(.care-shelf-card, #plans .treatment) .ds-row-popover {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + .3rem);
+  transform-origin: bottom inline-end;
+  animation-name: medora-menu-pop-up;
+}
+@keyframes medora-menu-pop-up {
+  from { opacity: 0; transform: translate3d(0, 6px, 0) scale(.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Section head: never side-by-side squeeze; tabs and date nav each take a full row when narrow */
+.medora .care-section-head {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: center;
+  gap: .5rem;
+}
+.medora [data-screen="medications"] > section {
+  display: grid;
+  gap: .65rem;
+}
+.medora .care-section-head > * { min-inline-size: 0; margin: 0; }
+.medora .care-section-head .segmented,
+.medora .care-section-head h2.care-tab-title { inline-size: 100%; box-sizing: border-box; }
+.medora .care-section-head [data-day-host] { display: block; inline-size: 100%; }
+.medora .care-section-head #day-controls.compact-day {
+  display: flex;
+  inline-size: 100%;
+  justify-content: space-between;
+}
+.medora .care-section-head #day-controls.compact-day #pick-day { flex: 1; justify-content: center; }
+
+/* Unified PeriodBar (Water, Sleep, Health, Medications, Routines, Appointments, Cycle) */
+.medora .sh-period-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .45rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.medora .sh-period-toggle {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  inline-size: 100%;
+}
+.medora .sh-period-toggle button.is-active,
+.medora .sh-period-toggle button[aria-pressed="true"] {
+  color: var(--ds-ink, var(--action));
+}
+.medora .sh-period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.medora .sh-period-nav.is-disabled {
+  opacity: .42;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.medora button.sh-period-arrow {
+  flex: none;
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  min-inline-size: 2.2rem;
+  min-block-size: 2.2rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--ds-ink, var(--ink));
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.medora .sh-period-picker {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 2.2rem;
+  padding: .2rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.medora button.sh-period-reset {
+  flex: none;
+  min-block-size: 2.2rem;
+  padding: .2rem .75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ds-ink, var(--action)) 28%, var(--glass-pill-border));
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--ds-ink, var(--action));
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.medora #med-period-bar {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+}
+.medora .care-section-head {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Unified Frosted-Glass Dialogs & Delete-History Option */
+.medora dialog {
+  border: 1px solid color-mix(in srgb, var(--ds-tint, var(--action)) 18%, var(--glass-pill-border));
+  border-radius: 1.4rem;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--glass-glint) 45%, transparent), transparent 48%),
+    color-mix(in srgb, var(--panel) 84%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  backdrop-filter: var(--glass-blur-lg);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+    0 1rem 2.8rem color-mix(in srgb, #000 22%, transparent);
+  color: var(--ink);
+}
+.medora dialog::backdrop {
+  background: color-mix(in srgb, #0f141e 42%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.medora dialog .panel-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+  margin-block-start: .85rem;
+}
+.medora dialog .panel-action-bar > button {
+  flex: 1 1 6.5rem;
+  min-block-size: 2.55rem;
+  border-radius: var(--radius-md);
+  font-size: .84rem;
+  font-weight: 700;
+}
+.medora dialog button.danger-button {
+  background:
+    radial-gradient(ellipse 100% 90% at 70% 0%, color-mix(in srgb, #fff 20%, transparent), transparent 74%),
+    var(--error, #b42318);
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--error, #b42318) 40%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent);
+}
+.medora .ds-delete-option {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-block: .65rem .25rem;
+  padding: .62rem .78rem;
+  border-radius: .85rem;
+  border: 1px solid color-mix(in srgb, var(--error, #b42318) 22%, var(--glass-pill-border));
+  background: color-mix(in srgb, var(--error, #b42318) 6%, color-mix(in srgb, var(--panel) 80%, transparent));
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.medora .ds-delete-option input[type="checkbox"] {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  min-block-size: 0;
+  margin: 0;
+  accent-color: var(--error, #b42318);
+}
+.medora[data-theme="dark"] dialog {
+  border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 26%, var(--glass-pill-border));
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, .07), transparent 48%),
+    color-mix(in srgb, var(--panel) 86%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    0 1.2rem 3rem rgba(0, 0, 0, .48);
+}
+.medora[data-theme="dark"] dialog::backdrop {
+  background: rgba(5, 8, 14, .62);
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) dialog {
+    border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 26%, var(--glass-pill-border));
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, .07), transparent 48%),
+      color-mix(in srgb, var(--panel) 86%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .14),
+      0 1.2rem 3rem rgba(0, 0, 0, .48);
+  }
+  .medora:not([data-theme="light"]) dialog::backdrop {
+    background: rgba(5, 8, 14, .62);
   }
 }

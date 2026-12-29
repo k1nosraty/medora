@@ -1,6 +1,9 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { EmptyState } from "../shared/EmptyState";
-import { SegmentedControl } from "../shared/SegmentedControl";
+import { HistoryRow, type Tone } from "../shared/HistoryRow";
+import { MoreMenu } from "../shared/MoreMenu";
+import { SearchField } from "../shared/SearchField";
+import { PeriodBar } from "../shared/PeriodBar";
 import {
   listSeparator,
   localDigits,
@@ -58,6 +61,8 @@ interface Dependencies {
   render(): void;
   refreshFields(host: HTMLElement): void;
   requestDeletion: ReturnType<typeof installDeletion>;
+  chooseDay(day: number): void;
+  openDate(): void;
 }
 
 const field = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -70,6 +75,159 @@ const normalizeSearch = (value: string) =>
     .replace(/[\s‌-]+/g, "");
 const failure = () => document.getElementById("status")?.textContent ?? "";
 
+interface RoutineCabinetProps {
+  plans: RoutinePlan[];
+  readOnly: boolean;
+  todayDay: number;
+  noPlans: string;
+  formatDay(day: number, weekday?: boolean): string;
+  openEditor(plan: RoutinePlan): void;
+  onPause(plan: RoutinePlan): Promise<boolean>;
+  onDelete(plan: RoutinePlan): void;
+}
+
+function RoutineCabinet({
+  plans,
+  readOnly,
+  todayDay,
+  noPlans,
+  formatDay,
+  openEditor,
+  onPause,
+  onDelete,
+}: RoutineCabinetProps) {
+  const [search, setSearch] = useState("");
+  const list = useRef<HTMLDivElement>(null);
+  const query = normalizeSearch(search);
+  const matches = (plan: RoutinePlan) =>
+    normalizeSearch(plan.name + " " + labelFor(plan.category)).includes(query);
+  const sorted = [...plans].sort((a, b) => Number(a.paused) - Number(b.paused));
+
+  return (
+    <>
+      <SearchField
+        wrapId="routine-search-wrap"
+        inputId="routine-search"
+        placeholder={t("ui.routine-name-or-category")}
+        ariaLabel={t("ui.search-routines")}
+        hidden={!query && plans.length < 2}
+        value={search}
+        onChange={(value) => {
+          setSearch(value);
+          if (list.current) list.current.scrollLeft = 0;
+        }}
+      />
+      <div
+        id="routine-plans"
+        ref={list}
+        className="care-shelf"
+        role="region"
+        aria-label={t("ui.my-routines")}
+        tabIndex={0}
+      >
+        {sorted.length === 0 ? (
+          <EmptyState variant="empty" message={noPlans} />
+        ) : (
+          sorted.map((plan) => {
+            const scheduleParts: string[] = [
+              plan.mask === 127 && plan.interval === 1
+                ? t("ui.every-day")
+                : weekdayLabels
+                    .filter((_, index) => (plan.mask ?? 0) & (1 << index))
+                    .join(listSeparator),
+            ];
+            if ((plan.interval ?? 1) > 1)
+              scheduleParts.push(
+                t("ui.every-value-weeks", localDigits(plan.interval)),
+              );
+            if (plan.start > todayDay)
+              scheduleParts.push(t("ui.from-value", formatDay(plan.start)));
+            if (plan.minute != null)
+              scheduleParts.push(localDigits(timeText(plan.minute)));
+            const targetText =
+              plan.mode === "quantity" && plan.target != null
+                ? displayAmount(plan, plan.target)
+                : "";
+            return (
+              <article
+                key={plan.id}
+                className="care-shelf-card routine-shelf-card"
+                data-ink={colorOf(plan.color)}
+                data-focus-scope={"routine-plan:" + plan.id}
+                hidden={!matches(plan)}
+              >
+                <div className="care-shelf-profile">
+                  <div className="care-shelf-art">
+                    <RoutineArtwork
+                      category={plan.category}
+                      color={colorOf(plan.color)}
+                    />
+                  </div>
+                  <div className="care-shelf-details">
+                    <div className="feature-head">
+                      <button
+                        type="button"
+                        className="text-button care-shelf-name"
+                        dir="auto"
+                        onClick={() => !readOnly && openEditor(plan)}
+                      >
+                        {plan.name}
+                      </button>
+                      {!readOnly && (
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={!plan.paused}
+                          aria-label={plan.name}
+                          onChange={() => void onPause(plan)}
+                        />
+                      )}
+                    </div>
+                    <p className="quiet">
+                      {labelFor(plan.category)}
+                      {plan.paused && (
+                        <>
+                          {" · "}
+                          <span className="badge">{t("ui.paused")}</span>
+                        </>
+                      )}
+                    </p>
+                    <p>{scheduleParts.join(" · ")}</p>
+                    {targetText && <p>{targetText}</p>}
+                  </div>
+                </div>
+                {!readOnly && (
+                  <div className="buttons">
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => openEditor(plan)}
+                    >
+                      {t("ui.edit")}
+                    </button>
+                    <MoreMenu
+                      items={[
+                        {
+                          label: t("ui.delete"),
+                          danger: true,
+                          onSelect: () => onDelete(plan),
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
+              </article>
+            );
+          })
+        )}
+      </div>
+      {plans.length > 0 && !plans.some(matches) && (
+        <EmptyState variant="empty" message={t("ui.no-matching-routines")} />
+      )}
+    </>
+  );
+}
+
 export function installRoutines({
   getState,
   getFamilyView,
@@ -79,6 +237,8 @@ export function installRoutines({
   render,
   refreshFields,
   requestDeletion,
+  chooseDay,
+  openDate,
 }: Dependencies) {
   const editor = field<HTMLDialogElement>("editor");
   const log = field<HTMLDialogElement>("log-dialog");
@@ -126,6 +286,10 @@ export function installRoutines({
             title: t("ui.delete-routine"),
             message: t("ui.delete-value-its-history-will-be-kept", plan.name),
             change: (state) => deleteRoutine(state, plan),
+            historyOption: {
+              label: t("ui.delete") + " " + t("ui.history"),
+              change: (state) => deleteRoutine(state, plan, true),
+            },
             success: t("ui.routine-deleted"),
             parent: editor.id,
           })
@@ -454,41 +618,44 @@ export function installRoutines({
     );
   }
 
-  let filter: "today" | "all" | "history" = "today";
+  let filter: "today" | "history" = "today";
   let historyLimit = 14;
   const filtersHost =
     document.querySelector<HTMLElement>("[data-routine-filter]")?.parentElement;
   if (filtersHost) filtersHost.className = "program-routine";
-  const searchField = field<HTMLInputElement>("search");
   const more = field<HTMLButtonElement>("more");
-  function paintFilters(todayLabel = t("ui.today")) {
+  more.className = "ds-history-more";
+  function paintFilters(todayLabel = t("ui.today"), day = today()) {
     if (!filtersHost) return;
+    const todayDay = today();
+    const dateLabel = day === todayDay ? t("ui.today") : formatDay(day);
     paintFeature(
       filtersHost,
-      <SegmentedControl
-        mode="group"
-        className="plan-panel-filters segmented glass-toolbar program-routine"
-        ariaLabel={t("ui.routine-view")}
-        value={filter}
-        options={[
+      <PeriodBar<"today" | "history">
+        label={dateLabel}
+        anchorDay={day}
+        maxDay={day + 365}
+        canGoNext={true}
+        navDisabled={filter !== "today"}
+        isToday={day === todayDay}
+        mode={filter}
+        modeOptions={[
           { value: "today", label: todayLabel, dataAttrs: { "data-routine-filter": "today" } },
-          { value: "all", label: t("ui.all"), dataAttrs: { "data-routine-filter": "all" } },
           { value: "history", label: t("ui.history"), dataAttrs: { "data-routine-filter": "history" } },
         ]}
-        onChange={(next) => {
+        onShift={(dir) => chooseDay(day + dir)}
+        onOpenDate={openDate}
+        onResetToday={() => chooseDay(todayDay)}
+        onModeChange={(next) => {
           filter = next;
-          searchField.value = "";
-          paintFilters(todayLabel);
+          historyLimit = 14;
+          paintFilters(todayLabel, day);
           render();
         }}
       />,
     );
   }
   paintFilters();
-  searchField.addEventListener("input", () => {
-    historyLimit = 14;
-    render();
-  });
   more.addEventListener("click", () => {
     historyLimit += 14;
     render();
@@ -502,6 +669,14 @@ export function installRoutines({
     const plans = Object.values(state.routines ?? {});
     const entries: RoutineEntry[] = index.routinesOn(day);
     const logs = state.routineLogs ?? {};
+    const view = getFamilyView();
+    const readOnly = Boolean(view);
+    const todayDay = today();
+    const noPlans = t(
+      view
+        ? "ui.no-routines-have-been-added"
+        : "ui.create-your-first-routine",
+    );
     field("progress").textContent = entries.length
       ? t(
           "ui.value-of-value-routines-done",
@@ -509,39 +684,56 @@ export function installRoutines({
           localDigits(entries.length),
         )
       : t("ui.no-routines-for-this-day");
-    paintFilters(t(day === today() ? "ui.today" : "ui.this-day"));
-    field("search-wrap").hidden =
-      filter === "today" ||
-      (filter === "all" ? !plans.length : !Object.keys(logs).length);
+    paintFeature(
+      field("cabinet"),
+      <RoutineCabinet
+        plans={plans}
+        readOnly={readOnly}
+        todayDay={todayDay}
+        noPlans={noPlans}
+        formatDay={formatDay}
+        openEditor={(plan) => openEditor(plan)}
+        onPause={(plan) =>
+          mutate(
+            (state) => pauseRoutine(state, plan),
+            t(plan.paused ? "ui.routine-resumed" : "ui.routine-paused"),
+            plan.reminder,
+            today(),
+          )
+        }
+        onDelete={(plan) =>
+          requestDeletion({
+            title: t("ui.delete-routine"),
+            message: t("ui.delete-value-its-history-will-be-kept", plan.name),
+            change: (state) => deleteRoutine(state, plan),
+            historyOption: {
+              label: t("ui.delete") + " " + t("ui.history"),
+              change: (state) => deleteRoutine(state, plan, true),
+            },
+            success: t("ui.routine-deleted"),
+          })
+        }
+      />,
+    );
+    const todayLabel = t(day === todayDay ? "ui.today" : "ui.this-day");
+    field("day-title").textContent =
+      filter === "history" ? t("ui.history") : todayLabel;
+    paintFilters(todayLabel, day);
+    field("dates").hidden = true;
+    field("list").classList.toggle("compact-card-list", filter === "today");
     more.hidden = true;
-    const search = normalizeSearch(searchField.value);
-    const matches = (entry: { name: string; category: string }) =>
-      normalizeSearch(entry.name + " " + labelFor(entry.category)).includes(
-        search,
-      );
     const card = (entry: RoutineEntry, date: number, flags: CardOptions) => (
       <article key={entry.id} {...cardAttributes(entry, date, flags)}>
         {contents(entry, date, flags)}
       </article>
     );
-    const noPlans = t(
-      getFamilyView()
-        ? "ui.no-routines-have-been-added"
-        : "ui.create-your-first-routine",
-    );
     let rows: ReactNode[];
     let empty: string;
-    if (filter === "all") {
-      rows = plans
-        .filter(matches)
-        .sort((a, b) => Number(a.paused) - Number(b.paused))
-        .map((entry) => card(entry, day, { manage: true }));
-      empty = plans.length ? t("ui.no-matching-routines") : noPlans;
-    } else if (filter === "history") {
+    if (filter === "history") {
       const history = Object.entries(logs)
         .map(([day, rows]) => ({
           day: Number(day),
-          rows: Object.entries(rows).filter(([, entry]) => matches(entry)),
+          rows: Object.entries(rows),
         }))
         .filter(({ rows }) => rows.length)
         .sort((a, b) => b.day - a.day);
@@ -549,18 +741,49 @@ export function installRoutines({
       rows = history.slice(0, historyLimit).map(({ day, rows }) => (
         <Fragment key={day}>
           <h3 className="routine-day-heading">{formatDay(day, true)}</h3>
-          {rows.map(([id, entry]) =>
-            card({ ...entry, id }, day, { readOnly: true }),
-          )}
+          {rows.map(([id, entry]) => {
+            const done = Boolean(routineComplete(entry));
+            const tone: Tone = done ? "ok" : "accent";
+            const badgeLabel =
+              entry.mode === "quantity"
+                ? t(
+                    "ui.value-of-value",
+                    localDigits(entry.amount ?? 0),
+                    displayAmount(entry, entry.target ?? 0),
+                  )
+                : entry.mode === "steps"
+                  ? t(
+                      "ui.value-of-value-steps",
+                      localDigits(entry.checked?.length ?? 0),
+                      localDigits(entry.steps?.length ?? 0),
+                    )
+                  : t(done ? "ui.done" : "ui.in-progress");
+            const metaParts = [labelFor(entry.category)];
+            if (entry.minute != null)
+              metaParts.push(localDigits(timeText(entry.minute)));
+            if (view && entry.recordedBy)
+              metaParts.push(t("ui.recorded-by-value", view.authorName(entry)));
+            const note =
+              view && (entry.notes || entry.sharedNotes)
+                ? entry.notes || entry.sharedNotes
+                : undefined;
+            return (
+              <HistoryRow
+                key={id}
+                title={entry.name}
+                stripTone={tone}
+                badges={[{ label: badgeLabel, tone }]}
+                meta={metaParts.join(" · ")}
+                note={note}
+                dataFocusScope={`routine:${id}`}
+              />
+            );
+          })}
         </Fragment>
       ));
-      empty = t(
-        search
-          ? "ui.no-matching-routines"
-          : "ui.no-routine-progress-yet",
-      );
+      empty = t("ui.no-routine-progress-yet");
     } else {
-      rows = entries.map((entry) => card(entry, day, {}));
+      rows = entries.map((entry) => card(entry, day, { dayCard: true }));
       empty = plans.length ? t("ui.no-routines-for-this-day") : noPlans;
     }
     paintFeature(

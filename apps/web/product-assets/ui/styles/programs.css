@@ -12,7 +12,6 @@
 }
 .medora .quick-item svg.category-art { inline-size: 2.6rem; block-size: 2.25rem; }
 
-#medicine-cabinet { margin-block-start: .65rem; }
 #plans {
   display: grid;
   grid-template-columns: none;
@@ -75,7 +74,217 @@
 }
 .medora #plans .treatment-profile .medication-banner .banner-echo { display: none; }
 .medora #plans .treatment-profile .quiet { margin-block-start: 0; }
-.medora #plans .treatment > .buttons { margin-block-start: auto; }
+.medora #plans .treatment > .buttons {
+  position: relative;
+  margin-block-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+.medora #plans .treatment > .buttons > button.secondary {
+  flex: 1 1 5rem;
+  min-block-size: 2.35rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 84%, transparent), color-mix(in srgb, var(--pill-fill) 75%, var(--panel)));
+  color: var(--pill-ink);
+  border: 1px solid color-mix(in srgb, var(--pill-ink) 26%, var(--glass-pill-border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 50%, transparent);
+  font-size: .82rem;
+  font-weight: 680;
+}
+.medora #plans .treatment > .buttons > .day-card-more {
+  inline-size: auto;
+  block-size: auto;
+  flex: none;
+}
 .medora #plans .treatment .treatment-name { min-block-size: 2.5rem; padding-inline: .12rem; line-height: 1.3; }
-.medora #plans .treatment .refill { background: var(--stage); }
+.medora #plans .treatment .refill {
+  border-radius: .9rem;
+  border: 1px solid color-mix(in srgb, var(--pill-ink) 20%, var(--glass-pill-border));
+  background: color-mix(in srgb, var(--panel) 74%, var(--pill-fill));
+  padding: 0;
+  margin-block: .4rem;
+  overflow: hidden;
+}
+.medora #plans .treatment .refill > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-block-size: 2.45rem;
+  padding: .35rem .75rem;
+  list-style: none;
+  cursor: pointer;
+  font-size: .84rem;
+  font-weight: 660;
+  color: var(--pill-ink);
+}
+.medora #plans .treatment .refill > summary::-webkit-details-marker { display: none; }
+.medora #plans .treatment .refill > summary::after {
+  content: "";
+  flex: none;
+  inline-size: .38rem;
+  block-size: .38rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate 150ms ease;
+}
+.medora #plans .treatment .refill[open] > summary::after { rotate: 225deg; }
+.medora #plans .treatment .refill form {
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid color-mix(in srgb, var(--pill-ink) 14%, var(--outline));
+  border-radius: 0;
+  padding: .65rem .75rem .75rem;
+  margin: 0;
+  display: grid;
+  gap: .5rem;
+}
+.medora #plans .treatment .refill label {
+  margin: 0;
+  font-size: .8rem;
+  font-weight: 620;
+  color: var(--pill-ink);
+  display: grid;
+  gap: .28rem;
+}
+.medora #plans .treatment .refill input {
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pill-ink) 22%, var(--outline));
+  border-radius: .75rem;
+  min-block-size: 2.4rem;
+}
+.medora #plans .treatment .refill button[type="submit"] {
+  background: var(--pill-ink);
+  color: var(--on-action);
+  border: 0;
+  border-radius: var(--radius-md);
+  min-block-size: 2.35rem;
+  padding: .35rem .9rem;
+  font-size: .84rem;
+  font-weight: 680;
+  justify-self: start;
+}
 .medora .segmented { padding: .25rem; border-radius: var(--seg-radius); }
+
+/* Shared horizontal care shelf carousel (Routines, Appointments, etc.) */
+.care-shelf {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: min(93%, 23rem);
+  gap: .6rem;
+  align-items: stretch;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scrollbar-color: var(--outline) transparent;
+  scrollbar-width: thin;
+  padding-block: .2rem .6rem;
+}
+.care-shelf:has(> .empty:only-child) {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: auto;
+  overflow-x: visible;
+}
+.care-shelf > .empty {
+  min-inline-size: 0;
+  inline-size: 100%;
+  box-sizing: border-box;
+  margin-inline: 0;
+}
+.medora .care-shelf-card {
+  position: relative;
+  isolation: isolate;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  padding: .78rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .55rem;
+  border: 1px solid color-mix(in srgb, var(--pill-base, var(--ds-tint)) 32%, var(--outline));
+  border-radius: 1.48rem;
+  background: var(--pill-fill, var(--ds-fill));
+  color: var(--pill-ink, var(--ds-ink));
+}
+.medora :is(.care-shelf-card, #plans .treatment):has(.day-card-more[open]) {
+  z-index: var(--z-menu-open);
+}
+.medora .care-shelf-card .quiet {
+  color: color-mix(in srgb, var(--pill-ink, var(--ds-ink)) 72%, var(--muted));
+  font-size: .8rem;
+  margin: 0;
+}
+.care-shelf-profile {
+  display: grid;
+  grid-template-columns: clamp(4.2rem, 26%, 5.8rem) minmax(0, 1fr);
+  gap: .6rem;
+  align-items: start;
+}
+.care-shelf-art {
+  display: grid;
+  place-items: center;
+  padding: .45rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--panel) 52%, transparent);
+  aspect-ratio: 1;
+}
+.care-shelf-art > :is(svg, img) {
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 4.5rem;
+  object-fit: contain;
+}
+.care-shelf-details {
+  display: grid;
+  gap: .22rem;
+  min-inline-size: 0;
+}
+.care-shelf-name {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 780;
+  line-height: 1.3;
+  text-align: start;
+  color: var(--pill-ink, var(--ds-ink));
+  overflow-wrap: anywhere;
+}
+.care-shelf-card > .buttons {
+  position: relative;
+  margin-block-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+.medora .care-shelf-card > .buttons > button.secondary {
+  flex: 1 1 5rem;
+  min-block-size: 2.35rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 84%, transparent), color-mix(in srgb, var(--pill-fill, var(--ds-fill)) 75%, var(--panel)));
+  color: var(--pill-ink, var(--ds-ink));
+  border: 1px solid color-mix(in srgb, var(--pill-ink, var(--ds-ink)) 26%, var(--glass-pill-border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 50%, transparent);
+  font-size: .82rem;
+  font-weight: 680;
+}
+.medora .care-shelf-card > .buttons > .day-card-more {
+  inline-size: auto;
+  block-size: auto;
+  flex: none;
+}
+.medora :is(.care-shelf-card, #plans .treatment) .day-card-more > .day-card-menu {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + .35rem);
+  transform-origin: bottom inline-end;
+}
+.visit-shelf-when {
+  margin: 0;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--pill-ink, var(--ds-ink));
+}

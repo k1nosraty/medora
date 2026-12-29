@@ -1,12 +1,16 @@
       <div data-screen="routines" hidden>
         <!-- include layout/program-banner.html {"kind":"routine","titleId":"routine-banner-title","title":"ui.my-routines","summaryId":"routine-progress","buttonId":"routine-add","action":"routine","button":"ui.new-routine","art":"routine-main","artClass":"","href":"/medication/assets/icons/routines.svg#banner","viewBox":"0 0 128 100"} -->
-        <div id="routine-dates" data-day-host="routines"></div>
-        <div class="plan-panel-filters segmented glass-toolbar program-routine" role="group" aria-label="{{msg:ui.routine-view}}">
-          <button type="button" data-routine-filter="today" aria-pressed="true">{{msg:ui.today}}</button>
-          <button type="button" data-routine-filter="all" aria-pressed="false">{{msg:ui.all}}</button>
-          <button type="button" data-routine-filter="history" aria-pressed="false">{{msg:ui.history}}</button>
-        </div>
-        <label class="routine-search" id="routine-search-wrap" hidden>{{msg:ui.search-routines}}<input id="routine-search" type="search" placeholder="{{msg:ui.routine-name-or-category}}"></label>
-        <div id="routine-list" class="plan-panel-list" data-context-list></div>
-        <button type="button" class="secondary block-action" id="routine-more" hidden>{{msg:ui.more-history}}</button>
+        <div id="routine-cabinet" data-context-list></div>
+        <section id="routine-daily-section" aria-labelledby="routine-day-title">
+          <div class="care-section-head">
+            <h2 id="routine-day-title" class="visually-hidden">{{msg:ui.today}}</h2>
+            <div class="plan-panel-filters segmented glass-toolbar program-routine" role="group" aria-label="{{msg:ui.routine-view}}">
+              <button type="button" data-routine-filter="today" aria-pressed="true">{{msg:ui.today}}</button>
+              <button type="button" data-routine-filter="history" aria-pressed="false">{{msg:ui.history}}</button>
+            </div>
+            <div id="routine-dates" data-day-host="routines"></div>
+          </div>
+          <div id="routine-list" class="plan-panel-list" data-context-list></div>
+          <button type="button" class="ds-history-more" id="routine-more" hidden>{{msg:ui.more-history}}</button>
+        </section>
       </div>

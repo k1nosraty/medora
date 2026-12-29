@@ -10,6 +10,10 @@ interface Deletion {
   success: string;
   parent?: string;
   scheduleChanged?: boolean;
+  historyOption?: {
+    label: string;
+    change(state: CareState): void;
+  };
 }
 
 type Mutation = (
@@ -29,6 +33,7 @@ function DeleteConfirmation({
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
+  const [deleteHistory, setDeleteHistory] = useState(false);
   useLayoutEffect(() => {
     if (pending) dialog.setAttribute("aria-busy", "true");
     else dialog.removeAttribute("aria-busy");
@@ -42,11 +47,12 @@ function DeleteConfirmation({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!dialog.open || pending) return;
-    const { change, success, scheduleChanged = true, parent } = deletion;
+    const { change, historyOption, success, scheduleChanged = true, parent } = deletion;
+    const operation = deleteHistory && historyOption ? historyOption.change : change;
     setPending(true);
     setError(false);
     try {
-      if (await mutate(change, success, scheduleChanged)) {
+      if (await mutate(operation, success, scheduleChanged)) {
         dialog.close();
         if (parent)
           (
@@ -62,6 +68,17 @@ function DeleteConfirmation({
     <form id="delete-form" onSubmit={submit}>
       <h2 id="delete-title">{deletion.title}</h2>
       <p id="delete-message">{deletion.message}</p>
+      {deletion.historyOption && (
+        <label className="ds-delete-option">
+          <input
+            type="checkbox"
+            checked={deleteHistory}
+            disabled={pending}
+            onChange={(event) => setDeleteHistory(event.currentTarget.checked)}
+          />
+          <span>{deletion.historyOption.label}</span>
+        </label>
+      )}
       <p id="delete-error" className="field-error" role="alert">
         {error ? t("ui.could-not-delete-try-again") : ""}
       </p>

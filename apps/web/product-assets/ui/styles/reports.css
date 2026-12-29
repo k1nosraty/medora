@@ -97,7 +97,6 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.medora #reports-overview > div:first-child,
 .medora #report-plans-summary {
   border: 1px solid color-mix(in srgb, var(--action) 16%, var(--glass-pill-border));
   background: color-mix(in srgb, var(--action) 4%, color-mix(in srgb, var(--panel) 72%, transparent));

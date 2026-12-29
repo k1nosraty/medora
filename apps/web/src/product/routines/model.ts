@@ -225,10 +225,30 @@ export function pauseRoutine(state: RoutineCare, plan: RoutinePlan) {
   trackSchedule(state, "routines", current, next, Date.now());
   state.routines![plan.id] = next;
 }
-export function deleteRoutine(state: RoutineCare, plan: RoutinePlan) {
+export function deleteRoutine(
+  state: RoutineCare,
+  plan: RoutinePlan,
+  includeHistory = false,
+) {
   const current = requireCurrent(state, plan);
-  trackSchedule(state, "routines", current, null, Date.now());
+  if (includeHistory) {
+    const history = (state as { scheduleHistory?: { routines?: { plan?: { id?: string } }[] } }).scheduleHistory;
+    if (history?.routines) {
+      history.routines = history.routines.filter((entry) => entry?.plan?.id !== plan.id);
+      if (!history.routines.length) delete history.routines;
+    }
+  } else {
+    trackSchedule(state, "routines", current, null, Date.now());
+  }
   delete state.routines?.[plan.id];
+  if (includeHistory && state.routineLogs) {
+    for (const [day, rows] of Object.entries(state.routineLogs)) {
+      if (rows && Object.hasOwn(rows, plan.id)) {
+        delete rows[plan.id];
+        if (!Object.keys(rows).length) delete state.routineLogs[Number(day)];
+      }
+    }
+  }
 }
 export function saveProgress(
   state: RoutineCare,

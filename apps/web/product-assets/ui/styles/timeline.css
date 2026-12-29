@@ -34,25 +34,101 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: .85rem;
-  padding: .8rem .9rem;
-  border: 1px solid var(--outline);
+  gap: .9rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--action) 20%, var(--glass-pill-border));
   border-radius: 1.35rem;
-  background: linear-gradient(115deg, var(--panel), var(--stage));
+  background:
+    radial-gradient(ellipse 75% 85% at 15% 0%, color-mix(in srgb, var(--action) 11%, transparent), transparent 72%),
+    linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 48%, transparent), transparent 55%),
+    color-mix(in srgb, var(--panel) 66%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
 }
-.medora .today-state h3 { margin: 0; font-size: 1.13rem; }
-.medora .today-state p { color: var(--muted); font-size: .87rem; }
+.medora .today-state h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.medora .today-state p {
+  margin: .22rem 0 0;
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.55;
+}
+.medora .today-state button.primary-action {
+  margin-block-start: .7rem;
+  min-block-size: 2.5rem;
+  padding: .38rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--action) 28%, transparent);
+  background:
+    radial-gradient(ellipse 100% 90% at 70% 0%, color-mix(in srgb, #fff 24%, transparent), transparent 74%),
+    var(--action);
+  color: #fff;
+  font-size: .84rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 36%, transparent),
+    0 .2rem .65rem color-mix(in srgb, var(--action) 24%, transparent);
+  transition: transform 120ms cubic-bezier(.22, 1, .36, 1), filter 140ms ease;
+}
+.medora .today-state button.primary-action:is(:hover, :focus-visible) {
+  filter: brightness(1.06);
+}
+.medora .today-state button.primary-action:active {
+  transform: scale(.98);
+}
 .today-state-art {
   display: grid;
   place-items: center;
-  inline-size: 3.45rem;
+  inline-size: 4.1rem;
   aspect-ratio: 1;
-  border-radius: 42%;
-  background: var(--dock-active);
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--action) 10%, color-mix(in srgb, var(--panel) 62%, transparent));
+  border: 1px solid color-mix(in srgb, var(--action) 18%, var(--glass-pill-border));
   color: var(--action);
-  box-shadow: 0 0 0 .28rem var(--panel), inset 0 1px 0 var(--glass-glint);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-glint) 70%, transparent);
 }
-.medora .today-state-art svg { inline-size: 1.7rem; block-size: 1.7rem; }
+.medora .today-state-art svg { inline-size: 2rem; block-size: 2rem; }
+.medora[data-theme="dark"] .today-state {
+  border-color: color-mix(in srgb, var(--action) 28%, var(--glass-pill-border));
+  background:
+    radial-gradient(ellipse 75% 85% at 15% 0%, color-mix(in srgb, var(--action) 16%, transparent), transparent 72%),
+    linear-gradient(155deg, rgba(255, 255, 255, .07), transparent 55%),
+    color-mix(in srgb, var(--panel) 74%, transparent);
+}
+.medora[data-theme="dark"] .today-state button.primary-action {
+  background:
+    radial-gradient(ellipse 100% 90% at 70% 0%, rgba(255, 255, 255, .14), transparent 74%),
+    color-mix(in srgb, var(--action) 22%, var(--panel));
+  border-color: color-mix(in srgb, var(--action) 42%, var(--glass-pill-border));
+  color: var(--action);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .18),
+    0 .2rem .65rem rgba(0, 0, 0, .28);
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) .today-state {
+    border-color: color-mix(in srgb, var(--action) 28%, var(--glass-pill-border));
+    background:
+      radial-gradient(ellipse 75% 85% at 15% 0%, color-mix(in srgb, var(--action) 16%, transparent), transparent 72%),
+      linear-gradient(155deg, rgba(255, 255, 255, .07), transparent 55%),
+      color-mix(in srgb, var(--panel) 74%, transparent);
+  }
+  .medora:not([data-theme="light"]) .today-state button.primary-action {
+    background:
+      radial-gradient(ellipse 100% 90% at 70% 0%, rgba(255, 255, 255, .14), transparent 74%),
+      color-mix(in srgb, var(--action) 22%, var(--panel));
+    border-color: color-mix(in srgb, var(--action) 42%, var(--glass-pill-border));
+    color: var(--action);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .18),
+      0 .2rem .65rem rgba(0, 0, 0, .28);
+  }
+}
 .today-state[data-complete="true"] {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;

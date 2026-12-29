@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { installDayNavigation } from "./dayNavigation";
 import { installRoutes, type Screen } from "./routes";
 import { paintFeature } from "./renderer";
-import { SegmentedControl } from "./shared/SegmentedControl";
+import { PeriodBar } from "./shared/PeriodBar";
 import {
   defaultCalendar,
   listSeparator,
@@ -460,28 +460,91 @@ export function installNavigation({
     } else if (screen === "sleep") sleep.draw(state);
     else if (screen === "appointments") appointments.renderVisits(index, day);
     else if (screen === "insights") insights.paint(state, index);
+
+    if (screen === "medications") {
+      const medHead = document.querySelector<HTMLElement>(
+        '[data-screen="medications"] .care-section-head',
+      );
+      if (medHead) {
+        const medHost = medHead.querySelector<HTMLElement>(
+          '[data-day-host="medications"]',
+        );
+        const medTitle = document.getElementById("med-day-title");
+        if (medHost) medHost.hidden = true;
+        if (medTitle) medTitle.hidden = true;
+        let barHost = document.getElementById("med-period-bar");
+        if (!barHost) {
+          barHost = document.createElement("div");
+          barHost.id = "med-period-bar";
+          medHead.append(barHost);
+        }
+        const label =
+          day === today() ? t("ui.today") : dates.formatDay(day);
+        paintFeature(
+          barHost,
+          createElement(PeriodBar<"day">, {
+            label,
+            anchorDay: day,
+            maxDay: day + 365,
+            canGoNext: true,
+            isToday: day === today(),
+            mode: "day",
+            modeOptions: [{ value: "day", label: t("ui.daily-doses") }],
+            onShift: (dir) => days.chooseDay(day + dir),
+            onOpenDate: openDate,
+            onResetToday: () => days.chooseDay(today()),
+            onModeChange: () => {},
+          }),
+        );
+      }
+    } else if (screen === "appointments") {
+      const visitDatesHost = document.getElementById("visit-dates");
+      if (visitDatesHost) visitDatesHost.hidden = true;
+      paintVisitFilters(
+        day === today() ? t("ui.today") : t("ui.this-day"),
+      );
+    }
   }
 
   const visitFiltersHost = document.getElementById("visit-filters")!;
   visitFiltersHost.removeAttribute("id");
   visitFiltersHost.className = "program-visit";
+  const visitHead = visitFiltersHost.closest<HTMLElement>(".care-section-head");
+  if (visitHead) visitHead.className = "visit-period-bar-host program-visit";
   let visitFilter: "day" | "all" | "upcoming" | "past" = "all";
   function paintVisitFilters(dayLabel = t("ui.today")) {
+    const day = selectedDay();
+    const dateLabel = day === today() ? t("ui.today") : dates.formatDay(day);
     paintFeature(
       visitFiltersHost,
-      createElement(SegmentedControl<"day" | "all" | "upcoming" | "past">, {
-        mode: "group",
-        id: "visit-filters",
-        className: "plan-panel-filters segmented glass-toolbar program-visit",
-        ariaLabel: t("ui.appointment-filter"),
-        value: visitFilter,
-        options: [
+      createElement(PeriodBar<"day" | "all" | "upcoming" | "past">, {
+        toggleId: "visit-filters",
+        label: dateLabel,
+        anchorDay: day,
+        maxDay: day + 365,
+        canGoNext: true,
+        navDisabled: visitFilter !== "day",
+        isToday: day === today(),
+        mode: visitFilter,
+        modeOptions: [
           { value: "day", label: dayLabel, dataAttrs: { "data-visit-filter": "day" } },
           { value: "all", label: t("ui.all"), dataAttrs: { "data-visit-filter": "all" } },
           { value: "upcoming", label: t("ui.upcoming"), dataAttrs: { "data-visit-filter": "upcoming" } },
           { value: "past", label: t("ui.past-and-cancelled"), dataAttrs: { "data-visit-filter": "past" } },
         ],
-        onChange: (next) => {
+        onShift: (dir) => {
+          setVisitFilter("day");
+          days.chooseDay(day + dir);
+        },
+        onOpenDate: () => {
+          setVisitFilter("day");
+          openDate();
+        },
+        onResetToday: () => {
+          setVisitFilter("day");
+          days.chooseDay(today());
+        },
+        onModeChange: (next) => {
           setVisitFilter(next);
           render();
         },

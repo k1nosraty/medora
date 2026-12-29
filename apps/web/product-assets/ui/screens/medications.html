@@ -6,8 +6,10 @@
           <p class="empty" id="cabinet-empty" role="status" hidden>{{msg:ui.no-medicines-match-your-search}}</p>
         </div>
         <section aria-labelledby="med-day-title">
-          <h2 id="med-day-title">{{msg:ui.daily-doses}}</h2>
-          <div data-day-host="medications"></div>
+          <div class="care-section-head">
+            <div data-day-host="medications"></div>
+            <h2 id="med-day-title" class="care-tab-title">{{msg:ui.daily-doses}}</h2>
+          </div>
           <div id="med-day-doses" class="compact-card-list" data-context-list></div>
         </section>
       </div>

@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { EmptyState } from "../shared/EmptyState";
+import { MoreMenu } from "../shared/MoreMenu";
+import { SearchField } from "../shared/SearchField";
 import {
   doseId,
   timeText,
@@ -85,6 +87,14 @@ export function installMedication({
       ...(parent ? { parent } : {}),
       change(state) {
         deleteSchedule(state, id, Date.now());
+      },
+      historyOption: {
+        label: locale.startsWith("fa")
+          ? "سوابق مصرف گذشته هم حذف شود"
+          : "Also delete past intake history",
+        change(state) {
+          deleteSchedule(state, id, Date.now(), true);
+        },
       },
     });
   }
@@ -320,9 +330,10 @@ export function installMedication({
           );
         })
       ) : (
-        <p className="empty">
-          {t("ui.no-medication-doses-scheduled-for-this-day")}
-        </p>
+        <EmptyState
+          variant="empty"
+          message={t("ui.no-medication-doses-scheduled-for-this-day")}
+        />
       ),
     );
   }
@@ -364,26 +375,17 @@ function Cabinet({ plans, ...props }: CabinetProps) {
     normalize(medicine.name).includes(query);
   return (
     <>
-      <label
-        className="cabinet-search"
-        id="cabinet-search-wrap"
+      <SearchField
+        wrapId="cabinet-search-wrap"
+        inputId="cabinet-search"
+        value={search}
+        placeholder={t("ui.search-medicines")}
         hidden={!query && plans.length < 2}
-      >
-        <svg aria-hidden="true">
-          <use href="#i-search" />
-        </svg>
-        <input
-          id="cabinet-search"
-          type="search"
-          placeholder={t("ui.search-medicines")}
-          aria-label={t("ui.search-medicines")}
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            if (list.current) list.current.scrollLeft = 0;
-          }}
-        />
-      </label>
+        onChange={(value) => {
+          setSearch(value);
+          if (list.current) list.current.scrollLeft = 0;
+        }}
+      />
       <div
         id="plans"
         ref={list}
@@ -594,18 +596,20 @@ function Treatment({
         <div className="buttons">
           <button
             type="button"
-            className="text-button"
+            className="secondary"
             onClick={() => edit(medicine)}
           >
             {t("ui.edit")}
           </button>
-          <button
-            type="button"
-            className="text-button danger-link"
-            onClick={() => remove(medicine.id)}
-          >
-            {t("ui.delete-medicine")}
-          </button>
+          <MoreMenu
+            items={[
+              {
+                label: t("ui.delete-medicine"),
+                danger: true,
+                onSelect: () => remove(medicine.id),
+              },
+            ]}
+          />
         </div>
       )}
     </article>
