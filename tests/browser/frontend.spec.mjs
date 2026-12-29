@@ -300,7 +300,7 @@ test("the appointment calendar filters the day and preselects it for a new visit
   await expect(page.locator("#visits .visit-panel-row")).toHaveCount(2);
   await page.locator('[data-visit-filter="day"]').click();
   await page.locator('[data-screen="appointments"] .sh-period-arrow').last().click();
-  await expect(page.locator('[data-visit-filter="day"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-visit-filter="day"]')).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#visits h3")).toHaveText(["Clinic visit"]);
   await page.locator("#visit-add").click();
   await expect(page.locator("#visit-day")).toHaveValue(nextDate);
