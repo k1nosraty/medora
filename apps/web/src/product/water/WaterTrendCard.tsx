@@ -188,7 +188,12 @@ export function WaterTrendCard({
       )}
 
       <div className="water-chart-block">
-        <svg viewBox={`0 0 ${width} ${height}`} className="water-svg" role="img">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="water-svg"
+          role="img"
+          aria-label={isFa ? "نمودار مصرف آب" : "Water intake chart"}
+        >
           {[0, Math.round(scaleMax / 2), scaleMax].map((tick) => {
             const y = yOf(tick);
             return (

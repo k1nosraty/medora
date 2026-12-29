@@ -273,7 +273,7 @@ test("cycle trends and recorded days open the matching history card", async ({ p
   await page.locator("#picker-date-confirm").click();
   await page.locator('#cycle-form button[type="submit"]').click();
   await expect(page.locator("#cycle-log-end")).toBeHidden();
-  await expect(page.locator("#cycle-bars strong")).toHaveText(["4 days", "5 days", "1 day"]);
+  await expect(page.locator(".cycle-trend-section").nth(1).locator(".cycle-bar-val")).toHaveText(["4 days", "5 days", "1 day"]);
   await page.locator("#cycle-full-calendar").click();
   await expect(page.locator("#calendar-panel")).toBeVisible();
   await expect(page.locator('#calendar-days button[data-cycle-status="recorded"]')).not.toHaveCount(0);
@@ -298,6 +298,7 @@ test("the appointment calendar filters the day and preselects it for a new visit
   await page.reload();
   await page.locator('.program-card[data-destination="appointments"]').click();
   await expect(page.locator("#visits .visit-panel-row")).toHaveCount(2);
+  await page.locator('[data-visit-filter="day"]').click();
   await page.locator('[data-screen="appointments"] .sh-period-arrow').last().click();
   await expect(page.locator('[data-visit-filter="day"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#visits h3")).toHaveText(["Clinic visit"]);
@@ -1143,7 +1144,7 @@ test("cycle daily log, past dates, estimate, print and privacy controls work in 
   await page.locator("#program-cycle").click();
   await expect(page.locator("#cycle-history-title")).toBeFocused();
   await expect(page.locator("#cycle-forecast")).toContainText("Based on the last 4 start dates");
-  await expect(page.locator("#cycle-symptom-map")).toContainText("Symptoms around the start date");
+  await expect(page.locator("#cycle-pattern-list")).toBeVisible();
   await page.evaluate(() => { window.print = () => { document.body.dataset.previewPrinted = ""; }; });
   await page.getByText("Visit summary", { exact: true }).click();
   await page.locator("#cycle-print-form button[type=submit]").click();

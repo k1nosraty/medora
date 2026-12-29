@@ -710,7 +710,12 @@ function CycleTrend({ bars }: { bars: TrendBar[] }) {
         </div>
       )}
       <div className="cycle-chart-block">
-        <svg viewBox={`0 0 ${width} ${height}`} className="cycle-svg" role="img">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="cycle-svg"
+          role="img"
+          aria-label={t("ui.cycle-recent-trend")}
+        >
           {[0, Math.round(maxVal / 2), maxVal].map((tick) => {
             const y = yOf(tick);
             return (

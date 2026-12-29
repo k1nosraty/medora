@@ -89,7 +89,7 @@ for (const [language, width] of [["fa", 390], ["en", 320]]) {
     await previous.click();
     await expect(next).toBeEnabled();
     await dateBtn.click();
-    await expect(page.locator("#date-dialog")).toBeVisible();
+    await expect(page.locator("#date-picker")).toBeVisible();
   });
 }
 
@@ -135,7 +135,7 @@ test("sleep saves and edits a nap without dropping extra fields or overwriting a
     .filter({ hasText: "Edited nap" });
   await expect(edited).toBeVisible();
   await edited.locator(".ds-row-menu summary").click();
-  await edited.getByRole("button", { name: "Edit" }).click();
+  await edited.getByRole("button", { name: "Edit", exact: true }).click();
   await update({ note: "Saved by another view" });
   await form.locator("#sleep-note").fill("Stale edit");
   await form.locator("button[type=submit]").click();
