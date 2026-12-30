@@ -1,4 +1,5 @@
 import { EmptyState } from "./shared/EmptyState";
+import { SelectField } from "./shared/SelectField";
 import {
   cloneElement,
   Fragment,
@@ -507,8 +508,9 @@ function Timeline({
             </h3>
             <label className="timeline-sort" hidden={!hasQueue}>
               <Icon name="sort" />
-              <select
+              <SelectField
                 id="timeline-order"
+                compact
                 aria-label={t("ui.sort-day-schedule")}
                 value={order}
                 onChange={(event) => setOrder(event.currentTarget.value)}
@@ -518,7 +520,7 @@ function Timeline({
                 </option>
                 <option value="earliest">{t("ui.earliest-first")}</option>
                 <option value="latest">{t("ui.latest-first")}</option>
-              </select>
+              </SelectField>
             </label>
           </div>
           <div id="doses" className="compact-card-list">

@@ -7,6 +7,7 @@ import {
   validSleepRecord,
 } from "@medora/domain/browser/sleep";
 import { sleepDuration } from "../../../product-assets/public/medication/features/sleep/presentation.js";
+import { SelectField } from "../shared/SelectField";
 
 export interface SleepRecord {
   start: number;
@@ -229,18 +230,18 @@ export function SleepForm({
         <div className="sleep-fields">
           <label>
             {t("ui.sleep-kind")}
-            <select
+            <SelectField
               id="sleep-kind"
               name="kind"
               defaultValue={record?.kind ?? "main"}
             >
               <option value="main">{t("ui.sleep-main")}</option>
               <option value="nap">{t("ui.sleep-nap")}</option>
-            </select>
+            </SelectField>
           </label>
           <label>
             {t("ui.sleep-quality")}
-            <select
+            <SelectField
               id="sleep-quality"
               name="quality"
               defaultValue={record?.quality ?? ""}
@@ -251,7 +252,7 @@ export function SleepForm({
                   {t("ui.sleep-" + quality)}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
         </div>
         <label>

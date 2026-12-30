@@ -42,7 +42,7 @@
   .medora #today-dates #previous-day { grid-area: 2 / 1; }
   .medora #today-dates #next-day { grid-area: 2 / 3; }
   .medora #today-dates .day-week-window { grid-area: 3 / 1 / 4 / -1; }
-  .medora #today-dates .day-week button[aria-pressed="true"] { background: var(--action); backdrop-filter: none; }
+  .medora #today-dates .day-week button[aria-pressed="true"] { background: var(--action); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .medora #today-dates .day-week { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .12rem; }
   .medora #today-dates .day-week-ghost { display: none; }
   .medora #today-dates .day-week button { min-block-size: 2.75rem; }

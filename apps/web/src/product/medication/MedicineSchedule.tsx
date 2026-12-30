@@ -13,6 +13,7 @@ import {
   today,
 } from "../../../product-assets/public/medication/shared/ui/dates.js";
 import type { installPickers } from "../Pickers";
+import { SelectField } from "../shared/SelectField";
 import {
   slotDraft,
   slotField,
@@ -239,7 +240,7 @@ export function MedicineSchedule({
               <legend>{t("ui.stage-value", localDigits(index + 1))}</legend>
               <label className="plan-repeat">
                 {t("ui.repeat")}
-                <select
+                <SelectField
                   className="repeat"
                   value={stage.repeat}
                   onChange={(event) => repeat(event.target.value)}
@@ -249,7 +250,7 @@ export function MedicineSchedule({
                   <option value="dates" hidden={phased} disabled={phased}>
                     {t("ui.selected-dates")}
                   </option>
-                </select>
+                </SelectField>
               </label>
               <div className="fields plan-dates" hidden={exact}>
                 <PickerField

@@ -12,9 +12,11 @@ export function calendarFormat(calendar) {
   const dayIndex = new Intl.DateTimeFormat("en-u-ca-" + calendar + "-nu-latn", { day: "numeric", timeZone: "UTC" });
   const year = format({ year: "numeric" });
 
+  const stripEra = text => (locale === "en-US" ? text.replace(/\s+AP$/u, "") : text);
+
   function formatMonth(day) {
     const date = day * dayMs;
-    if (locale === "en-US") return month.format(date);
+    if (locale === "en-US") return stripEra(month.format(date));
     const parts = month.formatToParts(date);
     return [
       parts.find(part => part.type === "month").value,
@@ -24,7 +26,7 @@ export function calendarFormat(calendar) {
 
   function formatDay(day, includeWeekday = false) {
     const date = day * dayMs;
-    const label = locale === "en-US" ? fullDate.format(date) : dayNumber.format(date) + " " + formatMonth(day);
+    const label = locale === "en-US" ? stripEra(fullDate.format(date)) : dayNumber.format(date) + " " + formatMonth(day);
     return includeWeekday ? weekday.format(date) + listSeparator + label : label;
   }
 
@@ -47,6 +49,6 @@ export function calendarFormat(calendar) {
     weekday: day => weekday.format(day * dayMs),
     shortDate: day => shortDate.format(day * dayMs),
     shortMonth: day => shortMonth.format(day * dayMs),
-    year: day => year.format(day * dayMs)
+    year: day => stripEra(year.format(day * dayMs))
   };
 }

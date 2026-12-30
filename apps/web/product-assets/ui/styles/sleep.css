@@ -92,6 +92,7 @@
   background: var(--glass-pill-bg);
   border: 1px solid var(--glass-pill-border);
   box-shadow: var(--glass-pill-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-md);
   backdrop-filter: var(--glass-blur-md);
   -webkit-backdrop-filter: var(--glass-blur-md);
 }

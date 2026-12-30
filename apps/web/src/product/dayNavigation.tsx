@@ -1,5 +1,6 @@
 import type { Mode, Screen } from "./routes";
 import {
+  language,
   shortWeek,
   t,
   weekIndex,
@@ -39,6 +40,34 @@ export function installDayNavigation({
   const date = $<HTMLInputElement>("day");
   let screen: Screen = "today";
   let weekSlide: Animation | undefined;
+  let compactRaf = 0;
+  let compactListening = false;
+
+  const syncTodayCompact = () => {
+    compactRaf = 0;
+    root.toggleAttribute(
+      "data-today-compact",
+      screen === "today" && window.scrollY > 28,
+    );
+  };
+  const onTodayScroll = () => {
+    if (!compactRaf) compactRaf = window.requestAnimationFrame(syncTodayCompact);
+  };
+  function setCompactScrollListener(active: boolean) {
+    if (active === compactListening) return;
+    compactListening = active;
+    if (active) {
+      window.addEventListener("scroll", onTodayScroll, { passive: true });
+    } else {
+      window.removeEventListener("scroll", onTodayScroll);
+      if (compactRaf) {
+        window.cancelAnimationFrame(compactRaf);
+        compactRaf = 0;
+      }
+    }
+  }
+  setCompactScrollListener(true);
+  syncTodayCompact();
 
   function chooseDay(day: number, restoreFocus?: string) {
     if (
@@ -122,6 +151,13 @@ export function installDayNavigation({
     dayControls.classList.toggle("single-date", screen !== "today");
     dayControls.classList.toggle("compact-day", screen !== "today");
     $("today-dates").hidden = screen !== "today";
+    if (screen === "today") {
+      setCompactScrollListener(true);
+      syncTodayCompact();
+    } else {
+      setCompactScrollListener(false);
+      root.removeAttribute("data-today-compact");
+    }
   }
 
   function paint(day: number) {
@@ -200,10 +236,27 @@ export function installDayNavigation({
             className="day-week"
             aria-label={t("ui.days-of-the-week")}
           >
-            <DayWeek
-              days={days}
-              choose={(value) => chooseDay(value, "day-week")}
-            />
+            {language === "en" ? (
+              days.map((item) => (
+                <button
+                  type="button"
+                  key={item.value}
+                  className="secondary"
+                  data-focus-key={`day-${item.value}`}
+                  aria-label={item.label}
+                  aria-pressed={item.selected}
+                  aria-current={item.today ? "date" : undefined}
+                  onClick={() => chooseDay(item.value, "day-week")}
+                >
+                  <span>{item.weekday}</span> {item.number}
+                </button>
+              ))
+            ) : (
+              <DayWeek
+                days={days}
+                choose={(value) => chooseDay(value, "day-week")}
+              />
+            )}
           </div>
         </div>
         <button

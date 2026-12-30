@@ -23,6 +23,7 @@ import { searchKey } from "../../../product-assets/public/medication/shared/ui/c
 import { sectionLabels } from "../../../product-assets/public/medication/features/family/labels.js";
 import { Icon, PlanArtwork } from "../PlanCard";
 import { SearchField } from "../shared/SearchField";
+import { SelectField } from "../shared/SelectField";
 import type { FamilyView } from "../productState";
 import type { PersonalProfile } from "../settings/Preferences";
 
@@ -429,7 +430,7 @@ export function GrantForm({
       </fieldset>
       <label>
         {t("ui.access-duration")}
-        <select name="days" defaultValue={member?.givenExpires ? "keep" : ""}>
+        <SelectField name="days" defaultValue={member?.givenExpires ? "keep" : ""}>
           {member?.givenExpires && (
             <option value="keep">{t("ui.keep-current-expiry")}</option>
           )}
@@ -439,7 +440,7 @@ export function GrantForm({
               {t(`ui.${days}-days`)}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <button type="submit" className="block-action">
         {t("ui.grant-access")}

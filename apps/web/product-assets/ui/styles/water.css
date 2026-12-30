@@ -4,6 +4,7 @@
   --water-accent: var(--category-water-bar);
   --tracker-accent: var(--water-accent);
   --tracker-rim: var(--accent-glass-rim);
+  cursor: pointer;
 }
 .medora .today-tracker {
   color: var(--program-ink);
@@ -111,7 +112,7 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
 }
 .medora #today-water[data-goal-reached] #today-water-percent { background: var(--mint); color: var(--mint-ink); }
 .tracker-actions { display: flex; gap: .28rem; margin-block-start: .35rem; }
-.medora .tracker-actions button {
+.medora .tracker-actions > button {
   flex: 1;
   min-inline-size: 0;
   min-block-size: 2.75rem;
@@ -122,8 +123,15 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
   color: var(--program-ink);
   font-size: .75rem;
   line-height: 1.2;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container (max-width: 16rem) {
+  .medora .tracker-actions > button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 .medora .tracker-actions .tracker-primary {
   --tracker-button-face: var(--filled-button-reflection), var(--program-ink);
@@ -135,7 +143,38 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
 .medora[data-finish="matte"] .tracker-actions .secondary:is(:hover, :active) {
   background: color-mix(in srgb, var(--tracker-accent) 15%, transparent);
 }
-.tracker-actions small { display: block; font-size: .72rem; font-weight: 500; }
+.tracker-actions small { display: inline; font-size: .7rem; font-weight: 550; }
+.medora #today-water .water-reminder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-block-start: .3rem;
+  min-block-size: 1.9rem;
+  max-inline-size: 100%;
+  padding: .18rem .6rem;
+  border: 1px solid color-mix(in srgb, var(--water-ink) 22%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--water-ink) 8%, transparent);
+  color: var(--water-ink);
+  font-size: .72rem;
+  font-weight: 640;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+.medora #today-water .water-reminder-chip:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--water-ink) 15%, transparent);
+  border-color: color-mix(in srgb, var(--water-ink) 38%, transparent);
+}
+.medora #today-water .water-reminder-chip svg {
+  inline-size: .85rem;
+  block-size: .85rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
 .tracker-feedback-stack {
   position: fixed;
   z-index: 3;

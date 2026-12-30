@@ -9,6 +9,7 @@ import { searchKey } from "../../../product-assets/public/medication/shared/ui/c
 import { Icon, PlanArtwork } from "../PlanCard";
 import { clearFeature, paintFeature } from "../renderer";
 import { SearchField } from "../shared/SearchField";
+import { SelectField } from "../shared/SelectField";
 import {
   categoryOf,
   colorOf,
@@ -349,7 +350,7 @@ export function RoutineEditor({
         </details>
         <fieldset className="routine-schedule">
           <legend>{t("ui.repeat-2")}</legend>
-          <select
+          <SelectField
             id="routine-repeat"
             aria-label={t("ui.repeat-2")}
             value={draft.weekly ? "weekly" : "daily"}
@@ -357,7 +358,7 @@ export function RoutineEditor({
           >
             <option value="daily">{t("ui.every-day")}</option>
             <option value="weekly">{t("ui.selected-days")}</option>
-          </select>
+          </SelectField>
           <div
             id="routine-weekly"
             className="routine-fields"
@@ -383,7 +384,7 @@ export function RoutineEditor({
             </div>
             <label>
               {t("ui.repeat-interval")}
-              <select
+              <SelectField
                 id="routine-interval"
                 value={draft.interval}
                 onChange={(event) =>
@@ -395,7 +396,7 @@ export function RoutineEditor({
                     {t(label)}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           </div>
         </fieldset>
@@ -468,7 +469,7 @@ export function RoutineEditor({
             </p>
             <label>
               {t("ui.tracking-method")}
-              <select
+              <SelectField
                 id="routine-mode"
                 value={draft.mode}
                 onChange={(event) => {
@@ -483,7 +484,7 @@ export function RoutineEditor({
                     {t(label)}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <div
               id="routine-target-fields"

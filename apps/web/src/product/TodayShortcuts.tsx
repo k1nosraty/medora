@@ -4,6 +4,7 @@ import {
   t,
 } from "../../product-assets/public/medication/shared/i18n/locale.js";
 import {
+  enableReminders,
   reminderView,
   watchReminders,
 } from "../../product-assets/public/medication/features/reminders/service.js";
@@ -132,6 +133,34 @@ function TodayCompanion({
   );
 }
 
+function IosShareIcon() {
+  return (
+    <svg
+      className="ios-share-icon"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{
+        inlineSize: "1.1rem",
+        blockSize: "1.1rem",
+        flexShrink: 0,
+        verticalAlign: "-0.2em",
+        marginInlineEnd: "0.35rem",
+      }}
+    >
+      <path d="M12 3v12" />
+      <path d="m8 7 4-4 4 4" />
+      <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+    </svg>
+  );
+}
+
 function ReminderSetup({
   eligible,
   open,
@@ -139,7 +168,36 @@ function ReminderSetup({
   eligible: boolean;
   open(): void;
 }) {
-  const { enabled } = useSyncExternalStore(watchReminders, reminderView);
+  const { enabled, canEnable } = useSyncExternalStore(
+    watchReminders,
+    reminderView,
+  );
+  const isIosBrowser =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+    !(
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone
+    );
+
+  async function handleEnableClick() {
+    if (
+      typeof Notification !== "undefined" &&
+      Notification.permission === "default" &&
+      typeof Notification.requestPermission === "function"
+    ) {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === "granted" && canEnable) {
+          enableReminders();
+          return;
+        }
+      } catch {
+        // Fall through to notification settings dialog.
+      }
+    }
+    open();
+  }
+
   return (
     <section
       id="today-reminders"
@@ -147,18 +205,30 @@ function ReminderSetup({
       data-eligible={eligible ? "" : undefined}
       hidden={!eligible || enabled}
     >
-      <h2>{t("ui.reminders")}</h2>
-      <p className="quiet">
-        {t("ui.set-up-this-device-to-get-reminders-when-medora-is-closed")}
-      </p>
-      <button
-        type="button"
-        className="secondary"
-        data-open-notifications=""
-        onClick={open}
-      >
-        {t("ui.notification-settings")}
-      </button>
+      {isIosBrowser ? (
+        <>
+          <h2>
+            <IosShareIcon />
+            {t("ui.ios-install-title")}
+          </h2>
+          <p className="quiet">{t("ui.ios-install-body")}</p>
+        </>
+      ) : (
+        <>
+          <h2>{t("ui.reminders")}</h2>
+          <p className="quiet">
+            {t("ui.set-up-this-device-to-get-reminders-when-medora-is-closed")}
+          </p>
+          <button
+            type="button"
+            className="secondary"
+            data-open-notifications=""
+            onClick={() => void handleEnableClick()}
+          >
+            {t("ui.notification-settings")}
+          </button>
+        </>
+      )}
     </section>
   );
 }

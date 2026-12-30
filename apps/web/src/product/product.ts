@@ -395,6 +395,7 @@ dashboard.setEntryAction(
       else if (kind === "routine") routines.openEditor();
       else if (kind === "cycle") dashboard.openCycle();
       else if (kind === "sleep") dashboard.openSleep();
+      else if (kind === "health") dashboard.openHealth();
       else
         dashboard.openWater(null, null, {
           focusAmount: control?.id === "water-custom-action",

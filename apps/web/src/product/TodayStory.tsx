@@ -94,15 +94,25 @@ export function TodayStory({
         return;
       }
       const barH = bar.getBoundingClientRect().height;
-      const storyH = host.getBoundingClientRect().height;
+      const storyRect = host.getBoundingClientRect();
+      const storyH = storyRect.height;
+      const copyBottom =
+        host.querySelector(".story-copy")?.getBoundingClientRect().bottom ?? 0;
       app.style.setProperty("--today-bar-h", `${barH.toFixed(1)}px`);
-      dates.style.top = `${Math.max(0, storyH - 85).toFixed(1)}px`;
-      const bottom = dates.getBoundingClientRect().bottom;
-      if (bottom > 0) {
+      const targetTop = Math.min(
+        Math.max(copyBottom + 6, storyH - 88),
+        Math.max(copyBottom + 6, storyH - 16),
+      );
+      dates.style.top = `${Math.max(0, targetTop).toFixed(1)}px`;
+      const datesH = dates.getBoundingClientRect().height;
+      if (datesH > 0) {
+        const bottom = targetTop + datesH;
         topEdge = bottom + 6;
-        const val = `${(bottom + 12).toFixed(1)}px`;
-        app.style.setProperty("--today-top-h", val);
-        document.body.style.setProperty("--today-top-h", val);
+        if (!app.hasAttribute("data-today-compact")) {
+          const val = `${(bottom + 10).toFixed(1)}px`;
+          app.style.setProperty("--today-top-h", val);
+          document.body.style.setProperty("--today-top-h", val);
+        }
       }
     };
 

@@ -13,13 +13,37 @@
     {
       "src": "/medora-icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/medora-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/medora-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today",
+      "url": "/medication/?view=today",
+      "icons": [{ "src": "/medora-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Log water",
+      "url": "/medication/?view=water",
+      "icons": [{ "src": "/medora-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Reports",
+      "url": "/medication/?view=insights",
+      "icons": [{ "src": "/medora-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

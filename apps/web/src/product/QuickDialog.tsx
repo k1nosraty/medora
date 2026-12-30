@@ -11,6 +11,7 @@ const kinds = [
   ["water", "ui.log-water", "water"],
   ["cycle", "ui.log-cycle", "cycle"],
   ["sleep", "ui.sleep-log", "sleep"],
+  ["health", "ui.health-quick-add", "heart"],
 ] as const;
 
 export function renderQuickDialog({
@@ -19,6 +20,7 @@ export function renderQuickDialog({
   today,
   cycle,
   sleep,
+  health,
   select,
 }: {
   view: FamilyView | null;
@@ -26,6 +28,7 @@ export function renderQuickDialog({
   today: number;
   cycle: boolean;
   sleep: boolean;
+  health: boolean;
   select(kind: EntryKind, control: HTMLElement): void;
 }) {
   const dialog = document.querySelector<HTMLDialogElement>("#quick-dialog")!;
@@ -33,15 +36,18 @@ export function renderQuickDialog({
     view
       ? kind === "water" || kind === "cycle"
         ? view.canRecord(kind, day)
-        : view.canAdd(kind)
-      : (kind !== "cycle" || cycle) && (kind !== "sleep" || sleep),
+        : kind === "health"
+          ? false
+          : view.canAdd(kind)
+      : (kind !== "cycle" || cycle) &&
+        (kind !== "sleep" || sleep) &&
+        (kind !== "health" || health),
   );
   document.getElementById("open-quick")!.hidden = !visible.some(Boolean);
   paintFeature(
     dialog,
     <>
       <div className="sheet-header">
-        <Icon name="plus" />
         <h2 id="quick-title">{t("ui.what-would-you-like-to-add")}</h2>
         <button
           type="button"
@@ -60,13 +66,16 @@ export function renderQuickDialog({
             key={kind}
             className={`secondary quick-item program-${kind}`}
             id={
-              kind === "sleep" || kind === "cycle" ? "quick-" + kind : undefined
+              kind === "sleep" || kind === "cycle" || kind === "health"
+                ? "quick-" + kind
+                : undefined
             }
             data-quick-kind={kind}
             data-open-medication={kind === "medicine" ? "" : undefined}
             data-open-visit={kind === "visit" ? "" : undefined}
             data-open-routine={kind === "routine" ? "" : undefined}
             data-open-water={kind === "water" ? "" : undefined}
+            data-open-health={kind === "health" ? "" : undefined}
             hidden={!visible[index]}
             disabled={!view && kind === "water" && day > today}
             onClick={(event) => {
@@ -81,10 +90,12 @@ export function renderQuickDialog({
                 src="/medication/assets/illustrations/sleep.webp"
                 width="256"
                 height="256"
+                loading="lazy"
+                decoding="async"
                 alt=""
               />
             ) : (
-              <PlanArtwork id={artwork} className="category-art" eager />
+              <PlanArtwork id={artwork} className="category-art" eager={false} />
             )}
             {t(label)}
           </button>

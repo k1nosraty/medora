@@ -17,8 +17,13 @@ export const shortWeek = language === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu",
 export const weekIndex = day => (new Date(day * 86_400_000).getUTCDay() - weekStart + 7) % 7;
 export const listSeparator = language === "en" ? ", " : "، ";
 
+const legacyAliases = {
+  "برای این روز برنامه‌ای ثبت نشده است.": "ui.nothing-planned-for-this-day",
+};
+
 export function t(message, ...values) {
-  const copy = messages[message] ?? english[message] ?? message;
+  const key = legacyAliases[message] ?? message;
+  const copy = messages[key] ?? english[key] ?? message;
   return copy.replace(/\{(\d+)\}/g, (placeholder, index) => values[index] ?? placeholder);
 }
 

@@ -5,6 +5,7 @@ const triggers = {
   water: "[data-open-water], [data-water-add], #today-water-quick",
   cycle: "#cycle-add, #quick-cycle",
   sleep: "#quick-sleep",
+  health: "[data-open-health]",
 };
 const selector = Object.values(triggers).join(", ");
 
@@ -49,7 +50,7 @@ export function installEntryActions<View extends FamilyView>({
         if (kind === "water" && amount)
           void familyWater(view, day, amount, control);
         else view.record({ kind, day });
-      } else if (view.canAdd(kind)) view.add(kind, day);
+      } else if (kind !== "health" && view.canAdd(kind)) view.add(kind, day);
     } else if (kind === "water" && amount) {
       void addWater(amount, day);
     } else open(kind, control);

@@ -7,6 +7,7 @@ import { cycleIsEnabled } from "@medora/domain/browser/profile";
 import { installCycleOverview } from "./CycleOverview";
 import { clearFeature, paintFeature } from "../renderer";
 import { Icon, PlanArtwork } from "../PlanCard";
+import { SelectField } from "../shared/SelectField";
 import type { installDeletion } from "../DeleteConfirmation";
 import type { CareState, FamilyView } from "../productState";
 
@@ -213,7 +214,7 @@ function PeriodEditor({
         />
         <label>
           {t("ui.flow-optional")}
-          <select
+          <SelectField
             id="cycle-flow"
             value={flow}
             onChange={(event) => setFlow(event.target.value)}
@@ -224,7 +225,7 @@ function PeriodEditor({
                 {t(`ui.cycle-flow-${value}`)}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label>
           {t("ui.symptoms-or-notes-optional")}

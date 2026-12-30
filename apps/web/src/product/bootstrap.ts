@@ -45,6 +45,16 @@ retry.addEventListener("click", async () => {
 });
 monitorUpdates();
 
+const offlineBanner = document.getElementById("offline-banner");
+if (offlineBanner) {
+  const syncOffline = () => {
+    offlineBanner.hidden = navigator.onLine;
+  };
+  syncOffline();
+  window.addEventListener("online", syncOffline);
+  window.addEventListener("offline", syncOffline);
+}
+
 const url = new URL(location.href);
 const release = url.searchParams.get("release");
 if (release && /^[a-f0-9]{40}$/.test(release)) {

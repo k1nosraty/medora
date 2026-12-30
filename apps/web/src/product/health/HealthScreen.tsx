@@ -357,7 +357,10 @@ export function HealthScreen({
             {latestBmi ? (
               <BmiGauge bmi={latestBmi} heightCm={heightCm} />
             ) : (
-              <EmptyState className="health-empty" message={t("ui.health-bmi-needs-data")} />
+              <div className="health-bmi-empty">
+                <EmptyState className="health-empty" message={t("ui.health-bmi-needs-data")} />
+                <p className="quiet health-empty">{t("ui.health-bmi-hint")}</p>
+              </div>
             )}
           </>
         )}

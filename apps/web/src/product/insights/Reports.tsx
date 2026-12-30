@@ -18,6 +18,7 @@ import {
   latestOfKind,
 } from "@medora/domain/browser/health";
 import type { calendarFormat } from "../../../product-assets/public/medication/shared/ui/calendar-format.js";
+import { today } from "../../../product-assets/public/medication/shared/ui/dates.js";
 import { doseTime, type createCareIndex } from "@medora/domain/browser/care-index";
 import { routineComplete } from "@medora/domain/browser/routine-plan";
 import { MedicineArt, medicineColor } from "../medication/MedicineArt";
@@ -110,12 +111,18 @@ export function Reports({
 
   const healthEnabled = !view && healthIsEnabled(state);
   const healthRows: StatsRow[] = [];
+  let hasHealthInRange = false;
   if (healthEnabled) {
     const records = state.healthRecords ?? {};
     const weightPts = healthSeries(records, "weight", first, last);
     const bpPts = healthSeries(records, "bp", first, last);
     const glucosePts = healthSeries(records, "glucose", first, last);
     const tempPts = healthSeries(records, "temp", first, last);
+    hasHealthInRange =
+      weightPts.length > 0 ||
+      bpPts.length > 0 ||
+      glucosePts.length > 0 ||
+      tempPts.length > 0;
     if (weightPts.length) {
       const latestW = weightPts[weightPts.length - 1]!.value;
       healthRows.push([
@@ -183,6 +190,18 @@ export function Reports({
     : null;
 
   const has = (scope: string) => view?.has(scope) !== false;
+
+  const todayDay = view?.today ?? today();
+  const includesToday = first <= todayDay && last >= todayDay;
+
+  const activeTimelineCategories = [
+    has("doses") && dose.taken + dose.skipped + dose.unrecorded > 0,
+    has("routines") && routine.completed + routine.partial + routine.unrecorded > 0,
+    has("water") && waterDays > 0,
+    has("sleep") && nights !== null && nights.average !== null && nights.nights.size > 0,
+    healthEnabled && hasHealthInRange,
+    has("cycle") && cycles !== null && (cycles.days > 0 || cycles.starts > 0),
+  ].filter(Boolean).length;
 
   const planSummaries = useMemo(() => {
     const start = Math.min(first, last);
@@ -333,12 +352,13 @@ export function Reports({
           </div>
         )}
 
-        <p id="report-dates" className="quiet">
+        <p id="report-dates" className="quiet reports-range-label">
           {t(
             "ui.from-value-to-value",
             dates.formatDay(first),
             dates.formatDay(last),
           )}
+          {includesToday ? ` · ${t("ui.range-to-today")}` : null}
         </p>
       </div>
 
@@ -374,14 +394,16 @@ export function Reports({
         }
       />
 
-      <MultiTrackTimeline
-        first={first}
-        last={last}
-        state={state}
-        view={view}
-        index={index}
-        dates={dates}
-      />
+      {activeTimelineCategories >= 2 && (
+        <MultiTrackTimeline
+          first={first}
+          last={last}
+          state={state}
+          view={view}
+          index={index}
+          dates={dates}
+        />
+      )}
 
       {(planSummaries.medicines.length > 0 || planSummaries.routines.length > 0) && (
         <section

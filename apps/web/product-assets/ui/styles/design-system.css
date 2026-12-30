@@ -1116,3 +1116,206 @@
     background: rgba(5, 8, 14, .62);
   }
 }
+
+/* =====================================================================
+   Unified Frosted-Glass Select Field & Static Date-Picker Selects
+   ===================================================================== */
+.medora .ds-select-wrap {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.medora .ds-select-wrap.is-compact {
+  display: inline-grid;
+  inline-size: auto;
+  align-items: center;
+}
+.medora :is(.settings-panel, #cycle-form, #cycle-day-form) .ds-select-wrap {
+  margin-block-start: .28rem;
+}
+.medora .ds-select-wrap > .ds-select,
+.medora .ds-select {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  margin: 0;
+  padding-block: .52rem;
+  padding-inline-start: .85rem;
+  padding-inline-end: 2.45rem;
+  border: 1px solid color-mix(in srgb, var(--ds-tint, var(--action)) 20%, var(--glass-pill-border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  background-image: none;
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 560;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 0 var(--glass-glint), 0 1px 3px var(--glass-shadow);
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.medora :is(.settings-panel, #cycle-form, #cycle-day-form) .ds-select-wrap > select.ds-select {
+  margin: 0;
+}
+.medora .ds-select::picker-icon {
+  display: none;
+}
+.medora .ds-select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 44%, var(--glass-pill-border));
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+.medora .ds-select:focus-visible {
+  border-color: var(--ds-tint, var(--action));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-tint, var(--action)) 16%, transparent);
+  outline: none;
+}
+.medora .ds-select:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.medora .ds-select-chevron {
+  position: absolute;
+  inset-inline-end: .8rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  color: var(--ds-ink, var(--action));
+  pointer-events: none;
+  opacity: .85;
+}
+.medora .ds-select-wrap.is-compact .ds-select {
+  inline-size: auto;
+  min-block-size: 2.35rem;
+  padding-block: .32rem;
+  padding-inline-start: .75rem;
+  padding-inline-end: 2rem;
+  border-radius: var(--radius-pill);
+  font-size: .82rem;
+}
+.medora .ds-select-wrap.is-compact .ds-select-chevron {
+  inset-inline-end: .65rem;
+  inline-size: .95rem;
+  block-size: .95rem;
+}
+.medora .timeline-sort .ds-select-wrap.is-compact {
+  min-inline-size: 0;
+}
+.medora .timeline-sort select#timeline-order.ds-select {
+  min-block-size: 2.35rem;
+  padding-block: .32rem;
+  padding-inline-start: .35rem;
+  padding-inline-end: 1.65rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.medora .timeline-sort select#timeline-order.ds-select:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-tint, var(--action)) 16%, transparent);
+}
+.medora .timeline-sort .ds-select-wrap.is-compact .ds-select-chevron {
+  inset-inline-end: .35rem;
+  inline-size: .9rem;
+  block-size: .9rem;
+  color: currentColor;
+}
+.medora #date-picker select {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  margin-block-start: .24rem;
+  padding-block: .52rem;
+  padding-inline-start: .85rem;
+  padding-inline-end: 2.45rem;
+  border: 1px solid color-mix(in srgb, var(--ds-tint, var(--action)) 20%, var(--glass-pill-border));
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--panel) 84%, transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232e58b8' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 1.05rem 1.05rem;
+  background-position: left .8rem center;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 560;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 0 var(--glass-glint), 0 1px 3px var(--glass-shadow);
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+html[dir="ltr"] .medora #date-picker select {
+  background-position: right .8rem center;
+}
+.medora #date-picker select::picker-icon {
+  display: none;
+}
+.medora #date-picker select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 44%, var(--glass-pill-border));
+}
+.medora #date-picker select:focus-visible {
+  border-color: var(--ds-tint, var(--action));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-tint, var(--action)) 16%, transparent);
+  outline: none;
+}
+.medora .ds-select option,
+.medora #date-picker select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+.medora[data-theme="dark"] .ds-select,
+.medora[data-theme="dark"] #date-picker select {
+  border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 28%, var(--glass-pill-border));
+  background-color: color-mix(in srgb, var(--panel) 82%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 4px rgba(0, 0, 0, .32);
+}
+.medora[data-theme="dark"] .ds-select:hover:not(:disabled),
+.medora[data-theme="dark"] #date-picker select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 50%, var(--glass-pill-border));
+  background-color: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+.medora[data-theme="dark"] .ds-select:focus-visible,
+.medora[data-theme="dark"] #date-picker select:focus-visible {
+  border-color: var(--ds-tint, var(--action));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-tint, var(--action)) 24%, transparent);
+}
+.medora[data-theme="dark"] #date-picker select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239bb8ff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  .medora:not([data-theme="light"]) .ds-select,
+  .medora:not([data-theme="light"]) #date-picker select {
+    border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 28%, var(--glass-pill-border));
+    background-color: color-mix(in srgb, var(--panel) 82%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 4px rgba(0, 0, 0, .32);
+  }
+  .medora:not([data-theme="light"]) .ds-select:hover:not(:disabled),
+  .medora:not([data-theme="light"]) #date-picker select:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--ds-tint, var(--action)) 50%, var(--glass-pill-border));
+    background-color: color-mix(in srgb, var(--panel) 90%, transparent);
+  }
+  .medora:not([data-theme="light"]) .ds-select:focus-visible,
+  .medora:not([data-theme="light"]) #date-picker select:focus-visible {
+    border-color: var(--ds-tint, var(--action));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-tint, var(--action)) 24%, transparent);
+  }
+  .medora:not([data-theme="light"]) #date-picker select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239bb8ff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+}

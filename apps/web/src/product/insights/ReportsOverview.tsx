@@ -376,70 +376,171 @@ export function ReportsOverview({
     );
   }
 
+  const activeTiles = tiles.filter((tile) => !tile.empty);
+
+  const summaryHighlights: { id: string; label: string; value: string }[] = [];
+  if (has("doses") && doseTotal > 0) {
+    summaryHighlights.push({
+      id: "doses",
+      label: t("ui.report-track-medicine"),
+      value: t(
+        "ui.value-of-value",
+        formatNumber(doses.taken),
+        formatNumber(doseTotal),
+      ),
+    });
+  }
+  if (has("water") && water.daysLogged > 0) {
+    summaryHighlights.push({
+      id: "water",
+      label: t("ui.report-track-water"),
+      value: t("ui.value-ml", formatNumber(waterAverage)),
+    });
+  }
+  if (has("sleep") && sleep !== null && sleep.average !== null && sleep.nights > 0) {
+    summaryHighlights.push({
+      id: "sleep",
+      label: t("ui.report-track-sleep"),
+      value: sleepDuration(sleep.average),
+    });
+  }
+  if (has("visits") && visitTotal > 0) {
+    summaryHighlights.push({
+      id: "visits",
+      label: t("ui.visits"),
+      value: formatNumber(visits.attended),
+    });
+  }
+  if (has("routines") && routineTotal > 0) {
+    summaryHighlights.push({
+      id: "routines",
+      label: t("ui.report-track-routine"),
+      value: t(
+        "ui.value-of-value",
+        formatNumber(routines.completed),
+        formatNumber(routineTotal),
+      ),
+    });
+  }
+  if (!view && has("health") && health !== null && health.count > 0) {
+    summaryHighlights.push({
+      id: "health",
+      label: health.label ?? t("ui.report-track-health"),
+      value: health.value ?? formatNumber(health.count),
+    });
+  }
+  if (has("cycle") && cycle !== null && cycle.days > 0) {
+    summaryHighlights.push({
+      id: "cycle",
+      label: t("ui.report-track-cycle"),
+      value: formatNumber(cycle.days),
+    });
+  }
+
+  const canQuickLog =
+    !view ||
+    view.canAdd("medicine") ||
+    view.canAdd("visit") ||
+    view.canAdd("routine") ||
+    view.canRecord("water", view.today) ||
+    view.canRecord("cycle", view.today);
+
   return (
     <section
       id="reports-overview"
       className="reports-overview"
       aria-label={t("ui.report-overview")}
     >
-      {adherence !== null && (
-        <div className="reports-adherence-bar">
-          <div className="reports-adherence-row">
-            <span>{t("ui.report-adherence")}</span>
-            <strong>{formatWholeRatio(adherence)}</strong>
-          </div>
-          <progress
-            className="report-progress reports-adherence-progress"
-            max={1}
-            value={adherence}
-            aria-label={t("ui.report-adherence")}
-          />
-        </div>
-      )}
-
-      {tiles.length > 0 && (
-        <div className="reports-overview-grid">
-          {tiles.map((tile) => (
+      {activeTiles.length === 0 ? (
+        <div className="reports-empty-state">
+          <PlanArtwork id="control-calendar" className="reports-empty-art" />
+          <h3>{t("ui.reports-empty-title")}</h3>
+          <p>{t("ui.reports-empty-body")}</p>
+          {canQuickLog && (
             <button
-              key={tile.id}
               type="button"
-              className={tile.className}
-              data-destination={tile.destination}
-              data-module={tile.id}
-              data-tone={tile.tone}
-              data-empty={tile.empty ? "true" : undefined}
+              className="primary-action reports-empty-cta"
+              onClick={() => {
+                document.getElementById("open-quick")?.click();
+              }}
             >
-              <div className="report-overview-tile-head">
-                <TileArt art={tile.art} imageSrc={tile.imageSrc} />
-                <span className="report-overview-tile-title">{tile.title}</span>
-              </div>
-              <div className="report-overview-tile-body">
-                {tile.value ? (
-                  <strong className="report-overview-tile-value">
-                    {tile.value}
-                    {tile.unit ? (
-                      <span className="report-overview-tile-unit">
-                        {" "}
-                        {tile.unit}
-                      </span>
-                    ) : null}
-                  </strong>
-                ) : null}
-                <span className="report-overview-tile-subtitle">
-                  {tile.subtitle}
-                </span>
-              </div>
-              {tile.progress !== undefined && (
-                <progress
-                  className="report-progress report-overview-tile-progress"
-                  max={1}
-                  value={tile.progress}
-                  aria-label={tile.progressLabel}
-                />
-              )}
+              {t("ui.reports-empty-cta")}
             </button>
-          ))}
+          )}
         </div>
+      ) : (
+        <>
+          {summaryHighlights.length > 0 && (
+            <div className="reports-summary-strip">
+              {summaryHighlights.slice(0, 3).map((item) => (
+                <span key={item.id} className="reports-summary-item">
+                  <span className="reports-summary-label">{item.label}</span>{" "}
+                  <strong>{item.value}</strong>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {adherence !== null && (
+            <div className="reports-adherence-bar">
+              <div className="reports-adherence-row">
+                <span>{t("ui.report-adherence")}</span>
+                <strong>{formatWholeRatio(adherence)}</strong>
+              </div>
+              <progress
+                className="report-progress reports-adherence-progress"
+                max={1}
+                value={adherence}
+                aria-label={t("ui.report-adherence")}
+              />
+            </div>
+          )}
+
+          {tiles.length > 0 && (
+            <div className="reports-overview-grid">
+              {tiles.map((tile) => (
+                <button
+                  key={tile.id}
+                  type="button"
+                  className={tile.className}
+                  data-destination={tile.destination}
+                  data-module={tile.id}
+                  data-tone={tile.tone}
+                  data-empty={tile.empty ? "true" : undefined}
+                >
+                  <div className="report-overview-tile-head">
+                    <TileArt art={tile.art} imageSrc={tile.imageSrc} />
+                    <span className="report-overview-tile-title">{tile.title}</span>
+                  </div>
+                  <div className="report-overview-tile-body">
+                    {tile.value ? (
+                      <strong className="report-overview-tile-value">
+                        {tile.value}
+                        {tile.unit ? (
+                          <span className="report-overview-tile-unit">
+                            {" "}
+                            {tile.unit}
+                          </span>
+                        ) : null}
+                      </strong>
+                    ) : null}
+                    <span className="report-overview-tile-subtitle">
+                      {tile.subtitle}
+                    </span>
+                  </div>
+                  {tile.progress !== undefined && (
+                    <progress
+                      className="report-progress report-overview-tile-progress"
+                      max={1}
+                      value={tile.progress}
+                      aria-label={tile.progressLabel}
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   );

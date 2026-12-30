@@ -302,6 +302,21 @@ export function installNavigation({
         if (screen === "health") render();
       });
     },
+    openEntry: (
+      kind: "weight" | "height" | "bp" | "glucose" | "temp" = "weight",
+    ) => {
+      if (healthInstance) {
+        healthInstance.openEntry(
+          kind,
+          undefined,
+          getState()?.personalProfile?.heightCm,
+        );
+        return;
+      }
+      void loadHealth().then((inst) => {
+        inst.openEntry(kind, undefined, getState()?.personalProfile?.heightCm);
+      });
+    },
   };
   const canUseCycle = () =>
     !getFamilyView() && Boolean(getState() && cycleIsEnabled(getState()));
@@ -421,6 +436,7 @@ export function installNavigation({
       today: today(),
       cycle: cycleEnabled,
       sleep: sleepEnabled,
+      health: healthEnabled,
       select: (kind, control) => entry?.(kind, control),
     });
     for (const label of document.querySelectorAll<HTMLElement>(
@@ -681,6 +697,7 @@ export function installNavigation({
     openCycle: cycle.open,
     openCycleDay: cycleDaily.open,
     openSleep: sleep.open,
+    openHealth: () => health.openEntry("weight"),
     dayVisits: appointments.dayVisits,
     renderScreen,
     openSettings: settings,

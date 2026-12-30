@@ -7,6 +7,7 @@ import {
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import type { PanelProps } from "../settings/Preferences";
 import type { BloodGroup, HealthCardMetric } from "../health/model";
+import { SelectField } from "../shared/SelectField";
 
 export function HealthPreferences({ state, save, reportError }: PanelProps) {
   const profile = state.healthProfile ?? {};
@@ -69,7 +70,7 @@ export function HealthPreferences({ state, save, reportError }: PanelProps) {
       <p className="quiet">{t("ui.health-optional-hint")}</p>
       <label>
         {t("ui.health-card-metric")}
-        <select
+        <SelectField
           id="health-setting-card-metric"
           name="cardMetric"
           defaultValue={profile.cardMetric ?? "weight"}
@@ -85,7 +86,7 @@ export function HealthPreferences({ state, save, reportError }: PanelProps) {
               )}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <div className="family-field-pair">
         <label>
@@ -104,7 +105,7 @@ export function HealthPreferences({ state, save, reportError }: PanelProps) {
         </label>
         <label>
           {t("ui.health-blood-group")}
-          <select
+          <SelectField
             id="health-setting-blood-group"
             name="bloodGroup"
             defaultValue={profile.bloodGroup ?? ""}
@@ -117,7 +118,7 @@ export function HealthPreferences({ state, save, reportError }: PanelProps) {
                   {group}
                 </option>
               ))}
-          </select>
+          </SelectField>
         </label>
       </div>
       <label>

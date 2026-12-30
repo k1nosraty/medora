@@ -18,6 +18,7 @@ import { integer } from "../../../product-assets/public/medication/shared/ui/inp
 import { timeZoneCity } from "../../../product-assets/public/medication/shared/ui/time-zone-picker.js";
 import { TimeZoneChoices } from "./TimeZoneChoices";
 import type { PanelProps } from "./Preferences";
+import { SelectField } from "../shared/SelectField";
 
 function ClockField({
   id,
@@ -132,14 +133,14 @@ export function AppointmentPreferences({
       />
       <label>
         {t("ui.repeat-until-the-appointment")}
-        <select
+        <SelectField
           id="appointment-reminders-interval"
           name="interval"
           defaultValue={appointment.interval}
         >
           <option value={60}>{t("ui.every-hour")}</option>
           <option value={120}>{t("ui.every-two-hours")}</option>
-        </select>
+        </SelectField>
       </label>
       <p className="quiet">
         {t("ui.if-an-appointment-is-before-the-start-time-medora-sends-o")}
@@ -334,7 +335,7 @@ export function WaterPreferences({
           </div>
           <label>
             {t("ui.reminder-interval")}
-            <select
+            <SelectField
               id="water-reminders-interval"
               name="interval"
               defaultValue={saved.interval}
@@ -347,13 +348,13 @@ export function WaterPreferences({
                 ],
                 saved.interval,
               )}
-            </select>
+            </SelectField>
           </label>
           <details className="editor-options">
             <summary>{t("ui.more-options")}</summary>
             <label>
               {t("ui.repeat-once")}
-              <select
+              <SelectField
                 id="water-reminders-repeat"
                 ref={repeatField}
                 name="repeat"
@@ -368,7 +369,7 @@ export function WaterPreferences({
                   ],
                   saved.repeat,
                 )}
-              </select>
+              </SelectField>
             </label>
           </details>
         </div>

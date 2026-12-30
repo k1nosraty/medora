@@ -27,6 +27,7 @@ import {
   WaterPreferences,
 } from "./ReminderPreferences";
 import { HealthPreferences } from "../health/HealthPreferences";
+import { SelectField } from "../shared/SelectField";
 
 export interface PersonalProfile {
   firstName?: string;
@@ -176,29 +177,29 @@ function Display({ state, save }: PanelProps) {
       </fieldset>
       <label>
         {t("ui.calendar")}
-        <select
+        <SelectField
           id="calendar-setting"
           name="calendar"
           defaultValue={state.calendar ?? defaultCalendar}
         >
           <option value="persian">{t("ui.solar-hijri")}</option>
           <option value="gregory">{t("ui.gregorian")}</option>
-        </select>
+        </SelectField>
       </label>
       <label>
         {t("ui.app-language")}
-        <select id="app-language" name="language" defaultValue={language}>
+        <SelectField id="app-language" name="language" defaultValue={language}>
           <option value="fa" lang="fa">
             فارسی
           </option>
           <option value="en" lang="en">
             English
           </option>
-        </select>
+        </SelectField>
       </label>
       <label>
         {t("ui.active-group-bar-placement")}
-        <select
+        <SelectField
           id="settings-family-placement"
           name="familyPlacement"
           defaultValue={familyPlacementOf(state.familyPlacement)}
@@ -206,7 +207,7 @@ function Display({ state, save }: PanelProps) {
           <option value="top">{t("ui.top-of-today")}</option>
           <option value="bottom">{t("ui.bottom-of-today")}</option>
           <option value="hidden">{t("ui.hidden")}</option>
-        </select>
+        </SelectField>
       </label>
       <button type="submit" className="block-action">
         {t("ui.save-changes")}
@@ -341,7 +342,7 @@ function Profile({
       </div>
       <label>
         {t("ui.gender-optional")}
-        <select
+        <SelectField
           id="profile-gender"
           value={gender}
           onChange={(event) => {
@@ -354,7 +355,7 @@ function Profile({
           <option value="female">{t("ui.woman")}</option>
           <option value="male">{t("ui.man")}</option>
           <option value="undisclosed">{t("ui.prefer-not-to-say")}</option>
-        </select>
+        </SelectField>
       </label>
       <label className="feature-head editor-switch settings-switch profile-cycle-switch">
         {t("ui.menstrual-cycle")}
@@ -443,14 +444,14 @@ function SleepPreferences({
       </label>
       <label>
         {t("ui.today-card-size")}
-        <select
+        <SelectField
           id="sleep-card-size"
           name="size"
           defaultValue={state.sleepCardSize ?? "wide"}
         >
           <option value="wide">{t("ui.wide-card")}</option>
           <option value="compact">{t("ui.compact-card")}</option>
-        </select>
+        </SelectField>
       </label>
       <label>
         {t("ui.sleep-goal")}

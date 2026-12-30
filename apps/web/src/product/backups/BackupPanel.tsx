@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import { confirmAction } from "../ConfirmDialog";
+import { SelectField } from "../shared/SelectField";
 import { isoDay } from "@medora/domain/browser/care-index";
 import {
   isRestoreMode,
@@ -358,11 +359,11 @@ function RestoreForm({
       </label>
       <label>
         {t("ui.restore-target")}
-        <select id="backup-restore-mode" ref={modeField}>
+        <SelectField id="backup-restore-mode" ref={modeField}>
           <option value="device">{t("ui.restore-device-only")}</option>
           <option value="merge">{t("ui.restore-merge-cloud")}</option>
           <option value="replace">{t("ui.restore-replace-cloud")}</option>
-        </select>
+        </SelectField>
       </label>
       <p className="settings-restore-note">
         {t("ui.restore-intent-explanation")}

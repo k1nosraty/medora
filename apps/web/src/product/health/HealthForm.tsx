@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type FormEvent } from "react";
 import { PlanArtwork } from "../PlanCard";
 import { SegmentedControl } from "../shared/SegmentedControl";
+import { SelectField } from "../shared/SelectField";
 import {
   glucoseContexts,
   validHealthRecord,
@@ -242,13 +243,13 @@ export function HealthForm({
           </label>
           <label>
             {t("ui.health-glucose-context")}
-            <select name="context" defaultValue={record?.context ?? "fasting"}>
+            <SelectField name="context" defaultValue={record?.context ?? "fasting"}>
               {glucoseContexts.map((ctx) => (
                 <option key={ctx} value={ctx}>
                   {t(`ui.health-context-${ctx}`)}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
         </div>
       )}

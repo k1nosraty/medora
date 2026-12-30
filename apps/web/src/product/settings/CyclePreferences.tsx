@@ -11,6 +11,7 @@ import { today } from "../../../product-assets/public/medication/shared/ui/dates
 import { Icon } from "../PlanCard";
 import type { CareState } from "../productState";
 import type { PanelProps } from "./Preferences";
+import { SelectField } from "../shared/SelectField";
 
 export type Change = (state: CareState) => void;
 export type MutateSettings = (
@@ -129,14 +130,14 @@ export function CyclePreferences({
         </label>
         <label>
           {t("ui.today-card-size")}
-          <select
+          <SelectField
             id="cycle-card-size"
             name="card-size"
             defaultValue={state.cycleCardSize ?? "wide"}
           >
             <option value="wide">{t("ui.wide-card")}</option>
             <option value="compact">{t("ui.compact-card")}</option>
-          </select>
+          </SelectField>
         </label>
         <label className="editor-switch settings-switch">
           {t("ui.cycle-local-only")}

@@ -11,6 +11,7 @@ html[dir="ltr"] .medora #report-chart-next svg { transform: scaleX(1); }
 .medora .brand-mark { background: var(--action); color: var(--on-action); border-radius: .68rem; }
 .medora :is(.header-tools button, #screen-back, #settings-back, .settings-dialog .sheet-header > .icon-button):not([hidden]) {
   color: var(--action);
+  box-sizing: border-box;
   border-radius: 50%;
   border: 0;
   background: transparent;
@@ -59,6 +60,22 @@ html[dir="ltr"] .medora #report-chart-next svg { transform: scaleX(1); }
   font-size: .78rem;
 }
 .medora #app-update-status:empty { padding: 0; }
+.medora #offline-banner.offline-banner {
+  max-inline-size: fit-content;
+  margin: .25rem auto;
+  padding: .22rem .8rem;
+  border: 1px solid var(--status-warn-ink);
+  border-radius: var(--radius-pill);
+  background: var(--status-warn-bg);
+  background: color-mix(in srgb, var(--status-warn-bg) 88%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  color: var(--status-warn-ink);
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+}
 .medora #boot-status:not([hidden]) {
   max-inline-size: 26rem;
   margin: 2.5rem auto .85rem;

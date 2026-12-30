@@ -10,12 +10,15 @@ import {
   sleepIsEnabled,
   sleepMinutes,
 } from "@medora/domain/browser/sleep";
+import { healthIsEnabled } from "@medora/domain/browser/health";
 import { sleepDuration } from "../../../product-assets/public/medication/features/sleep/presentation.js";
 import { clockMinute } from "@medora/domain/browser/care-plan";
 import { renderMonthGrid } from "../MonthGrid";
 import { Icon, PlanArtwork, PlanDayCard, PlanOptions } from "../PlanCard";
 import { disposeCards, mountCard } from "../renderer";
 import { describeCycleDay } from "../cycle/cycleLabels";
+import { formatValue } from "../health/format";
+import type { HealthRecord } from "../health/model";
 import type { CalendarInput } from "./Insights";
 import type { CareState } from "../productState";
 
@@ -96,6 +99,15 @@ export function CalendarShell({
             </span>
             {t("ui.sleep")}
           </li>
+          <li id="calendar-health-key" hidden>
+            <span className="calendar-dots" aria-hidden="true">
+              <i
+                className="health calendar-dot-health"
+                style={{ background: "var(--category-health-bar)" }}
+              />
+            </span>
+            {t("ui.health")}
+          </li>
           <li id="calendar-cycle-key" hidden>
             <span className="calendar-cycle-dot" aria-hidden="true" />
             {t("ui.cycle")}
@@ -123,13 +135,13 @@ const cycleLabels = {
   spotting: "ui.cycle-spotting",
 };
 function tracker(
-  kind: "water" | "sleep" | "cycle",
+  kind: "water" | "sleep" | "cycle" | "health",
   label: string,
   title: string,
   details: string[],
   options: string,
-  history: () => void,
-  action?: { label: string; open(): void },
+  history: (() => void) | { destination: string },
+  action?: { label: string; open?: () => void; dataOpenHealth?: boolean },
 ) {
   const art =
     kind === "sleep" ? (
@@ -141,7 +153,7 @@ function tracker(
         alt=""
       />
     ) : (
-      <PlanArtwork id={kind} />
+      <PlanArtwork id={kind === "health" ? "health-main" : kind} />
     );
   return mountCard(
     {
@@ -165,12 +177,27 @@ function tracker(
       actions={
         <>
           <PlanOptions label={options}>
-            <button type="button" className="secondary" onClick={history}>
-              {t("ui.history")}
-            </button>
+            {typeof history === "function" ? (
+              <button type="button" className="secondary" onClick={history}>
+                {t("ui.history")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="secondary"
+                data-destination={history.destination}
+              >
+                {t("ui.history")}
+              </button>
+            )}
           </PlanOptions>
           {action && (
-            <button type="button" className="secondary" onClick={action.open}>
+            <button
+              type="button"
+              className="secondary"
+              data-open-health={action.dataOpenHealth ? "" : undefined}
+              onClick={action.open}
+            >
               {action.label}
             </button>
           )}
@@ -236,7 +263,18 @@ export function paintCalendar({
       if (day >= start && day <= end)
         sleepDays.set(day, [...(sleepDays.get(day) ?? []), row]);
     }
+  const healthEnabled = !view && healthIsEnabled(state);
+  const healthDays = new Map<number, HealthRecord[]>();
+  if (healthEnabled)
+    for (const row of Object.values(state.healthRecords ?? {})) {
+      if (row.day >= start && row.day <= end) {
+        const list = healthDays.get(row.day);
+        if (list) list.push(row);
+        else healthDays.set(row.day, [row]);
+      }
+    }
   get("calendar-sleep-key").hidden = !sleepEnabled;
+  get("calendar-health-key").hidden = !healthEnabled;
   get("calendar-cycle-key").hidden = !cycleEnabled;
   get("calendar-month").textContent = month(start);
   renderMonthGrid(get("calendar-days"), {
@@ -254,6 +292,7 @@ export function paintCalendar({
         [index.waterOn(date).length, "water", "ui.log-water"],
         [index.dosesOn(date).length, "medicine", "ui.medication-dose"],
         [sleepDays.has(date), "sleep", "ui.sleep"],
+        [healthDays.has(date), "health calendar-dot-health", "ui.health"],
         [index.visitsOn(date).length, "visit", "ui.medical-appointment"],
         [index.calendarRoutinesOn(date).length, "routine", "ui.routine"],
       ] as const;
@@ -274,6 +313,11 @@ export function paintCalendar({
       };
     },
   });
+  for (const dot of get("calendar-days").querySelectorAll<HTMLElement>(
+    ".calendar-dot-health",
+  )) {
+    dot.style.background = "var(--category-health-bar)";
+  }
   const trackers: HTMLElement[] = [];
   const canPersonal = !view && day <= today;
   const canWater = day <= today && (!view || view.canRecord("water", day));
@@ -339,6 +383,32 @@ export function paintCalendar({
         openCycleHistory,
         canPersonal
           ? { label: t("ui.cycle-day-log"), open: () => cycleOpenDay(day) }
+          : undefined,
+      ),
+    );
+  }
+  const healthEntries = (healthDays.get(day) ?? [])
+    .slice()
+    .sort((a, b) => a.time.localeCompare(b.time));
+  if (healthEnabled && healthEntries.length) {
+    const [first, ...rest] = healthEntries;
+    const formatEntry = (row: HealthRecord) =>
+      `${t(`ui.health-kind-${row.kind}`)}: ${formatValue(row)}`;
+    const details = rest.length
+      ? rest.map(formatEntry)
+      : first?.note
+        ? [first.note]
+        : [];
+    trackers.push(
+      tracker(
+        "health",
+        t("ui.health"),
+        formatEntry(first!),
+        details,
+        t("ui.health-history-title"),
+        { destination: "health" },
+        canPersonal
+          ? { label: t("ui.health-add-entry"), dataOpenHealth: true }
           : undefined,
       ),
     );

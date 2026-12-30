@@ -80,6 +80,21 @@ export function TodayWater({
   }, [host, future, visible, total, goal]);
 
   useEffect(() => {
+    if (future) return;
+    const onCardClick = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("button, a, input, select, summary")
+      ) {
+        return;
+      }
+      history();
+    };
+    host.addEventListener("click", onCardClick);
+    return () => host.removeEventListener("click", onCardClick);
+  }, [host, future, history]);
+
+  useEffect(() => {
     if (entry && !active) setEntry(null);
   }, [entry, active]);
   useEffect(() => {
@@ -198,22 +213,54 @@ export function TodayWater({
               void log(event.currentTarget);
             }}
           >
-            <bdi>{t("ui.250-2")}</bdi> <small>{t("ui.ml")}</small>
+            <bdi>{t("ui.250-2")}</bdi>
+            {t("ui.ml").length <= 3 && (
+              <>
+                {" "}
+                <small>{t("ui.ml")}</small>
+              </>
+            )}
           </button>
-          <button
-            id="open-water-history"
-            type="button"
-            className="secondary"
-            data-destination="water"
-            aria-label={t("ui.water-history")}
-            hidden={future}
-            onClick={(event) => {
-              event.stopPropagation();
-              history();
-            }}
-          >
-            {t("ui.history")}
-          </button>
+          {!family && !state.waterReminders?.enabled ? (
+            <button
+              type="button"
+              className="secondary water-reminder-action"
+              aria-label={`${t("ui.water-reminders")}: ${t("ui.reminders-off")}`}
+              hidden={future}
+              onClick={(event) => {
+                event.stopPropagation();
+                document
+                  .querySelector<HTMLButtonElement>(
+                    '.app-bar [data-destination="settings"]',
+                  )
+                  ?.click();
+                window.requestAnimationFrame(() => {
+                  document
+                    .querySelector<HTMLButtonElement>(
+                      '#settings-dialog [data-settings-panel="water-settings"]',
+                    )
+                    ?.click();
+                });
+              }}
+            >
+              {t("ui.water-reminder-off-chip")}
+            </button>
+          ) : (
+            <button
+              id="open-water-history"
+              type="button"
+              className="secondary"
+              data-destination="water"
+              aria-label={t("ui.water-history")}
+              hidden={future}
+              onClick={(event) => {
+                event.stopPropagation();
+                history();
+              }}
+            >
+              {t("ui.history")}
+            </button>
+          )}
         </div>
       </div>
       {createPortal(

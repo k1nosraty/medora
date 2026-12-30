@@ -3,6 +3,7 @@ import { artworkPath } from "../../../product-assets/public/medication/design/th
 import { quantityFromText } from "@medora/domain/browser/medication-rules";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import type { FamilyDoseRecord } from "./model";
+import { SelectField } from "../shared/SelectField";
 
 interface DelegatedDoseForm {
   title: string;
@@ -79,14 +80,14 @@ export function FamilyDoseForm({
       </p>
       <label>
         {t("ui.dose-outcome")}
-        <select
+        <SelectField
           name="status"
           value={taken ? "taken" : "skipped"}
           onChange={(event) => setTaken(event.target.value === "taken")}
         >
           <option value="taken">{t("ui.gave-the-medication")}</option>
           <option value="skipped">{t("ui.skipped")}</option>
-        </select>
+        </SelectField>
       </label>
       <label>
         {t("ui.actual-dose-taken")}
