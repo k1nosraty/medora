@@ -25,16 +25,16 @@ export function glassObject(id, family, { color, accent, className, finish } = {
   artwork.dataset.art = id;
   if (color && isActivityItem(id)) artwork.dataset.artColor = color;
   if (finish) artwork.dataset.artFinish = finish;
-  artwork.src = artworkPath(id, finish ?? document.body.dataset.finish, color);
+  artwork.alt = "";
+  artwork.decoding = "async";
+  artwork.loading = "lazy";
+  artwork.className = className ? "glass-object " + className : "glass-object";
   const fallback = { medicine: "bottle", visit: "visit", routine: "routine" }[family];
   if (fallback && fallback !== id) artwork.addEventListener("error", () => {
     const fallbackUrl = new URL(artworkPath(fallback, artwork.dataset.artFinish ?? document.body.dataset.finish), location.origin).href;
     if (artwork.src !== fallbackUrl) artwork.src = fallbackUrl;
   });
-  artwork.alt = "";
-  artwork.decoding = "async";
-  artwork.loading = "lazy";
-  artwork.className = className ? "glass-object " + className : "glass-object";
+  artwork.src = artworkPath(id, finish ?? document.body.dataset.finish, color);
 
   const filter = artworkFilter(id, family, color, accent);
   if (filter) artwork.style.filter = filter;
@@ -59,6 +59,7 @@ export function controlGlass(id, accent) {
 
 export function refreshArtwork(finish) {
   for (const art of document.querySelectorAll("img[data-art]:not([data-art-finish])")) {
-    art.src = artworkPath(art.dataset.art, finish, art.dataset.artColor);
+    const next = artworkPath(art.dataset.art, finish, art.dataset.artColor);
+    if (art.getAttribute("src") !== next) art.src = next;
   }
 }

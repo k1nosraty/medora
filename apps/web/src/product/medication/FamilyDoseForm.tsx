@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { artworkPath } from "../../../product-assets/public/medication/design/three-dimensional.js";
 import { quantityFromText } from "@medora/domain/browser/medication-rules";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
-import { clearFeature, paintFeature } from "../renderer";
 import type { FamilyDoseRecord } from "./model";
 
 interface DelegatedDoseForm {
@@ -15,14 +14,6 @@ interface DelegatedDoseForm {
     status: "taken" | "skipped",
     actual: number | null | undefined,
   ): Promise<void>;
-}
-
-export function renderFamilyDoseForm(
-  host: HTMLElement,
-  options: DelegatedDoseForm,
-) {
-  paintFeature(host, <FamilyDoseForm {...options} />);
-  return () => clearFeature(host);
 }
 
 export function FamilyDoseForm({

@@ -319,6 +319,7 @@ function SettingsHome({
           { className: "visit-row" },
         )}
         {row("cycle-settings", t("ui.cycle-share-summary"), {
+          className: "cycle-row",
           linkId: "settings-open-cycle",
           hide: !cycleEnabled,
         })}
@@ -356,7 +357,12 @@ function SettingsHome({
           </svg>
         </button>
         {row("backup-settings", t("ui.create-or-restore-an-encrypted-backup"))}
-        <button id="open-support" type="button" className="settings-row">
+        <button
+          id="open-support"
+          type="button"
+          className="settings-row"
+          hidden={document.getElementById("settings-dialog")?.hasAttribute("data-support-hidden")}
+        >
           <span className="settings-icon">
             <svg aria-hidden="true"><use href="#i-pen" /></svg>
           </span>
@@ -594,7 +600,9 @@ function SettingsDialog({
               "settings-panel" +
               (id === "water-settings"
                 ? " water-panel"
-                : id === "cycle-settings" || id === "sleep-settings"
+                : id === "cycle-settings" ||
+                    id === "sleep-settings" ||
+                    id === "health-settings"
                   ? " health-settings"
                   : "")
             }
@@ -627,14 +635,30 @@ function SettingsDialog({
 
 export function installSettingsDialog(options: Options) {
   const dialog = document.querySelector<HTMLDialogElement>("#settings-dialog")!;
-  const control = { current: null as SettingsHandle | null };
+  let pending: Panel | undefined;
+  let handle: SettingsHandle | null = null;
+  const control: { current: SettingsHandle | null } = {
+    get current() {
+      return handle;
+    },
+    set current(value) {
+      handle = value;
+      if (value && pending !== undefined) {
+        const destination = pending;
+        pending = undefined;
+        value.open(destination);
+      }
+    },
+  };
   const fit = fitDialogToViewport(dialog);
   paintFeature(
     dialog,
     <SettingsDialog {...options} control={control} dialog={dialog} fit={fit} />,
   );
-  return (notifications = false, section?: Section) =>
-    control.current?.open(
-      section ?? (notifications ? "notification-settings" : ""),
-    );
+  return (notifications = false, section?: Section) => {
+    const destination: Panel =
+      section ?? (notifications ? "notification-settings" : "");
+    if (handle) handle.open(destination);
+    else pending = destination;
+  };
 }

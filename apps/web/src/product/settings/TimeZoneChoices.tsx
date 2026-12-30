@@ -4,6 +4,7 @@ import {
   timeZoneChoices,
   zoneSearchKey,
 } from "../../../product-assets/public/medication/shared/ui/time-zone-picker.js";
+import { SearchField } from "../shared/SearchField";
 
 interface Props {
   id: string;
@@ -31,25 +32,16 @@ export function TimeZoneChoices({
 
   return (
     <>
-      <label className="cabinet-search">
-        <svg aria-hidden="true">
-          <use href="#i-search" />
-        </svg>
-        <input
-          id={id + "-search"}
-          type="search"
-          dir="auto"
-          autoComplete="off"
-          placeholder={label}
-          aria-label={label}
-          aria-controls={optionsId}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            if (options.current) options.current.scrollTop = 0;
-          }}
-        />
-      </label>
+      <SearchField
+        inputId={id + "-search"}
+        value={query}
+        placeholder={label}
+        ariaLabel={label}
+        onChange={(next) => {
+          setQuery(next);
+          if (options.current) options.current.scrollTop = 0;
+        }}
+      />
       <div id={optionsId} ref={options} className="time-zone-options">
         {choices.map((choice) => (
           <label

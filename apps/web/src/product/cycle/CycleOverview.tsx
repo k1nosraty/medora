@@ -5,14 +5,15 @@ import { HistoryList, HistoryRow, type HistoryBadge } from "../shared/HistoryRow
 import { MoreMenu } from "../shared/MoreMenu";
 import { SegmentedControl } from "../shared/SegmentedControl";
 import { PeriodBar } from "../shared/PeriodBar";
+import { weekStart } from "../shared/dateRange";
 import { clearFeature, paintFeature } from "../renderer";
 import { describeCycleDay, type CycleDayLabel } from "./cycleLabels";
 import { cycleEstimate, cyclePatterns } from "@medora/domain/browser/cycle";
 import {
+  language,
   localDigits,
   locale,
   t,
-  weekIndex,
 } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 
 interface Entry {
@@ -51,7 +52,6 @@ function $<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id)! as T;
 }
 
-const weekStart = (day: number) => day - weekIndex(day);
 const dayCount = (value: number) =>
   value === 1
     ? t("ui.cycle-one-day")
@@ -121,13 +121,18 @@ function CycleOverview({
   const hasAnyHistory = Boolean(latest) || dailyDays.length > 0;
   const first = weekStart(
     Math.min(entries.at(-1)?.day ?? now, dailyDays.at(-1) ?? now),
+    language,
   );
   const forecast = cycleEstimate(records);
   const current = forecast && forecast.last >= now ? forecast : null;
   const last = weekStart(
     Math.max(now, latest?.day ?? now, forecast?.last ?? now),
+    language,
   );
-  const week = Math.max(first, Math.min(last, selection ?? weekStart(now)));
+  const week = Math.max(
+    first,
+    Math.min(last, selection ?? weekStart(now, language)),
+  );
   const series: Record<Metric, Point[]> = {
     interval: entries
       .slice(0, -1)
@@ -387,7 +392,9 @@ function CycleOverview({
               className="text-button"
               type="button"
               hidden={view?.canView("insights") === false}
-              onClick={() => openCalendar(weekStart(now) === week ? now : week)}
+              onClick={() =>
+                openCalendar(weekStart(now, language) === week ? now : week)
+              }
             >
               {t("ui.cycle-full-calendar")}
             </button>

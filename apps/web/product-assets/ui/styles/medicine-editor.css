@@ -1,4 +1,25 @@
-.medora #editor .wizard-steps { background: var(--stage); border-radius: .95rem; padding: .2rem; }
-.medora #editor .wizard-steps li { border: 0; }
-.medora #editor .wizard-steps li[aria-current="step"] { background: var(--panel); color: var(--action); box-shadow: 0 .12rem .35rem var(--glass-shadow); }
-.medora #editor .wizard-steps li[data-complete="true"] { background: transparent; color: var(--ok); }
+.medora #editor .wizard-steps {
+  padding: var(--seg-padding, .24rem);
+  gap: var(--seg-gap, .2rem);
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
+}
+.medora #editor .wizard-steps li {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition: background 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out, color 140ms ease-out;
+}
+.medora #editor .wizard-steps li[aria-current="step"] {
+  border-color: var(--glass-lens-border);
+  background: var(--glass-lens-bg);
+  color: var(--ds-ink, var(--action));
+  box-shadow: var(--glass-lens-shadow);
+}
+.medora #editor .wizard-steps li[data-complete="true"] {
+  background: transparent;
+  color: var(--ok);
+}

@@ -32,15 +32,6 @@
   box-shadow: var(--surface-shadow);
 }
 .medora .shared-panel .sheet-header .icon-button { flex: 0 0 auto; }
-.medora .panel-action-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: end;
-  gap: .4rem;
-  margin-block-start: .55rem;
-}
-.medora .panel-action-bar button { min-block-size: 2.75rem; }
 
 .medora :is(.compact-day .day-toolbar, .date-caption) {
   display: flex;
@@ -140,19 +131,6 @@ html[dir="ltr"] .medora [data-date-arrow="next"] svg { transform: rotate(-90deg)
   box-shadow: var(--glass-lens-shadow);
 }
 
-.medora #reports-panel .report-card:has(> .report-card-open) { padding-block-end: 3.25rem; }
-.medora .report-open-label, .medora .report-water-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .3rem;
-  color: var(--report-color);
-  font-size: .76rem;
-  font-weight: 720;
-}
-.medora .report-open-label { position: absolute; inset-inline-end: .85rem; inset-block-end: .65rem; }
-.medora :is(.report-open-label, .report-water-link) svg { inline-size: .95rem; block-size: .95rem; }
-html[dir="rtl"] .medora :is(.report-open-label, .report-water-link) svg { scale: -1 1; }
-.medora .report-water-link { justify-self: end; min-block-size: 2.75rem; }
 .medora .water-history-card > #water-custom-action {
   background: var(--surface-fill);
   color: var(--water-ink);

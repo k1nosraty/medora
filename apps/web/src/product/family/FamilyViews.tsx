@@ -22,6 +22,7 @@ import {
 import { searchKey } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import { sectionLabels } from "../../../product-assets/public/medication/features/family/labels.js";
 import { Icon, PlanArtwork } from "../PlanCard";
+import { SearchField } from "../shared/SearchField";
 import type { FamilyView } from "../productState";
 import type { PersonalProfile } from "../settings/Preferences";
 
@@ -281,25 +282,27 @@ export function GroupForm({
           required
         />
       </label>
-      <fieldset className="family-icon-options">
+      <fieldset
+        className="family-icon-options"
+        onKeyDown={(event) => {
+          if (
+            !(event.target instanceof HTMLInputElement) ||
+            event.target.type !== "search" ||
+            event.key !== "Enter" ||
+            event.nativeEvent.isComposing
+          )
+            return;
+          event.preventDefault();
+          if (matches.length === 1) setIcon(matches[0]![0]);
+        }}
+      >
         <legend>{t("ui.group-icon")}</legend>
-        <label className="choice-search cabinet-search">
-          <Icon name="search" />
-          <input
-            type="search"
-            autoComplete="off"
-            placeholder={t("ui.search-group-icons")}
-            aria-label={t("ui.search-group-icons")}
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing)
-                return;
-              event.preventDefault();
-              if (matches.length === 1) setIcon(matches[0]![0]);
-            }}
-          />
-        </label>
+        <SearchField
+          value={search}
+          placeholder={t("ui.search-group-icons")}
+          ariaLabel={t("ui.search-group-icons")}
+          onChange={setSearch}
+        />
         <div className="family-icon-grid" hidden={!matches.length}>
           {Object.entries(groupIcons).map(([id, label]) => (
             <label

@@ -1,5 +1,4 @@
 import { monitorUpdates, refreshApp } from "./updates";
-import "./layout.css";
 
 const status = document.getElementById("boot-status")!;
 const retry = document.querySelector<HTMLButtonElement>("#boot-retry")!;

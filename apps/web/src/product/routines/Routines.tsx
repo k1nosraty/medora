@@ -15,6 +15,7 @@ import {
   type createCareIndex,
 } from "@medora/domain/browser/care-index";
 import { routineComplete } from "@medora/domain/browser/routine-plan";
+import { searchKey } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import { fitDialogToViewport } from "../../../product-assets/public/medication/shared/ui/dom.js";
 import type { CareState, FamilyView } from "../productState";
 import type { installDeletion } from "../DeleteConfirmation";
@@ -67,12 +68,6 @@ interface Dependencies {
 
 const field = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById("routine-" + id)! as T;
-const normalizeSearch = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/ي/g, "ی")
-    .replace(/ك/g, "ک")
-    .replace(/[\s‌-]+/g, "");
 const failure = () => document.getElementById("status")?.textContent ?? "";
 
 interface RoutineCabinetProps {
@@ -98,9 +93,9 @@ function RoutineCabinet({
 }: RoutineCabinetProps) {
   const [search, setSearch] = useState("");
   const list = useRef<HTMLDivElement>(null);
-  const query = normalizeSearch(search);
+  const query = searchKey(search);
   const matches = (plan: RoutinePlan) =>
-    normalizeSearch(plan.name + " " + labelFor(plan.category)).includes(query);
+    searchKey(plan.name + " " + labelFor(plan.category)).includes(query);
   const sorted = [...plans].sort((a, b) => Number(a.paused) - Number(b.paused));
 
   return (

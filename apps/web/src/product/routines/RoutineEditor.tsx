@@ -8,6 +8,7 @@ import { routineCategories } from "../../../product-assets/public/medication/fea
 import { searchKey } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import { Icon, PlanArtwork } from "../PlanCard";
 import { clearFeature, paintFeature } from "../renderer";
+import { SearchField } from "../shared/SearchField";
 import {
   categoryOf,
   colorOf,
@@ -89,25 +90,24 @@ function RoutineCategories({
         </button>
       </div>
       <div className="sheet-body">
-        <label className="choice-search cabinet-search">
-          <Icon name="search" />
-          <input
-            id="routine-category-search"
-            type="search"
-            aria-label={search}
-            placeholder={search}
-            autoComplete="off"
+        <div
+          className="choice-search-wrap"
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing)
+              return;
+            event.preventDefault();
+            const choice = matches[0];
+            if (matches.length === 1 && choice) select(choice.id);
+          }}
+        >
+          <SearchField
+            inputId="routine-category-search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing)
-                return;
-              event.preventDefault();
-              const choice = matches[0];
-              if (matches.length === 1 && choice) select(choice.id);
-            }}
+            placeholder={search}
+            ariaLabel={search}
+            onChange={setQuery}
           />
-        </label>
+        </div>
         <div id="routine-categories">
           {groups.map((group) => (
             <section
@@ -563,7 +563,7 @@ export function RoutineEditor({
           <button
             id="routine-delete"
             type="button"
-            className="secondary danger"
+            className="secondary danger-link"
             disabled={pending}
             onClick={() => plan && remove(plan)}
           >

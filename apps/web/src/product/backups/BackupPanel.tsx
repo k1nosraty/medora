@@ -6,7 +6,6 @@ import {
   isRestoreMode,
   type RestoreTarget,
 } from "@medora/domain/browser/restore-intent";
-import { clearFeature, paintFeature } from "../renderer";
 import {
   clearDevice,
   exportBackup,
@@ -17,10 +16,6 @@ import {
 
 type Status = { message: string; state: "busy" | "success" | "error" };
 type Feedback = (message: string, state: Status["state"]) => void;
-export function mountBackups(host: HTMLElement, operations: BackupOperations) {
-  paintFeature(host, <BackupPanel {...operations} />);
-  return () => clearFeature(host);
-}
 
 export function BackupPanel(operations: BackupOperations) {
   const [notice, setNotice] = useState<Status>();
@@ -37,7 +32,7 @@ export function BackupPanel(operations: BackupOperations) {
       </p>
       <button
         id="clear-device-records"
-        className="text-button"
+        className="text-button danger-link"
         type="button"
         onClick={async () => {
           if (await clearDevice(operations))

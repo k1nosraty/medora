@@ -3,9 +3,11 @@ import { locale, t } from "../../shared/i18n/locale.js";
 const number = new Intl.NumberFormat(locale).format;
 export const sleepImage = () => {
   const image = new Image(256, 256);
-  image.src = "/medication/assets/illustrations/sleep.webp";
   image.alt = "";
+  image.decoding = "async";
+  image.loading = "lazy";
   image.className = "glass-object";
+  image.src = "/medication/assets/illustrations/sleep.webp";
   return image;
 };
 

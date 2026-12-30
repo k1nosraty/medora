@@ -8,9 +8,9 @@ import {
   listSeparator,
   t,
 } from "../../product-assets/public/medication/shared/i18n/locale.js";
-import { installInsights } from "./insights/Insights";
+import type { installInsights } from "./insights/Insights";
 import { applyDisplay } from "../../product-assets/public/medication/styles/display.js";
-import { installSettingsDialog } from "./settings/SettingsDialog";
+import type { installSettingsDialog } from "./settings/SettingsDialog";
 import type { BackupOperations } from "./backups/backupOperations";
 import { installAppointments } from "./appointments/Appointments";
 import { installWater } from "./water/waterController";
@@ -21,11 +21,11 @@ import { familyPlacementOf } from "@medora/domain/browser/family";
 import { sleepIsEnabled } from "@medora/domain/browser/sleep";
 import { healthIsEnabled } from "@medora/domain/browser/health";
 import { installSleep } from "./sleep/sleepController";
-import { installHealth } from "./health/healthController";
+import type { installHealth } from "./health/healthController";
+import { healthSummaryText } from "./health/summary";
 import { renderCycleToday, renderCycleDaily } from "./cycle/CycleDaily";
 import { installCycle } from "./cycle/PeriodEditor";
 import { installCycleDayEditor } from "./cycle/DayEditor";
-import { installCycleTools } from "./cycle/CycleTools";
 import { refreshArtwork } from "../../product-assets/public/medication/design/three-dimensional.js";
 
 import type { createCareIndex } from "@medora/domain/browser/care-index";
@@ -118,12 +118,30 @@ export function installNavigation({
       if (destination === "appointments") setVisitFilter("day");
     },
   });
-  const settings = installSettingsDialog({
-    backup,
-    getState: getPersonalState,
-    mutate,
-    refreshFields,
-  });
+  let settingsLoader: Promise<ReturnType<typeof installSettingsDialog>> | undefined;
+  let settingsOpen: ReturnType<typeof installSettingsDialog> | undefined;
+  type SettingsSection = Parameters<ReturnType<typeof installSettingsDialog>>[1];
+  const settings = (focusNotifications = false, section?: SettingsSection) => {
+    if (settingsOpen) {
+      settingsOpen(focusNotifications, section);
+      return;
+    }
+    settingsLoader ??= import("./settings/SettingsDialog")
+      .then(({ installSettingsDialog }) => {
+        settingsOpen = installSettingsDialog({
+          backup,
+          getState: getPersonalState,
+          mutate,
+          refreshFields,
+        });
+        return settingsOpen;
+      })
+      .catch((error: unknown) => {
+        settingsLoader = undefined;
+        throw error;
+      });
+    void settingsLoader.then((open) => open(focusNotifications, section));
+  };
   const water = installWater({
     selectedDay,
     today,
@@ -156,26 +174,74 @@ export function installNavigation({
     formatDayNumber: (day: number) => dates.dayNumber(day),
     formatShortMonth: (day: number) => dates.shortMonth(day),
   });
-  const insights = installInsights({
-    root: document.querySelector<HTMLElement>('[data-screen="insights"]')!,
-    today,
-    getFamilyView,
-    getDates: () => dates,
-    refreshFields,
-    render,
-    renderDose,
-    renderRoutine,
-    visitCard: appointments.visitCard,
-    openWaterHistory: () => show("water"),
-    openWater: () => entry?.("water"),
-    openSleep: (day: number) => sleep.open(undefined, undefined, day),
-    openSleepHistory: (day: number) => {
-      show("sleep");
-      sleep.focusDay(day);
+  let insightsInstance: ReturnType<typeof installInsights> | undefined;
+  let insightsLoader: Promise<ReturnType<typeof installInsights>> | undefined;
+  function loadInsights() {
+    if (insightsInstance) return Promise.resolve(insightsInstance);
+    insightsLoader ??= import("./insights/Insights")
+      .then(({ installInsights }) => {
+        insightsInstance = installInsights({
+          root: document.querySelector<HTMLElement>('[data-screen="insights"]')!,
+          today,
+          getFamilyView,
+          getDates: () => dates,
+          refreshFields,
+          render,
+          renderDose,
+          renderRoutine,
+          visitCard: appointments.visitCard,
+          openWaterHistory: () => show("water"),
+          openWater: () => entry?.("water"),
+          openSleep: (day: number) => sleep.open(undefined, undefined, day),
+          openSleepHistory: (day: number) => {
+            show("sleep");
+            sleep.focusDay(day);
+          },
+          cycleOpenDay: (day: number) => cycleDaily.open(day),
+          openCycleHistory: showCycleHistory,
+        });
+        $("reports-panel")?.addEventListener("click", (event) => {
+          if (
+            !(event.target instanceof Element) ||
+            !event.target.closest("#report-sleep-card .report-card-open")
+          )
+            return;
+          queueMicrotask(() => {
+            if (screen === "sleep") sleep.focusDay(undefined);
+          });
+        });
+        return insightsInstance;
+      })
+      .catch((error: unknown) => {
+        insightsLoader = undefined;
+        throw error;
+      });
+    return insightsLoader;
+  }
+  const insights = {
+    actionDay: () => (insightsInstance ? insightsInstance.actionDay() : selectedDay()),
+    stop: () => insightsInstance?.stop(),
+    reset: () => insightsInstance?.reset(),
+    openCalendar: (day: number) => {
+      if (insightsInstance) {
+        insightsInstance.openCalendar(day);
+        return;
+      }
+      void loadInsights().then((inst) => {
+        inst.openCalendar(day);
+        if (screen === "insights") render();
+      });
     },
-    cycleOpenDay: (day: number) => cycleDaily.open(day),
-    openCycleHistory: showCycleHistory,
-  });
+    paint: (state: CareState, index: Index) => {
+      if (insightsInstance) {
+        insightsInstance.paint(state, index);
+        return;
+      }
+      void loadInsights().then(() => {
+        if (screen === "insights") render();
+      });
+    },
+  };
   const cycle = installCycle({
     getState,
     getFamilyView,
@@ -202,22 +268,41 @@ export function installNavigation({
     refreshFields,
     render,
   });
-  const health = installHealth({
-    today,
-    getDates: () => dates,
-    mutate,
-    requestDeletion,
-    formatDay,
-    refreshFields,
-    openHealthSettings: () => {
-      settings(false);
-      queueMicrotask(() => {
-        document
-          .querySelector<HTMLButtonElement>('[data-settings-panel="health-settings"]')
-          ?.click();
+  let healthInstance: ReturnType<typeof installHealth> | undefined;
+  let healthLoader: Promise<ReturnType<typeof installHealth>> | undefined;
+  function loadHealth() {
+    if (healthInstance) return Promise.resolve(healthInstance);
+    healthLoader ??= import("./health/healthController")
+      .then(({ installHealth }) => {
+        healthInstance = installHealth({
+          today,
+          getDates: () => dates,
+          mutate,
+          requestDeletion,
+          formatDay,
+          refreshFields,
+          openHealthSettings: () => settings(false, "health-settings"),
+        });
+        return healthInstance;
+      })
+      .catch((error: unknown) => {
+        healthLoader = undefined;
+        throw error;
+      });
+    return healthLoader;
+  }
+  const health = {
+    summaryText: healthSummaryText,
+    renderPanel: (state: CareState) => {
+      if (healthInstance) {
+        healthInstance.renderPanel(state);
+        return;
+      }
+      void loadHealth().then(() => {
+        if (screen === "health") render();
       });
     },
-  });
+  };
   const canUseCycle = () =>
     !getFamilyView() && Boolean(getState() && cycleIsEnabled(getState()));
   let cycleToolsInstalled = false;
@@ -234,16 +319,6 @@ export function installNavigation({
     open: (day = actionDay()) => openCycleEditor(day),
     close: () => $<HTMLDialogElement>("cycle-day-dialog").close(),
   };
-  $("reports-panel").addEventListener("click", (event) => {
-    if (
-      !(event.target instanceof Element) ||
-      !event.target.closest("#report-sleep-card .report-card-open")
-    )
-      return;
-    queueMicrotask(() => {
-      if (screen === "sleep") sleep.focusDay(undefined);
-    });
-  });
   let entry: Entry | undefined;
   const { show } = installRoutes({
     root: $("app"),
@@ -437,14 +512,21 @@ export function installNavigation({
       health.renderPanel(state);
     } else if (screen === "cycle") {
       if (canUseCycle() && !cycleToolsInstalled) {
-        installCycleTools($("cycle-tools-react"), $("cycle-print-view"), {
-          getState,
-          canUse: canUseCycle,
-          today,
-          refreshFields,
-          mutate,
-        });
         cycleToolsInstalled = true;
+        void import("./cycle/CycleTools")
+          .then(({ installCycleTools }) => {
+            if (!cycleToolsInstalled || !canUseCycle()) return;
+            installCycleTools($("cycle-tools-react"), $("cycle-print-view"), {
+              getState,
+              canUse: canUseCycle,
+              today,
+              refreshFields,
+              mutate,
+            });
+          })
+          .catch(() => {
+            cycleToolsInstalled = false;
+          });
       }
       renderCycleDaily({
         state,

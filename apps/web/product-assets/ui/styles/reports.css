@@ -17,10 +17,6 @@
   border-color: var(--calendar-rim);
   box-shadow: 0 .25rem .75rem var(--glass-shadow);
 }
-.medora #date-picker {
-  background: var(--calendar-surface);
-  border-color: var(--calendar-rim);
-}
 .medora :is(.calendar-card, #date-picker) .calendar-head {
   margin: 0 0 .6rem;
   padding: .13rem;
@@ -144,38 +140,6 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.medora .report-print-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .38rem;
-  min-block-size: 2.35rem;
-  padding-inline: .85rem;
-  border-radius: .9rem;
-  font-size: .8rem;
-  font-weight: 680;
-  white-space: nowrap;
-  color: var(--action);
-  border: 1px solid color-mix(in srgb, var(--action) 26%, var(--glass-rim));
-  background: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--glass-glint) 65%, transparent),
-      transparent 70%
-    ),
-    color-mix(in srgb, var(--action) 9%, var(--panel));
-  box-shadow: inset 0 1px 0 var(--glass-glint), 0 .14rem .4rem var(--glass-shadow);
-  transition: filter var(--press-duration) ease-out, transform var(--press-duration) ease-out;
-}
-.medora .report-print-button svg {
-  inline-size: 1rem;
-  block-size: 1rem;
-  flex-shrink: 0;
-}
-.medora .report-print-button:hover { filter: brightness(.97); }
-.medora .report-print-button:active {
-  filter: brightness(.94);
-  transform: scale(.985);
-}
 
 .report-custom-range {
   display: grid;
@@ -212,8 +176,6 @@
     linear-gradient(170deg, rgba(255,255,255,.06) 35%, rgba(0,0,0,.1));
   box-shadow: inset 0 1px 1px rgba(255,255,255,.16), inset 0 -1px 1px rgba(0,0,0,.18), 0 .14rem .35rem rgba(0,0,0,.22);
 }
-  border-block-start: 1px solid color-mix(in srgb, var(--outline) 80%, transparent);
-}
 .report-custom-field {
   display: grid;
   gap: .22rem;
@@ -249,81 +211,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: .75rem;
   min-inline-size: 0;
-}
-
-.medora .reports-overview-summary {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0;
-  padding: 1rem 1.1rem;
-  border-radius: 1.35rem;
-  border: 1px solid color-mix(in srgb, var(--action) 20%, var(--glass-rim));
-  background: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--glass-glint) 68%, transparent),
-      color-mix(in srgb, var(--action) 7%, var(--panel)) 55%,
-      var(--panel)
-    );
-  box-shadow: inset 0 1px 0 var(--glass-glint), 0 .28rem .95rem var(--glass-shadow);
-}
-.reports-overview-ring {
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: 5.5rem;
-  block-size: 5.5rem;
-  flex-shrink: 0;
-}
-.reports-overview-ring svg {
-  inline-size: 100%;
-  block-size: 100%;
-}
-.reports-overview-ring-track {
-  stroke: color-mix(in srgb, var(--outline) 85%, transparent);
-}
-.reports-overview-ring-fill {
-  stroke: var(--action);
-  transition: stroke-dashoffset .45s ease;
-}
-.reports-overview-ring[data-has-value="false"] .reports-overview-ring-fill {
-  stroke: transparent;
-}
-.reports-overview-ring-value {
-  position: absolute;
-  font-size: 1.18rem;
-  font-weight: 850;
-  line-height: 1;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.reports-overview-ring[data-has-value="false"] .reports-overview-ring-value {
-  color: var(--muted);
-}
-.reports-overview-summary-copy {
-  display: grid;
-  gap: .2rem;
-  min-inline-size: 0;
-}
-.medora .reports-overview-summary-copy h2 {
-  margin: 0;
-  font-size: 1.16rem;
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--ink);
-}
-.medora .reports-overview-adherence-label {
-  margin: 0;
-  font-size: .84rem;
-  font-weight: 600;
-  color: var(--action);
-}
-.medora .reports-overview-range {
-  margin: 0;
-  font-size: .78rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 /* 2-column Bento grid */
@@ -393,19 +280,6 @@
   color: var(--tile-color);
   overflow-wrap: anywhere;
 }
-.report-overview-tile-chevron {
-  display: inline-flex;
-  align-items: center;
-  color: color-mix(in srgb, var(--tile-color) 65%, var(--muted));
-  flex-shrink: 0;
-}
-.report-overview-tile-chevron svg {
-  inline-size: .95rem;
-  block-size: .95rem;
-}
-[dir="ltr"] .report-overview-tile-chevron svg {
-  transform: scaleX(-1);
-}
 
 .report-overview-tile-body {
   display: grid;
@@ -435,52 +309,6 @@
   --report-color: var(--tile-color);
   margin: .1rem 0 0;
   block-size: .36rem;
-}
-
-/* Quiet Empty Modules Strip */
-.reports-overview-empty {
-  display: grid;
-  gap: .4rem;
-  padding: .65rem .8rem;
-  border-radius: 1rem;
-  border: 1px dashed color-mix(in srgb, var(--outline) 95%, transparent);
-  background: color-mix(in srgb, var(--panel) 55%, transparent);
-}
-.medora .reports-overview-empty-label {
-  margin: 0;
-  font-size: .74rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.reports-overview-empty-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-}
-.medora .reports-overview-empty-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  min-block-size: 2rem;
-  padding: .25rem .65rem .25rem .5rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--outline);
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
-  color: var(--muted);
-  font-size: .76rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color var(--press-duration) ease-out, border-color var(--press-duration) ease-out;
-}
-.medora .reports-overview-empty-chip:hover {
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--action) 35%, var(--outline));
-}
-.medora .reports-overview-empty-chip .report-overview-art {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  opacity: .75;
-  filter: none;
 }
 
 /* ===== Multi-Track Correlation Timeline (MultiTrackTimeline.tsx) ===== */
@@ -836,93 +664,6 @@
   --water-ink: var(--program-ink);
   --report-blue-bar: var(--category-water-bar);
 }
-.report-hero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-content: center;
-  min-block-size: 5.5rem;
-  padding-inline-end: min(36%, 8rem);
-}
-.report-hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset-block: -.45rem;
-  inset-inline-end: -.45rem;
-  inline-size: 52%;
-  border-radius: 1rem;
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--report-color) 12%, transparent), transparent 72%);
-  pointer-events: none;
-}
-.medora .report-hero h2 { margin: 0; font-size: 1.04rem; }
-.medora .report-hero .report-art {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  inset-inline-end: -.15rem;
-  inline-size: min(38%, 8.25rem);
-  block-size: 100%;
-  color: var(--report-color);
-  opacity: .82;
-  pointer-events: none;
-}
-.report-number {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .25rem;
-  margin-block-start: .45rem;
-  line-height: 1.15;
-  font-size: .85rem;
-  color: var(--report-color);
-}
-.report-number strong {
-  font-size: clamp(1.7rem, 7vw, 2.3rem);
-  font-weight: 850;
-  font-variant-numeric: tabular-nums;
-}
-.medora .report-caption,
-.medora .report-empty {
-  margin: .2rem 0 .45rem;
-  color: var(--muted);
-  font-size: .84rem;
-}
-.report-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .32rem;
-  margin: .55rem 0 0;
-}
-.report-stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: start;
-  align-items: center;
-  text-align: center;
-  gap: .15rem;
-  padding: .42rem .42rem .48rem;
-  min-inline-size: 0;
-  border: 1px solid var(--outline);
-  border-radius: .75rem;
-  background: color-mix(in srgb, var(--panel) 75%, transparent);
-}
-.report-stats > div[data-tone="done"] { border-block-start-color: var(--report-color); }
-.report-stats > div[data-tone="partial"] { border-block-start-color: var(--routine-mark); }
-.report-stats dt {
-  color: var(--muted);
-  font-size: .7rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.report-stats dd {
-  margin: 0;
-  color: var(--ink);
-  font-size: .94rem;
-  line-height: 1.24;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
 .report-trend {
   margin-block-start: .35rem;
   border-block-start: 1px solid color-mix(in srgb, var(--water-ink) 18%, var(--outline));
@@ -994,22 +735,6 @@
   inline-size: 1rem;
   border-block-start: 1px dashed currentColor;
 }
-.medora .report-water-details { border-block-start: 1px solid var(--outline); }
-.medora .report-water-details > summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  min-block-size: 2.75rem;
-  list-style: none;
-  color: var(--water-ink);
-  font-size: .8rem;
-  cursor: pointer;
-}
-.medora .report-water-details > summary::-webkit-details-marker { display: none; }
-.medora .report-water-details > summary svg { inline-size: .9rem; block-size: .9rem; }
-.medora .report-water-details[open] > summary svg { rotate: 180deg; }
-.medora .report-water-details .report-stats { margin-block-start: 0; }
 .report-progress {
   display: block;
   inline-size: 100%;
@@ -1035,7 +760,6 @@
 
 /* ===== Dark Mode Refinements ===== */
 @media (prefers-color-scheme: dark) {
-  .medora:not([data-theme="light"]) .reports-overview-summary,
   .medora:not([data-theme="light"]) .report-compare {
     border-color: color-mix(in srgb, var(--glass-rim) 85%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-glint) 45%, transparent), 0 .3rem 1rem var(--glass-shadow);
@@ -1044,7 +768,6 @@
     background: color-mix(in srgb, var(--outline) 24%, transparent);
   }
 }
-.medora[data-theme="dark"] .reports-overview-summary,
 .medora[data-theme="dark"] .report-compare {
   border-color: color-mix(in srgb, var(--glass-rim) 85%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-glint) 45%, transparent), 0 .3rem 1rem var(--glass-shadow);
@@ -1067,10 +790,6 @@
 @container (max-width: 20rem) {
   .reports-overview-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .medora .reports-overview-summary {
-    flex-direction: column;
-    text-align: center;
   }
   .report-custom-range {
     grid-template-columns: minmax(0, 1fr);
@@ -1115,10 +834,7 @@
   .medora .report-custom-range,
   .medora #report-doctor-print,
   .medora .report-compare-chips,
-  .medora .reports-overview-empty,
-  .medora .report-chart-controls,
-  .medora .report-water-link,
-  .medora .report-overview-tile-chevron {
+  .medora .report-chart-controls {
     display: none !important;
   }
   .medora .app-content {
@@ -1158,13 +874,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .medora .report-overview-tile-value,
-  .medora .reports-overview-ring-value,
   .medora .report-compare-inspector-date,
   .medora .report-compare-inspector-value {
     color: #111827 !important;
   }
-  .medora .report-overview-tile-subtitle,
-  .medora .reports-overview-range {
+  .medora .report-overview-tile-subtitle {
     color: #4b5563 !important;
   }
   .medora .report-compare-inspector {

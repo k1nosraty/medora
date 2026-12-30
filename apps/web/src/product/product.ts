@@ -321,13 +321,10 @@ function openAccount() {
           void family.refreshGroup();
         },
         onShortcut: (panel?: string) => {
-          dashboard.show("settings", panel === "notification-settings");
-          if (panel === "backup-settings")
-            document
-              .querySelector<HTMLElement>(
-                '[data-settings-panel="backup-settings"]',
-              )!
-              .click();
+          dashboard.openSettings(
+            panel === "notification-settings",
+            panel === "backup-settings" ? "backup-settings" : undefined,
+          );
         },
       }),
     )
@@ -341,9 +338,14 @@ function openAccount() {
       showFeedback($("status"), t("ui.sign-in-is-temporarily-unavailable"), "error");
     });
 }
-for (const control of document.querySelectorAll("[data-open-account]")) {
-  control.addEventListener("click", () => void openAccount());
-}
+document.addEventListener("click", (event) => {
+  if (
+    event.target instanceof Element &&
+    event.target.closest("[data-open-account]")
+  ) {
+    void openAccount();
+  }
+});
 const family = installFamilyDialog({
   getState,
   openAccount,

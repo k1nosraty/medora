@@ -9,6 +9,7 @@ import {
   isoDay,
   type createCareIndex,
 } from "@medora/domain/browser/care-index";
+import { searchKey } from "../../../product-assets/public/medication/shared/ui/controls.js";
 import { timeZoneCity } from "../../../product-assets/public/medication/shared/ui/time-zone-picker.js";
 import { CareActionButton, PlanDayCard, PlanOptions } from "../PlanCard";
 import { clearFeature, mountCard, paintFeature } from "../renderer";
@@ -44,13 +45,6 @@ type VisitOptions = {
     scheduleChanged?: boolean,
   ): Promise<boolean>;
 };
-
-const normalizeSearch = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/ي/g, "ی")
-    .replace(/ك/g, "ک")
-    .replace(/[\s\u200c-]+/g, "");
 
 function cardAttributes(local: LocalVisit, variant: Variant) {
   const day =
@@ -612,7 +606,7 @@ export function installAppointments(options: VisitOptions) {
     if (searchWrap) {
       searchWrap.hidden = !(sorted.length >= 2 || Boolean(searchQuery));
     }
-    const query = normalizeSearch(searchQuery);
+    const query = searchKey(searchQuery);
     const matches = ({ visit }: LocalVisit) => {
       if (!query) return true;
       const category = categoryOf(visit.category);
@@ -621,7 +615,7 @@ export function installAppointments(options: VisitOptions) {
           ? visit.categoryName
           : categoryLabel(category);
       const note = visit.note || visit.notes || visit.sharedNote || "";
-      return normalizeSearch(
+      return searchKey(
         [visit.name, visit.place ?? "", title, note].join(" "),
       ).includes(query);
     };

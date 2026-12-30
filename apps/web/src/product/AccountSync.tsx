@@ -106,6 +106,42 @@ export function AccountSync({
 }) {
   const view = useSyncExternalStore(sync.subscribe, sync.getSnapshot);
   const [revealVersion, setRevealVersion] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<{
+    status: string;
+    syncedAt: number | undefined;
+    enabled: boolean;
+    tone: "ok" | "error";
+  }>({
+    status: view.status,
+    syncedAt: view.syncedAt,
+    enabled: view.enabled,
+    tone: "ok",
+  });
+  if (
+    feedback.status !== view.status ||
+    feedback.syncedAt !== view.syncedAt ||
+    feedback.enabled !== view.enabled
+  ) {
+    const tone: "ok" | "error" =
+      !view.status || view.running
+        ? "ok"
+        : view.status.startsWith("ui.") || view.review
+          ? "error"
+          : (view.syncedAt !== feedback.syncedAt && view.enabled) ||
+              (feedback.enabled && !view.enabled)
+            ? "ok"
+            : view.status === feedback.status
+              ? feedback.tone
+              : "error";
+    setFeedback({
+      status: view.status,
+      syncedAt: view.syncedAt,
+      enabled: view.enabled,
+      tone,
+    });
+  }
+  const feedbackTone = feedback.tone;
+  const isError = Boolean(view.status) && feedbackTone === "error";
   const input = useRef<HTMLInputElement>(null);
   const revealed = revealVersion === view.recoveryVersion;
   useEffect(() => {
@@ -123,7 +159,7 @@ export function AccountSync({
       <div className="account-sync-heading">
         <h3 id="account-sync-title">{t("ui.sync-records")}</h3>
         <span id="account-sync-badge" data-enabled={String(view.enabled)}>
-          {t(view.enabled ? "ui.light" : "ui.on-this-device-only")}
+          {t(view.enabled ? "ui.on" : "ui.on-this-device-only")}
         </span>
       </div>
       <p className="quiet">
@@ -166,22 +202,8 @@ export function AccountSync({
       </p>
       <p
         id="account-sync-status"
-        className={
-          view.status &&
-          !["سوابق با حساب همگام شدند.", "همگام‌سازی این دستگاه متوقف شد."].includes(
-            view.status,
-          )
-            ? "quiet error"
-            : "quiet"
-        }
-        role={
-          view.status &&
-          !["سوابق با حساب همگام شدند.", "همگام‌سازی این دستگاه متوقف شد."].includes(
-            view.status,
-          )
-            ? "alert"
-            : "status"
-        }
+        className={isError ? "quiet error" : "quiet"}
+        role={isError ? "alert" : "status"}
       >
         {view.status && t(view.status)}
       </p>

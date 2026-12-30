@@ -1,15 +1,6 @@
-import { type CSSProperties } from "react";
 import { paintFeature } from "../renderer";
 import { HistoryList, HistoryRow, type HistoryBadge, type Tone } from "../shared/HistoryRow";
 
-interface Cell {
-  day: number;
-  label: string;
-  number: string;
-  selected: boolean;
-  size: string;
-  choose(): void;
-}
 export interface Night {
   id: string;
   title: string;
@@ -34,30 +25,6 @@ export interface Night {
 
 const qualityTone = (key: Night["qualityKey"]): Tone | undefined =>
   key === "good" ? "ok" : key === "fair" ? "warn" : key === "poor" ? "danger" : undefined;
-
-export function renderSleepChart(host: HTMLElement, cells: Cell[]) {
-  paintFeature(
-    host,
-    cells.map((cell) => (
-      <li key={cell.day}>
-        <button
-          type="button"
-          className="secondary"
-          aria-label={cell.label}
-          data-focus-key={"sleep-chart-" + cell.day}
-          aria-pressed={cell.selected}
-          onClick={cell.choose}
-        >
-          <span
-            aria-hidden="true"
-            style={{ "--sleep-bar": cell.size } as CSSProperties}
-          />
-          {cell.number}
-        </button>
-      </li>
-    )),
-  );
-}
 
 export function renderSleepHistory(host: HTMLElement, entries: Night[]) {
   paintFeature(

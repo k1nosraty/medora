@@ -11,13 +11,10 @@
   min-block-size: 3.18rem;
   gap: .55rem;
   padding: .22rem .65rem;
-  border-radius: 1.13rem;
-  border: 1px solid var(--glass-rim);
-  background:
-    linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 65%, transparent), transparent 58%),
-    var(--family-surface);
-  box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -2px 0 color-mix(in srgb, var(--glass-rim) 38%, transparent),
-    0 .28rem .95rem var(--glass-shadow);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  box-shadow: var(--glass-pill-shadow);
   -webkit-backdrop-filter: var(--glass-blur-lg);
   backdrop-filter: var(--glass-blur-lg);
   color: var(--ink);
@@ -141,15 +138,17 @@
 .medora .family-home svg { inline-size: 1.13rem; block-size: 1.13rem; }
 .family-group-tabs {
   display: flex;
-  gap: .28rem;
+  gap: var(--seg-gap, .2rem);
   overflow-x: auto;
   scrollbar-width: thin;
   overscroll-behavior-inline: contain;
-  padding: .23rem;
-  border: 1px solid var(--glass-rim);
-  border-radius: 1.12rem;
-  background: color-mix(in srgb, var(--glass) 37%, transparent);
-  box-shadow: inset 0 1px 0 var(--glass-glint);
+  padding: var(--seg-padding, .24rem);
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--seg-radius, var(--radius-md));
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
 }
 .medora .family-group-tabs button {
   display: flex;
@@ -164,15 +163,18 @@
   border: 1px solid transparent;
   box-shadow: none;
   color: var(--muted);
-  border-radius: .88rem;
+  border-radius: var(--seg-item-radius, var(--radius-sm));
   font-size: .87rem;
+  font-weight: 620;
+  transition: background 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out, color 140ms ease-out;
 }
 .family-group-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .medora .family-group-tabs button[aria-pressed="true"] {
-  background: linear-gradient(150deg, var(--glass-glint), transparent 62%), var(--dock-active);
-  border-color: color-mix(in srgb, var(--glass-rim) 60%, var(--action));
+  border-color: color-mix(in srgb, var(--action) 36%, var(--glass-lens-border));
+  background: var(--glass-lens-bg);
+  box-shadow: var(--glass-lens-shadow);
   color: var(--action);
-  box-shadow: inset 0 1px 0 var(--glass-glint), 0 .15rem .48rem var(--glass-shadow);
+  font-weight: 760;
 }
 .family-group-tabs svg, .family-access-icon svg, .family-group-links svg, .family-row-arrow {
   fill: none;
@@ -186,11 +188,12 @@
 }
 .medora .family-roster-title { margin-block: .18rem -.15rem; font-size: .87rem; }
 .family-roster {
-  background: linear-gradient(157deg, color-mix(in srgb, var(--glass-glint) 45%, transparent), transparent 65%),
-    color-mix(in srgb, var(--glass) 55%, transparent);
-  border: 1px solid var(--glass-rim);
-  border-radius: 1.3rem;
-  box-shadow: inset 0 1px 0 var(--glass-glint), 0 .3rem .9rem var(--glass-shadow);
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-pill-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
   overflow: clip;
 }
 .medora .family-roster-row {
@@ -265,21 +268,23 @@
   align-items: center;
   gap: .85rem;
   min-inline-size: 0;
-  padding: .75rem;
-  border-radius: 1.25rem;
-  border: 1px solid var(--glass-rim);
-  background: color-mix(in srgb, var(--action) 13%, var(--glass));
-  box-shadow: inset 0 1px 0 var(--glass-glint);
+  padding: .8rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--action) 20%, var(--glass-pill-border));
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--glass-glint) 55%, transparent), transparent 60%),
+    color-mix(in srgb, var(--action) 10%, color-mix(in srgb, var(--panel) 62%, transparent));
+  box-shadow: var(--glass-pill-shadow);
 }
 .family-hero img { object-fit: contain; inline-size: 5.2rem; block-size: 5.2rem; flex: none; }
 .family-hero div { min-inline-size: 0; overflow-wrap: anywhere; }
 .family-hero :is(h3,p) { margin: 0; }
 .family-card, .family-choice, .family-age {
-  padding: .75rem;
-  border-radius: 1.1rem;
-  border: 1px solid var(--glass-rim);
-  background: color-mix(in srgb, var(--glass) 84%, var(--stage));
-  box-shadow: inset 0 1px 0 var(--glass-glint);
+  padding: .78rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  box-shadow: var(--glass-pill-shadow);
   overflow-wrap: anywhere;
 }
 .family-content .family-card > :is(p,h3,h4) { margin: 0 0 .25rem; }
@@ -300,19 +305,6 @@
 .family-field-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
 .family-field-pair label { min-inline-size: 0; }
 .family-field-pair input { inline-size: 100%; min-inline-size: 0; }
-.family-age {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  block-size: 2.75rem;
-  min-block-size: 2.75rem;
-  box-sizing: border-box;
-  margin: 0;
-  padding-block: 0;
-  padding-inline: .75rem;
-  border-radius: .85rem;
-  color: var(--action);
-}
 .medora .medora-profile-form .family-field-pair { align-items: end; }
 .medora .medora-profile-form .picker-control { display: grid; gap: .28rem; margin: 0; padding: 0; align-self: end; }
 .medora .medora-profile-form .picker-control > label { margin: 0; font-size: .88rem; }
@@ -325,7 +317,7 @@
   border-radius: .85rem;
   align-self: end;
 }
-.medora .medora-profile-form p.family-age {
+.medora p.family-age {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -340,7 +332,21 @@
   color: var(--action);
 }
 .family-stamp { color: var(--muted); font-size: .86em; }
-.medora #family-status { margin: 0; padding: .55rem .7rem; color: var(--action); background: var(--stage); border-radius: .75rem; }
+.medora #family-status {
+  margin: 0;
+  padding: .55rem .75rem;
+  color: var(--action);
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  box-shadow: var(--glass-pill-shadow);
+  border-radius: var(--radius-md);
+}
+.medora #family-status[data-state="error"] {
+  color: var(--error);
+  background: var(--error-bg);
+  border-color: color-mix(in srgb, var(--error) 28%, transparent);
+  box-shadow: none;
+}
 .medora .family-content .family-danger { color: var(--error); }
 @media (max-width: 340px) {
   .family-content .family-field-pair { grid-template-columns: 1fr; }
@@ -353,16 +359,18 @@
   position: fixed;
   z-index: 4;
   inset-inline: 1rem;
-  inset-block-end: calc(4.4rem + env(safe-area-inset-bottom));
+  inset-block-end: calc(5.8rem + env(safe-area-inset-bottom));
   width: max-content;
   max-inline-size: min(calc(100% - 2rem), 25rem);
   box-sizing: border-box;
   margin: 0 auto;
-  padding: .45rem .8rem;
-  border: 1px solid var(--glass-rim);
-  border-radius: 1.05rem;
-  background: color-mix(in srgb, var(--glass) 86%, var(--stage));
-  box-shadow: 0 .3rem 1rem var(--glass-shadow);
+  padding: .48rem .85rem;
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: var(--glass-blur-md);
+  backdrop-filter: var(--glass-blur-md);
+  box-shadow: var(--glass-pill-shadow);
   color: var(--ink);
   text-align: center;
   pointer-events: none;
@@ -378,12 +386,18 @@
 .medora .family-compose > label > input { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; }
 .family-icon-options {
   min-inline-size: 0;
-  padding: .55rem;
-  border: 1px solid var(--outline);
-  border-radius: 1rem;
-  background: var(--stage);
+  padding: .6rem;
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-pill-bg);
+  box-shadow: var(--glass-pill-shadow);
 }
 .family-icon-options legend { padding-inline: .3rem; color: var(--ink); font-weight: 700; }
+.medora .family-icon-options > .cabinet-search {
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-block: .25rem .6rem;
+}
 .family-icon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr)); gap: .35rem; }
 .medora .family-icon-grid label {
   position: relative;
@@ -400,12 +414,6 @@
 .medora .family-icon-grid label:has(:checked) { background: var(--dock-active); border-color: var(--action); }
 .medora .family-icon-grid label:has(:focus-visible) { outline: 2px solid var(--action); outline-offset: 2px; }
 .family-icon-grid .family-group-art { pointer-events: none; }
-.family-search-result { display: grid; gap: .48rem; min-inline-size: 0; }
-.family-search-result:empty { display: none; }
-.family-search-result > p { margin: 0; }
-.medora .family-search-result .family-roster-row { background: var(--stage); border-radius: 1rem; }
-.medora .family-search-result .family-roster-row[aria-pressed="true"] { background: var(--dock-active); box-shadow: inset 0 0 0 1px var(--action); }
-.family-search-result .family-roster-row:not([aria-pressed="true"]) .family-access-icon { visibility: hidden; }
 .medora .family-invite-badge {
   display: inline-flex;
   align-items: center;

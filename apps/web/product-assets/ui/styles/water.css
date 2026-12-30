@@ -172,7 +172,6 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
   color: var(--utility-ink);
   font-size: .8rem;
 }
-.medora #water-entries button.water-entry-remove { --utility-ink: var(--error); }
 .medora[data-finish="glass"] :is(#water-entries, .tracker-feedback) button.tracker-utility {
   background: transparent;
   box-shadow: none;
@@ -356,24 +355,6 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
   font-weight: 800;
   color: var(--water-ink);
 }
-.medora .water-range-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .4rem;
-}
-.medora .water-range-nav .icon-button {
-  min-inline-size: 2.25rem;
-  min-block-size: 2.25rem;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  padding: 0;
-  border-radius: .75rem;
-  border: 0;
-  background: transparent;
-  color: var(--water-ink);
-  font-size: 1.2rem;
-}
 .medora .water-trend-summary {
   margin: 0;
   font-size: .82rem;
@@ -431,17 +412,4 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
   font-weight: 600;
   color: var(--muted);
   direction: ltr;
-}
-.medora .water-history-entries .entry-row {
-  padding: .45rem .65rem;
-  border: 1px solid color-mix(in srgb, var(--category-water-bar) 16%, var(--glass-pill-border));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--category-water-bar) 4%, var(--panel));
-  -webkit-backdrop-filter: var(--glass-blur-md);
-  backdrop-filter: var(--glass-blur-md);
-  box-shadow: var(--glass-pill-shadow);
-  margin-block-end: .4rem;
-}
-.medora .water-history-entries .entry-row button:not(.water-entry-remove) {
-  color: var(--water-ink);
 }

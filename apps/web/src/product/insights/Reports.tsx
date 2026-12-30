@@ -64,27 +64,6 @@ const percent = new Intl.NumberFormat(locale, {
 const number = (value: number) => numbers.format(value);
 const ratioText = (value: number) => percent.format(Math.max(0, Math.min(1, value)));
 
-export function Stats({
-  id,
-  rows,
-  hidden = false,
-}: {
-  id: string;
-  rows: StatsRow[];
-  hidden?: boolean;
-}) {
-  return (
-    <dl id={id} className="report-stats" hidden={hidden}>
-      {rows.map(([label, value, tone]) => (
-        <div key={label} data-tone={tone}>
-          <dt>{t(label)}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 interface ReportProps {
   first: number;
   last: number;

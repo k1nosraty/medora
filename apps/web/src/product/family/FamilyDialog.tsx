@@ -470,35 +470,37 @@ export function installFamilyDialog({
         <p>
           {t("ui.deleting-this-group-removes-its-invitations-and-shared-pe")}
         </p>
-        <button type="button" className="secondary" onClick={back}>
-          {t("ui.cancel")}
-        </button>
-        <FamilyAction
-          className="secondary family-danger"
-          run={run}
-          work={async () => {
-            const request = generation;
-            if (!removed) {
-              await familyRequest("delete-group", { group: group.id });
-              removed = true;
-            }
-            if (activeGroup === group.id) {
-              activeGroup = null;
-              try {
-                storage?.removeItem(groupPreference);
-              } catch {
-                storage = undefined;
+        <div className="panel-action-bar">
+          <button type="button" className="secondary" onClick={back}>
+            {t("ui.cancel")}
+          </button>
+          <FamilyAction
+            className="danger-button family-danger"
+            run={run}
+            work={async () => {
+              const request = generation;
+              if (!removed) {
+                await familyRequest("delete-group", { group: group.id });
+                removed = true;
               }
-            }
-            await refreshGroup();
-            if (active(request)) {
-              showHome();
-              message("ui.group-deleted");
-            }
-          }}
-        >
-          {t("ui.delete-group")}
-        </FamilyAction>
+              if (activeGroup === group.id) {
+                activeGroup = null;
+                try {
+                  storage?.removeItem(groupPreference);
+                } catch {
+                  storage = undefined;
+                }
+              }
+              await refreshGroup();
+              if (active(request)) {
+                showHome();
+                message("ui.group-deleted");
+              }
+            }}
+          >
+            {t("ui.delete-group")}
+          </FamilyAction>
+        </div>
       </>,
       back,
     );
@@ -667,24 +669,26 @@ export function installFamilyDialog({
             member.label,
           )}
         </p>
-        <button type="button" className="secondary" onClick={back}>
-          {t("ui.cancel")}
-        </button>
-        <FamilyAction
-          className="secondary family-danger"
-          run={run}
-          work={async () => {
-            const request = generation;
-            await familyRequest("revoke", {
-              group: group.id,
-              target: member.id,
-            });
-            if (active(request) && (await refresh(group.id, showGroup)))
-              message("ui.access-revoked");
-          }}
-        >
-          {t("ui.revoke-access")}
-        </FamilyAction>
+        <div className="panel-action-bar">
+          <button type="button" className="secondary" onClick={back}>
+            {t("ui.cancel")}
+          </button>
+          <FamilyAction
+            className="danger-button family-danger"
+            run={run}
+            work={async () => {
+              const request = generation;
+              await familyRequest("revoke", {
+                group: group.id,
+                target: member.id,
+              });
+              if (active(request) && (await refresh(group.id, showGroup)))
+                message("ui.access-revoked");
+            }}
+          >
+            {t("ui.revoke-access")}
+          </FamilyAction>
+        </div>
       </>,
       back,
     );
@@ -926,7 +930,12 @@ export function installFamilyDialog({
   dialog.addEventListener("close", () => {
     if (!dialog.open) page("ui.care-groups", null);
   });
-  $("settings-open-family").addEventListener("click", () => {
+  document.addEventListener("click", (event) => {
+    if (
+      !(event.target instanceof Element) ||
+      !event.target.closest("#settings-open-family")
+    )
+      return;
     ($("settings-dialog") as HTMLDialogElement).close();
     void open();
   });

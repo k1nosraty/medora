@@ -31,7 +31,11 @@ function register() {
 
 export function monitorUpdates() {
   if (!serviceWorkers) return;
-  void register().catch(() => {});
+  const start = () => {
+    void register().catch(() => {});
+  };
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
   let lastCheck = Date.now();
   function check() {
     if (document.hidden || !navigator.onLine || Date.now() - lastCheck < 60_000)

@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { t } from "../../../product-assets/public/medication/shared/i18n/locale.js";
 import { integer } from "../../../product-assets/public/medication/shared/ui/input-values.js";
-import { paintFeature } from "../renderer";
 
 const presets = [
   ["10", "ui.10-minutes"],
@@ -14,16 +13,6 @@ interface SnoozeOptions {
   minutes: number;
   save(control: HTMLButtonElement, minutes: number): Promise<boolean>;
   invalid(): void;
-}
-
-export function renderMedicationSnooze(
-  host: HTMLElement,
-  options: SnoozeOptions,
-) {
-  paintFeature(
-    host,
-    <MedicationSnooze key={crypto.randomUUID()} {...options} />,
-  );
 }
 
 export function MedicationSnooze({ minutes, save, invalid }: SnoozeOptions) {

@@ -131,15 +131,13 @@
 .medora #settings-heading-art .glass-object { inline-size: 100%; block-size: auto; }
 .medora #settings-back { order: -1; margin-inline-start: 0; }
 .medora .settings-icon .glass-object { inline-size: 100%; block-size: auto; }
-.medora .settings-hero-art:has(img) { background: transparent; box-shadow: none; transform: none; }
-.medora .settings-hero-art img { inline-size: 100%; block-size: auto; }
 .medora .settings-row.water-row .settings-icon { background: var(--category-water-fill); }
 .medora .settings-row.medicine-row .settings-icon { background: var(--category-medicine-fill); }
 .medora .settings-row.visit-row .settings-icon { background: var(--program-visit-fill); }
 .medora .settings-panel .profile-cycle-switch { background: var(--stage); }
 .medora .settings-panel .profile-cycle-switch:has(:disabled) { color: var(--muted); }
 .medora #profile-cycle-hint { margin: 0; }
-.medora #settings-dialog :is(.settings-group, .settings-panel > form, .settings-callout),
+.medora #settings-dialog :is(.settings-panel > form, .settings-callout),
 .medora #water-dialog #water-presets button:not([aria-pressed="true"]) {
   border: 1px solid var(--surface-edge);
   background: var(--surface-fill);
@@ -147,21 +145,12 @@
 }
 .medora #settings-dialog .settings-panel > form + form { margin-block-start: .65rem; }
 .medora #settings-dialog #water-pause-card { background: var(--water); color: var(--water-ink); }
-.medora[data-finish="matte"] #settings-dialog .settings-hero {
-  background: var(--cover-shade);
-  box-shadow: var(--surface-shadow);
-}
-.medora[data-finish="glass"] #water-dialog {
-  background: color-mix(in srgb, var(--page) 91%, transparent);
-  border: 1px solid var(--surface-edge);
-}
 
 .medora .quick-item .glass-object { inline-size: 3rem; block-size: 3rem; flex: none; }
 .medora #visit-category-results button:has(.visit-illustration) { display: flex; align-items: center; gap: .45rem; text-align: start; }
 .medora #visit-category-results button .visit-illustration { inline-size: 2.1rem; block-size: 2.1rem; flex: none; }
 .medora #routine-categories .routine-illustration { inline-size: 2.3rem; block-size: 2.3rem; }
 .medora .medication-banner .glass-object { aspect-ratio: 1; }
-.medora .report-hero img.report-art { object-fit: contain; }
 
 .medora[data-finish="matte"] #app .today-story {
   box-shadow: 0 .2rem .65rem var(--glass-shadow);
@@ -171,7 +160,7 @@
 }
 .medora[data-finish="matte"] #app .today-story::after { content: none; }
 .medora[data-finish="matte"] #app .today-story .story-art { mask-image: none; -webkit-mask-image: none; }
-.medora[data-finish="matte"] #app :is(.program-card, .today-tracker, .report-hero) {
+.medora[data-finish="matte"] #app :is(.program-card, .today-tracker) {
   background: linear-gradient(160deg, color-mix(in srgb, var(--program-fill) 72%, var(--panel)), var(--program-fill));
   border-color: color-mix(in srgb, var(--program-ink) 17%, var(--outline));
   box-shadow: 0 2px color-mix(in srgb, var(--program-ink) 14%, var(--program-fill)), 0 .3rem .6rem var(--glass-shadow);

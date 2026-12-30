@@ -434,7 +434,7 @@
 }
 
 /* Unified Tracker Chart / Panel Card */
-.medora :is(#water-trend-card, .water-chart-card, .sh-chart-card, .cycle-panel) {
+.medora :is(#water-trend-card, .cycle-panel) {
   border-radius: var(--radius-lg);
   border: 1px solid color-mix(in srgb, var(--ds-tint, var(--action)) 16%, var(--glass-pill-border));
   background: color-mix(in srgb, var(--ds-tint, var(--action)) 4%, var(--panel));
@@ -475,28 +475,8 @@
   color: var(--ds-ink, var(--action));
 }
 
-/* Shared PeriodBar (‹ Range › + [Day | Week | Month]) — adapts to screen identity */
-.medora .sh-period-arrow {
-  color: var(--ds-ink, var(--action));
-}
-.medora .sh-period-picker {
-  border-radius: var(--seg-item-radius);
-  background: color-mix(in srgb, var(--ds-tint, var(--action)) 8%, var(--panel));
-}
-.medora button.sh-period-open-btn {
-  min-block-size: 2.15rem;
-  min-inline-size: 0;
-  padding: .2rem .65rem;
-  border: 0;
-  box-shadow: none;
-  font: inherit;
-  color: var(--ink);
-  cursor: pointer;
-}
-
 /* Unified Tracker Header Row (Date + Period Segmented Control) */
-.medora .sleep-range-bar,
-.medora .sh-period-row {
+.medora .sleep-range-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -551,22 +531,11 @@
   font-weight: 760;
   margin: .15rem .1rem 0;
 }
-.medora .care-section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-}
 .medora .care-section-head > h2 {
   margin: 0;
   color: var(--ds-ink, var(--action));
   font-size: .96rem;
   font-weight: 780;
-}
-.medora .care-section-head .segmented {
-  margin: 0;
-  inline-size: auto;
 }
 .visually-hidden {
   position: absolute;
@@ -895,12 +864,14 @@
 
 /* Section head: one-tab title pill, disabled date nav, shelf menus open upward */
 .medora h2.care-tab-title {
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
   min-block-size: calc(var(--seg-btn-height) + .5rem);
   margin: 0;
-  padding: .25rem;
+  padding: .25rem 1.1rem;
   border-radius: var(--seg-radius);
   background: var(--glass-pill-bg);
   border: 1px solid var(--glass-pill-border);
@@ -912,7 +883,6 @@
   color: var(--ds-ink, var(--action));
 }
 .medora h2.care-tab-title::before { content: none; }
-.medora h2.care-tab-title { padding-inline: 1.1rem; position: relative; }
 .medora h2.care-tab-title::after {
   content: "";
   position: absolute;
@@ -923,7 +893,6 @@
   border: 1px solid color-mix(in srgb, var(--ds-ink, var(--action)) 32%, var(--glass-pill-border));
   box-shadow: var(--glass-lens-shadow);
 }
-.medora h2.care-tab-title { isolation: isolate; }
 .medora .care-section-head > [data-day-host].is-disabled {
   opacity: .42;
   filter: grayscale(1);
@@ -943,7 +912,7 @@
 /* Section head: never side-by-side squeeze; tabs and date nav each take a full row when narrow */
 .medora .care-section-head {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: .5rem;
 }
@@ -1028,6 +997,16 @@
   align-items: center;
   justify-content: center;
 }
+.medora button.sh-period-open-btn {
+  min-block-size: 2.15rem;
+  min-inline-size: 0;
+  padding: .2rem .65rem;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
 .medora button.sh-period-reset {
   flex: none;
   min-block-size: 2.2rem;
@@ -1046,9 +1025,6 @@
 .medora #med-period-bar {
   grid-column: 1 / -1;
   inline-size: 100%;
-}
-.medora .care-section-head {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Unified Frosted-Glass Dialogs & Delete-History Option */

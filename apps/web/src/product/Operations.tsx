@@ -26,7 +26,12 @@ export async function loadOperations() {
         : crypto.getRandomValues(new Uint16Array(1))[0]! % 100;
     if (assigned !== bucket)
       localStorage.setItem("medora-rollout", String(assigned));
-    document.getElementById("open-support")!.hidden = assigned >= flags.support;
+    const supportHidden = assigned >= flags.support;
+    document
+      .getElementById("settings-dialog")
+      ?.toggleAttribute("data-support-hidden", supportHidden);
+    const supportButton = document.getElementById("open-support");
+    if (supportButton) supportButton.hidden = supportHidden;
     if (notice) {
       const banner = document.getElementById("service-notice")!;
       banner.querySelector("strong")!.textContent = notice.title;
@@ -41,17 +46,10 @@ export async function loadOperations() {
 
 export function installSupport() {
   const dialog = document.querySelector<HTMLDialogElement>("#support-dialog")!;
-  const trigger = document.getElementById("open-support")!;
-  paintFeature(dialog, <SupportDialog dialog={dialog} trigger={trigger} />);
+  paintFeature(dialog, <SupportDialog dialog={dialog} />);
 }
 
-function SupportDialog({
-  dialog,
-  trigger,
-}: {
-  dialog: HTMLDialogElement;
-  trigger: HTMLElement;
-}) {
+function SupportDialog({ dialog }: { dialog: HTMLDialogElement }) {
   const [message, setMessage] = useState("");
   const [diagnostics, setDiagnostics] = useState(false);
   const [sending, setSending] = useState(false);
@@ -101,14 +99,22 @@ function SupportDialog({
         .querySelector<HTMLElement>('.app-bar [data-destination="settings"]')
         ?.focus({ preventScroll: true });
     };
-    trigger.addEventListener("click", open);
+    const onClick = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("#open-support")
+      ) {
+        open();
+      }
+    };
+    document.addEventListener("click", onClick);
     dialog.addEventListener("close", close);
     return () => {
       historyRequest.current?.abort();
-      trigger.removeEventListener("click", open);
+      document.removeEventListener("click", onClick);
       dialog.removeEventListener("close", close);
     };
-  }, [dialog, trigger]);
+  }, [dialog]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

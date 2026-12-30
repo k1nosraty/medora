@@ -120,7 +120,7 @@ export async function compileWeb({
     ].map((path) => readFile(new URL(path.slice(1), publicDir), "utf8")),
   );
   const { code } = await transform(
-    [css[0], css[1], appCSS, css[2]].join("\n"),
+    [css[0], css[1], css[2], appCSS].join("\n"),
     { loader: "css", minify: true },
   );
   const stylesheet =

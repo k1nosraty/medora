@@ -27,7 +27,6 @@ import {
   WaterPreferences,
 } from "./ReminderPreferences";
 import { HealthPreferences } from "../health/HealthPreferences";
-import { clearFeature, paintFeature } from "../renderer";
 
 export interface PersonalProfile {
   firstName?: string;
@@ -49,7 +48,6 @@ export interface PanelProps {
   ): Promise<boolean>;
   invalidateDisplay(): void;
 }
-export type PreferencePanel = keyof typeof components;
 
 function formSubmission(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
@@ -539,12 +537,3 @@ export const components = {
   "appointment-settings": AppointmentPreferences,
   "water-settings": WaterPreferences,
 };
-export function renderPreferences(
-  host: HTMLElement,
-  panel: PreferencePanel,
-  props: PanelProps,
-) {
-  const Panel = components[panel];
-  clearFeature(host);
-  paintFeature(host, <Panel {...props} />);
-}

@@ -10,22 +10,6 @@ import {
   watchReminders,
 } from "../../../product-assets/public/medication/features/reminders/service.js";
 
-export function NotificationBadge() {
-  const { badge, badgeEnabled } = useSyncExternalStore(
-    watchReminders,
-    reminderView,
-  );
-  return (
-    <span
-      id="settings-notification-state"
-      className="settings-state"
-      data-enabled={badgeEnabled}
-    >
-      {badge}
-    </span>
-  );
-}
-
 export function DeviceNotifications() {
   const view = useSyncExternalStore(watchReminders, reminderView);
   return (

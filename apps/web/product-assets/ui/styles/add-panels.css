@@ -39,12 +39,32 @@
 .medora .add-sheet .sheet-body { padding-block: .8rem 1.15rem; }
 .medora .add-sheet .field-error:empty { display: none; }
 .medora .add-sheet :is(.editor-options, .routine-schedule) {
-  border: 1px solid var(--surface-edge);
-  border-radius: 1rem;
-  background: var(--surface-fill);
+  border: 1px solid var(--glass-pill-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-pill-bg);
+  box-shadow: var(--glass-pill-shadow);
 }
-.medora[data-finish="glass"] .add-sheet :is(.editor-options, .routine-schedule) {
-  box-shadow: inset 0 1px 0 var(--glass-glint);
+.medora[data-finish="matte"] .add-sheet :is(.editor-options, .routine-schedule) {
+  border-color: var(--outline);
+  background: var(--panel);
+  box-shadow: none;
+}
+.medora .add-sheet button.secondary.danger-link {
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 34%, var(--glass-pill-border));
+  background: color-mix(in srgb, var(--error) 8%, var(--panel));
+}
+.medora .add-sheet button.secondary.danger-link:is(:hover, :focus-visible) {
+  background: var(--error-bg);
+}
+.medora .choice-sheet .choice-search-wrap {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+.medora .choice-sheet .choice-search-wrap .cabinet-search {
+  box-sizing: border-box;
+  inline-size: 100%;
 }
 .medora .add-sheet .editor-options > summary {
   display: flex;

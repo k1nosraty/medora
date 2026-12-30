@@ -6,6 +6,7 @@ import { timeZoneCity } from "../../../product-assets/public/medication/shared/u
 import { appearanceColors } from "../../../product-assets/public/medication/features/medicines/appearance-options.js";
 import { Icon, PlanArtwork } from "../PlanCard";
 import { clearFeature, paintFeature } from "../renderer";
+import { SearchField } from "../shared/SearchField";
 import { categoryGroups, categoryLabel } from "./categories";
 import { downloadVisitIcs } from "./calendarExport";
 import {
@@ -90,24 +91,23 @@ function CategoryChooser({
         </button>
       </div>
       <div className="sheet-body">
-        <label className="choice-search cabinet-search">
-          <Icon name="search" />
-          <input
-            id="visit-category-search"
-            type="search"
-            autoComplete="off"
-            aria-label={label}
-            placeholder={label}
+        <div
+          className="choice-search-wrap"
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing)
+              return;
+            event.preventDefault();
+            if (filtered.length === 1 && filtered[0]) select(filtered[0][0]);
+          }}
+        >
+          <SearchField
+            inputId="visit-category-search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing)
-                return;
-              event.preventDefault();
-              if (filtered.length === 1 && filtered[0]) select(filtered[0][0]);
-            }}
+            placeholder={label}
+            ariaLabel={label}
+            onChange={setQuery}
           />
-        </label>
+        </div>
         <p
           id="visit-category-empty"
           className="empty"

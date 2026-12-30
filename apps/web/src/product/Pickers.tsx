@@ -4,13 +4,13 @@ import {
   localDigits,
   t,
 } from "../../product-assets/public/medication/shared/i18n/locale.js";
+import { dayNumber } from "../../product-assets/public/medication/shared/ui/dates.js";
 import { useRef, useState, type FormEvent } from "react";
 import { paintFeature } from "./renderer";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id)! as T;
 const dayMs = 86_400_000;
-const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / dayMs;
 const isoDay = (day: number) =>
   new Date(day * dayMs).toISOString().slice(0, 10);
 const twoDigits = (value: number) => String(value).padStart(2, "0");

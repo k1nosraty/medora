@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type FormEvent } from "react";
+import { PlanArtwork } from "../PlanCard";
 import { SegmentedControl } from "../shared/SegmentedControl";
 import {
   glucoseContexts,
@@ -109,8 +110,9 @@ export function HealthForm({
   }
 
   return (
-    <form className="health-form" onSubmit={submit}>
-      <header className="sheet-header">
+    <form className="sheet-form health-form" onSubmit={submit}>
+      <header className="sheet-header program-health">
+        <PlanArtwork id="heart" className="add-sheet-icon" />
         <h2 id="health-dialog-title">
           {record ? t("ui.health-edit-entry") : t("ui.health-add-entry")}
         </h2>
@@ -125,7 +127,8 @@ export function HealthForm({
           </svg>
         </button>
       </header>
-      <SegmentedControl
+      <div className="sheet-body health-form-body">
+        <SegmentedControl
         className="health-kind-tabs"
         buttonClassName="health-chip"
         ariaLabel={t("ui.health-metric")}
@@ -323,6 +326,7 @@ export function HealthForm({
         <button type="submit" className="block-action" disabled={saving}>
           {t("ui.save-changes")}
         </button>
+      </div>
       </div>
     </form>
   );

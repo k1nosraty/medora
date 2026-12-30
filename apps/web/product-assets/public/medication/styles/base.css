@@ -309,7 +309,6 @@ html[dir="ltr"] .medora select { background-position: right .8rem center; }
 .medora .sheet button.block-action, .medora .picker-actions button { border-radius: 3rem; }
 .medora #water-dialog .sheet-body { padding-block: 1rem 1.35rem; }
 .medora #water-dialog .block-action { margin-block-start: .75rem; }
-.medora #time-picker { background: var(--panel); }
 .medora #time-picker .sheet-body { padding-block: 1.1rem 1.25rem; }
 .medora #time-picker h2 { font-size: 1.25rem; margin: 0; }
 .medora #time-picker .time-hint { text-align: center; }
@@ -336,7 +335,6 @@ html[dir="ltr"] .medora select { background-position: right .8rem center; }
 .medora #time-picker input[aria-invalid="true"] { border-color: var(--error); }
 .medora #time-error { text-align: center; font-size: .85rem; }
 .medora #settings-back { margin-inline: -.45rem 0; }
-.medora #date-picker { background: var(--panel); }
 .medora #date-picker .sheet-body {
   box-sizing: border-box;
   min-block-size: min(76vh, 38rem);
