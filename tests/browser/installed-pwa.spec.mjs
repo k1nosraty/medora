@@ -60,6 +60,6 @@ for (const standalone of [false, true]) {
     await page.reload();
     await expect(page.locator("#app")).toHaveAttribute("data-active-screen", "insights");
     await page.locator('[data-insight="reports"]').click();
-    await expect(page.locator('[data-module="water"] .report-overview-tile-value')).toContainText("250");
+    await expect(page.locator("#report-section-water")).toContainText("250");
   });
 }
