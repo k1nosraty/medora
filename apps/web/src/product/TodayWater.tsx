@@ -234,13 +234,17 @@ export function TodayWater({
                     '.app-bar [data-destination="settings"]',
                   )
                   ?.click();
-                window.requestAnimationFrame(() => {
-                  document
-                    .querySelector<HTMLButtonElement>(
-                      '#settings-dialog [data-settings-panel="water-settings"]',
-                    )
-                    ?.click();
-                });
+                // The settings dialog is loaded on demand, so wait until its
+                // notifications entry is actually painted before opening it.
+                let tries = 0;
+                const land = () => {
+                  const target = document.querySelector<HTMLButtonElement>(
+                    '#settings-dialog[open] [data-settings-panel="notification-settings"]',
+                  );
+                  if (target) return target.click();
+                  if (++tries < 120) window.requestAnimationFrame(land);
+                };
+                window.requestAnimationFrame(land);
               }}
             >
               {t("ui.water-reminder-off-chip")}

@@ -15,6 +15,7 @@ import {
 } from "../../product-assets/public/medication/shared/i18n/locale.js";
 import {
   accessCare,
+  accessCareSettings,
   storageMessage,
 } from "../../product-assets/public/medication/shared/storage.js";
 import { installPickers } from "./Pickers";
@@ -47,7 +48,7 @@ import { installRoutines } from "./routines/Routines";
 import { renderToday } from "./Today";
 import { installNavigation } from "./navigation";
 import { refreshApp } from "./updates";
-import { finishIntro, hasStarted, showIntro } from "./Onboarding";
+import { enterApp, finishIntro, hasStarted, showIntro } from "./Onboarding";
 import { initialCare } from "./initialCare";
 import { installSurfaceArt } from "../../product-assets/public/medication/design/surfaces.js";
 import { showStorageRecovery } from "./StorageRecovery";
@@ -482,7 +483,13 @@ try {
     .then(({ installPromotion }) => installPromotion(loadOperations))
     .catch(() => {});
   family.openInvitation();
-  void family.refreshGroup();
+  // Only ask for the family overview when account care is switched on for
+  // this device; a fresh signed-out install used to fire a 401 here.
+  void accessCareSettings()
+    .then((settings) => {
+      if (settings?.accountCare?.enabled) family.refreshGroup();
+    })
+    .catch(() => undefined);
   window.addEventListener(
     "online",
     () =>
@@ -505,7 +512,11 @@ try {
   showStorageRecovery($("boot-recovery"));
 }
 
-export function finishOnboarding() {
+export function finishOnboarding(reveal = true) {
   if (!care) return false;
-  return hasStarted(care) || finishIntro(mutate);
+  if (hasStarted(care)) {
+    if (reveal) enterApp();
+    return true;
+  }
+  return finishIntro(mutate, reveal);
 }

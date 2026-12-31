@@ -20,3 +20,33 @@
   border-color: var(--accent-dark);
   color: var(--cover-button-text);
 }
+
+/* Reminder-permission and install steps after the first "start" tap. */
+.medora .welcome .welcome-step {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+.medora .welcome .welcome-step .welcome-top { margin-block-end: clamp(1.25rem, 8vh, 3.25rem); }
+.medora .welcome .welcome-step-title {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 .5rem;
+  font-size: clamp(1.5rem, 6vw, 1.95rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.medora .welcome .welcome-step-title svg { flex: none; inline-size: 1.55rem; block-size: 1.55rem; }
+.medora .welcome .welcome-step p { margin: 0; font-size: .98rem; line-height: 1.75; }
+.medora .welcome .welcome-step > .block-action { margin-block-start: auto; width: 100%; min-block-size: 3rem; }
+.medora .welcome .welcome-step p + .block-action { margin-block-start: 1.25rem; }
+.medora .welcome .welcome-step > .block-action + .welcome-step-skip { margin-block-start: .4rem; }
+.medora .welcome .welcome-step-skip {
+  align-self: center;
+  margin-block-start: auto;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  color: var(--cover-text);
+  opacity: .88;
+}
