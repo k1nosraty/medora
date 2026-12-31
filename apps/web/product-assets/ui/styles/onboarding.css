@@ -1,71 +1,290 @@
 .medora .welcome {
   margin-block: 0;
-  background: radial-gradient(ellipse at 68% 24%, var(--cover-haze), transparent 60%), linear-gradient(147deg, var(--cover-shade), var(--cover-light));
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 8%, color-mix(in srgb, var(--cover-haze) 85%, #fff 15%), transparent 65%),
+    radial-gradient(ellipse 75% 45% at 15% 88%, color-mix(in srgb, var(--cover-light) 70%, transparent), transparent 70%),
+    linear-gradient(155deg, var(--cover-shade), var(--cover-light));
   padding-block-start: max(1.1rem, calc(.65rem + env(safe-area-inset-top)));
-  padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
-  padding-left: max(1.25rem, env(safe-area-inset-left));
-  padding-right: max(1.25rem, env(safe-area-inset-right));
+  padding-block-end: max(1.35rem, env(safe-area-inset-bottom));
+  padding-left: max(1.15rem, env(safe-area-inset-left));
+  padding-right: max(1.15rem, env(safe-area-inset-right));
 }
 .medora .welcome .intro-landscape { display: none; }
-.welcome-top { display: flex; align-items: center; justify-content: space-between; }
-.medora .welcome-top .brand-mark { background: #fff2; border: 1px solid #fff5; color: var(--cover-text); inline-size: 2.65rem; block-size: 2.65rem; }
-.medora .welcome-top button { margin: 0; padding-inline: .75rem; background: #fff2; color: white; border-color: #fff5; }
-.medora .welcome-art { display: block; inline-size: min(100%, 30rem); block-size: min(37dvh, 18rem); margin: .45rem auto 0; object-fit: contain; }
-.medora .welcome h1 { font-size: 2.6rem; line-height: 1.14; }
-.medora .welcome h2 { margin-block: .5rem; }
-.medora .welcome p { color: var(--cover-text); }
-.medora .welcome .intro-content > .block-action {
-  margin-block-start: 1.25rem;
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
-  color: var(--cover-button-text);
+.welcome-top { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.medora .welcome-top .brand-mark {
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .3);
+  color: var(--cover-text);
+  inline-size: 2.65rem;
+  block-size: 2.65rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
-
-/* Reminder-permission and install steps after the first "start" tap. */
+.medora .welcome-top button {
+  margin: 0;
+  padding-inline: .85rem;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.medora .welcome .welcome-carousel-shell,
 .medora .welcome .welcome-step {
   display: flex;
   flex-direction: column;
   min-block-size: 100%;
-  text-align: center;
+  max-inline-size: 32rem;
+  margin-inline: auto;
+  inline-size: 100%;
 }
-.medora .welcome .welcome-step .welcome-top { margin-block-end: clamp(2.5rem, 14vh, 6rem); }
-.medora .welcome .welcome-step-title {
+.medora .welcome-track {
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  align-items: center;
+  inline-size: 100%;
+}
+.medora .welcome-track::-webkit-scrollbar { display: none; }
+.medora .welcome-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: .7rem;
-  margin: 0 auto .65rem;
+  text-align: center;
+  padding: 1rem .4rem .5rem;
+  box-sizing: border-box;
+  gap: .45rem;
+}
+.medora .welcome-hero-stage {
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 22rem);
+  padding: .75rem 0;
+}
+.medora .welcome-art {
+  display: block;
+  inline-size: min(100%, 21rem);
+  block-size: min(30dvh, 14.5rem);
+  margin: 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 1rem 1.8rem rgba(18, 12, 46, .28));
+}
+.medora .welcome-bento-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+  inline-size: min(100%, 21rem);
+  margin: .5rem auto .85rem;
+}
+.medora .welcome-mini-card {
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  padding: .75rem .45rem .6rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: linear-gradient(155deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36), 0 .65rem 1.4rem rgba(18, 12, 46, .2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 680;
+}
+.medora .welcome-mini-card img {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  object-fit: contain;
+  filter: drop-shadow(0 .25rem .45rem rgba(0, 0, 0, .2));
+}
+.medora .welcome h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 7.5vw, 2.55rem);
+  line-height: 1.18;
+  font-weight: 850;
+  letter-spacing: -.01em;
+}
+.medora .welcome .welcome-slide-title {
+  margin: .1rem 0 0;
+  font-size: clamp(1.15rem, 4.4vw, 1.38rem);
+  font-weight: 700;
+  color: rgba(255, 255, 255, .94);
+  line-height: 1.35;
+}
+.medora .welcome p {
+  margin: .15rem auto 0;
+  max-inline-size: 23rem;
+  color: rgba(255, 255, 255, .84);
+  font-size: .94rem;
+  line-height: 1.72;
+}
+.medora .welcome-footer {
+  display: grid;
+  gap: .65rem;
+  padding-block-start: .5rem;
+  text-align: center;
+}
+.medora .welcome-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  margin-block-end: .15rem;
+}
+.medora .welcome .welcome-dot {
+  inline-size: .48rem;
+  block-size: .48rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .36);
+  box-shadow: none;
+  cursor: pointer;
+  transition: inline-size 220ms cubic-bezier(.22, 1, .36, 1), background-color 200ms ease;
+}
+.medora .welcome .welcome-dot.is-active {
+  inline-size: 1.45rem;
+  background: #fff;
+}
+.medora #welcome-screen button.block-action {
+  margin: 0 auto;
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  min-block-size: 3.1rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #eef2ff);
+  border: 1px solid rgba(255, 255, 255, .85);
+  color: #1f1b4b;
+  font-size: .98rem;
+  font-weight: 780;
+  box-shadow: 0 .6rem 1.5rem rgba(18, 12, 46, .28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.medora .welcome .welcome-privacy {
+  margin: .1rem auto 0;
+  font-size: .78rem;
+  color: rgba(255, 255, 255, .68);
+}
+
+/* Reminder-permission and install steps after the first "start" tap. */
+.medora .welcome .welcome-step-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-block: 1.25rem;
+  gap: .65rem;
+}
+.medora .welcome .welcome-badge-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, .34);
+  background: linear-gradient(155deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 .7rem 1.8rem rgba(18, 12, 46, .22);
+  color: #fff;
+  margin-block-end: .35rem;
+}
+.medora .welcome .welcome-badge-icon svg {
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
+  margin: 0 !important;
+}
+.medora .welcome .welcome-step-title {
+  margin: 0 auto;
   max-inline-size: 22rem;
-  font-size: clamp(1.5rem, 6vw, 1.95rem);
+  font-size: clamp(1.45rem, 6vw, 1.9rem);
   line-height: 1.3;
   text-wrap: balance;
 }
-.medora .welcome .welcome-step-title svg { flex: none; inline-size: 2rem; block-size: 2rem; margin: 0 !important; }
-.medora .welcome .welcome-step p {
-  margin: 0 auto;
-  max-inline-size: 24rem;
-  font-size: .98rem;
-  line-height: 1.75;
+.medora .welcome .welcome-step-hint {
+  font-size: .84rem;
+  color: rgba(255, 255, 255, .72);
+  margin-block-start: .2rem;
 }
-.medora .welcome .welcome-step > .block-action { margin-block-start: auto; width: 100%; max-inline-size: 24rem; margin-inline: auto; min-block-size: 3rem; }
-.medora .welcome .welcome-step p + .block-action { margin-block-start: 1.75rem; }
-.medora .welcome .welcome-step > .block-action + .welcome-step-skip { margin-block-start: .5rem; }
+.medora .welcome .welcome-install-steps {
+  list-style: none;
+  margin: .85rem auto 0;
+  padding: 0;
+  display: grid;
+  gap: .55rem;
+  inline-size: 100%;
+  max-inline-size: 22rem;
+  text-align: start;
+}
+.medora .welcome .welcome-install-steps li {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .65rem .8rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .11);
+  color: #fff;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+.medora .welcome .welcome-step-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .22);
+  font-weight: 800;
+  font-size: .8rem;
+}
+.medora .welcome .welcome-step-actions {
+  display: grid;
+  gap: .35rem;
+  padding-block-start: .5rem;
+  align-content: end;
+  flex: none;
+}
+.medora .welcome .welcome-install-btn {
+  margin: 0 auto;
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  min-block-size: 2.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .36);
+  color: #fff;
+  font-weight: 700;
+}
 .medora .welcome .welcome-step-skip {
-  align-self: center;
-  margin-block-start: auto;
+  justify-self: center;
   min-block-size: 2.75rem;
-  padding-inline: 1.1rem;
+  margin: 0;
+  padding-inline: 1.15rem;
   background: transparent;
   border: 0;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   color: var(--cover-text);
-  font-weight: 600;
+  font-weight: 640;
   opacity: .92;
 }
 .medora .welcome .welcome-step-skip:is(:hover, :focus-visible) {
-  background: #fff2;
+  background: rgba(255, 255, 255, .14);
   opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .medora .welcome .welcome-dot { transition: none; }
 }
