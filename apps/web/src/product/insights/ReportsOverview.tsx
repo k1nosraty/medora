@@ -150,17 +150,15 @@ export function ReportsOverview({
     ? Math.min(1, water.daysAtGoal / water.daysTotal)
     : 0;
 
-  // Overall adherence prefers doses + routines; falls back to water goal attainment.
+  // Overall adherence is doses + routines only. Without tracked doses or
+  // routines there is nothing to adhere to, so the rate stays hidden instead
+  // of showing a misleading 0% (or a water-only percentage with that label).
   const combinedTotal =
     (has("doses") ? doseTotal : 0) + (has("routines") ? routineTotal : 0);
   const combinedDone =
     (has("doses") ? doses.taken : 0) + (has("routines") ? routines.completed : 0);
   const adherence: number | null =
-    combinedTotal > 0
-      ? combinedDone / combinedTotal
-      : has("water") && water.daysLogged > 0 && water.daysTotal > 0
-        ? waterGoalRatio
-        : null;
+    combinedTotal > 0 ? combinedDone / combinedTotal : null;
 
   const tiles: OverviewTile[] = [];
   const emptyText = t("ui.report-empty-in-period");
@@ -376,7 +374,21 @@ export function ReportsOverview({
     );
   }
 
-  const activeTiles = tiles.filter((tile) => !tile.empty);
+  // Shared category order: medicine, water, sleep, appointments, routines,
+  // health, cycle. Tiles without any logged data in the period are hidden
+  // instead of repeating "no records in this period" cards.
+  const tileOrder = [
+    "doses",
+    "water",
+    "sleep",
+    "visits",
+    "routines",
+    "health",
+    "cycle",
+  ];
+  const activeTiles = tiles
+    .filter((tile) => !tile.empty)
+    .sort((a, b) => tileOrder.indexOf(a.id) - tileOrder.indexOf(b.id));
 
   const summaryHighlights: { id: string; label: string; value: string }[] = [];
   if (has("doses") && doseTotal > 0) {
@@ -496,9 +508,9 @@ export function ReportsOverview({
             </div>
           )}
 
-          {tiles.length > 0 && (
+          {activeTiles.length > 0 && (
             <div className="reports-overview-grid">
-              {tiles.map((tile) => (
+              {activeTiles.map((tile) => (
                 <button
                   key={tile.id}
                   type="button"
@@ -506,7 +518,6 @@ export function ReportsOverview({
                   data-destination={tile.destination}
                   data-module={tile.id}
                   data-tone={tile.tone}
-                  data-empty={tile.empty ? "true" : undefined}
                 >
                   <div className="report-overview-tile-head">
                     <TileArt art={tile.art} imageSrc={tile.imageSrc} />

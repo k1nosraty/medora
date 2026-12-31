@@ -31,12 +31,16 @@ export function CalendarShell({
   reset(): void;
   hidden: boolean;
 }) {
+  // Legend follows the shared category order: medicine, water, sleep,
+  // appointments, routines, health, cycle.
   const keys = [
     ["medications", "medicine", "ui.medicine"],
     ["water", "water", "ui.water"],
+  ] as const;
+  const activityKeys = [
     ["appointments", "visit", "ui.appointment"],
     ["routines", "routine", "ui.routine"],
-  ];
+  ] as const;
   return (
     <div id="calendar-panel" hidden={hidden}>
       <section
@@ -99,6 +103,14 @@ export function CalendarShell({
             </span>
             {t("ui.sleep")}
           </li>
+          {activityKeys.map(([scope, kind, label]) => (
+            <li key={kind} data-family-scope={scope}>
+              <span className="calendar-dots" aria-hidden="true">
+                <i className={kind} />
+              </span>
+              {t(label)}
+            </li>
+          ))}
           <li id="calendar-health-key" hidden>
             <span className="calendar-dots" aria-hidden="true">
               <i
