@@ -52,6 +52,10 @@ async function start(
   );
   await page.goto(origin + "/medication/");
   await page.locator("#welcome-start").click();
+  const nextStep = page.locator("#welcome-reminders-skip, #welcome-reminders-continue");
+  if (await nextStep.waitFor({ state: "visible", timeout: 3000 }).then(() => true, () => false)) {
+    await nextStep.click();
+  }
   await expect(page.locator("#app")).toBeVisible();
   await page.locator("#program-medications").click();
   await expect(page.locator("#app")).toHaveAttribute(

@@ -35,6 +35,12 @@ test("narrow English header fits including the invite badge", async ({ page }) =
   });
   await expect(page.locator('.app-bar [data-destination="settings"]')).toBeVisible();
   expect(await overflow()).toEqual([]);
+  await page.evaluate(async () => {
+    const { accessCareSettings } = await import("/medication/shared/storage.js");
+    await accessCareSettings(settings => {
+      settings.accountCare = { ...settings.accountCare, enabled: true };
+    });
+  });
   await page.context().addCookies([{ name: "test-family", value: "1", url: new URL(page.url()).origin }]);
   await page.reload();
   await expect(page.locator("#open-care-inbox")).toBeVisible();
@@ -327,6 +333,8 @@ test("first launch reaches the app without a permission detour", async ({ page }
   await expect(page.locator("#welcome-start")).toBeVisible();
   await expect(page.locator(".dock")).toBeHidden();
   await page.locator("#welcome-start").click();
+  const skip = page.locator("#welcome-reminders-skip, #welcome-reminders-continue");
+  if (await skip.waitFor({ state: "visible", timeout: 3000 }).then(() => true, () => false)) await skip.click();
   await expect(page.locator("#app")).toBeVisible();
   await expect(page.locator(".dock")).toBeVisible();
   await expect(page.locator("#permission-screen")).toBeHidden();
@@ -914,6 +922,8 @@ test.describe("promotion without a service worker", () => {
     });
     await page.goto("/medication/");
     await page.locator("#welcome-start").click();
+    const skip = page.locator("#welcome-reminders-skip, #welcome-reminders-continue");
+    if (await skip.waitFor({ state: "visible", timeout: 3000 }).then(() => true, () => false)) await skip.click();
     await expect(page.locator("#promotion-dialog")).toBeVisible();
     await expect(page.locator("#today-promotion")).toBeHidden();
     await expect.poll(() => events).toEqual(["impression"]);
@@ -1013,9 +1023,13 @@ test("sleep and cycle card sizes are independent settings that survive a reload"
   const closeSettings = () => page.locator('[data-close="settings-dialog"]').click();
   await expect(sleepWide).toBeVisible();
   await expect(cycleWide).toBeVisible();
-  const cards = page.locator('[data-screen="today"] > :visible');
-  const ids = await cards.evaluateAll(nodes => nodes.map(node => node.id));
-  expect(ids.slice(ids.indexOf("today-water"), ids.indexOf("cycle-today-card") + 1))
+  const cards = page.locator("#today-water, #today-programs, #today-sleep, #cycle-today-card");
+  const ids = await cards.evaluateAll(nodes =>
+    [...nodes]
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+      .map(node => node.id),
+  );
+  expect(ids)
     .toEqual(["today-water", "today-programs", "today-sleep", "cycle-today-card"]);
   const nextDose = page.locator("#today-focus .day-card-actions button").first();
   await nextDose.scrollIntoViewIfNeeded();

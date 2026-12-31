@@ -113,7 +113,7 @@ export function HealthForm({
   return (
     <form className="sheet-form health-form" onSubmit={submit}>
       <header className="sheet-header program-health">
-        <PlanArtwork id="heart" className="add-sheet-icon" />
+        <PlanArtwork id="health-main" className="add-sheet-icon" />
         <h2 id="health-dialog-title">
           {record ? t("ui.health-edit-entry") : t("ui.health-add-entry")}
         </h2>

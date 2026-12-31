@@ -11,7 +11,7 @@ const kinds = [
   ["water", "ui.log-water", "water"],
   ["cycle", "ui.log-cycle", "cycle"],
   ["sleep", "ui.sleep-log", "sleep"],
-  ["health", "ui.health-quick-add", "heart"],
+  ["health", "ui.health-quick-add", "health-main"],
 ] as const;
 
 export function renderQuickDialog({

@@ -38,6 +38,10 @@ for (const [path, screen] of [["/medication/", "today"], ["/medication/?view=ins
     } finally {
       unblock();
     }
+    const nextStep = page.locator("#welcome-reminders-skip, #welcome-reminders-continue");
+    if (await nextStep.waitFor({ state: "visible", timeout: 3000 }).then(() => true, () => false)) {
+      await nextStep.click();
+    }
     await expect(page.locator("#welcome-screen")).toBeHidden();
     await expect(page.locator("#boot-retry")).toBeHidden();
     await expect(page.locator("#screen-title")).toBeFocused();

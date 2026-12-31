@@ -2,7 +2,14 @@
 .medora #visit-filters button { min-inline-size: 0; text-wrap: balance; }
 .medora #visits-more { justify-self: stretch; inline-size: 100%; padding-inline: 1rem; }
 .medora #visits > h2 { color: var(--ds-ink, var(--program-visit-ink)); margin: .15rem .1rem 0; font-size: .95rem; font-weight: 760; }
-.medora .visit-panel-row .plan-panel-art > .glass-object { max-inline-size: none; aspect-ratio: 1; object-fit: contain; }
+.medora .visit-panel-row .plan-panel-art > .glass-object,
+.medora .visit-panel-row .plan-panel-art > .visit-illustration.visit-specialty {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
 .medora .visit-panel-row .plan-panel-copy {
   display: grid;
   gap: .2rem;

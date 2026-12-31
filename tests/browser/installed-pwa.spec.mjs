@@ -35,6 +35,9 @@ for (const standalone of [false, true]) {
 
     await page.goto("/medication/?view=insights");
     await page.locator("#welcome-start").click();
+    const nextStep = page.locator("#welcome-reminders-skip, #welcome-reminders-continue");
+    await nextStep.waitFor({ state: "visible" });
+    await nextStep.click();
     await expect(page.locator("#app")).toHaveAttribute("data-active-screen", "insights");
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.locator('[data-settings-panel="notification-settings"]').click();

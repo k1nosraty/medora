@@ -65,6 +65,10 @@ test("the product installs an updated worker and keeps IndexedDB through offline
   try {
     await page.goto(origin + "/medication/");
     await page.locator("#welcome-start").click();
+    const nextStep = page.locator("#welcome-reminders-skip, #welcome-reminders-continue");
+    if (await nextStep.waitFor({ state: "visible", timeout: 3000 }).then(() => true, () => false)) {
+      await nextStep.click();
+    }
     await expect(page.locator("#app")).toBeVisible();
     await expect.poll(claimed).toBe(true);
     await context.setOffline(true);
