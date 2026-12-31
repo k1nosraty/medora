@@ -9,9 +9,11 @@ export interface WeekDay {
 export function DayWeek({
   days,
   choose,
+  weekdayFirst = false,
 }: {
   days: WeekDay[];
   choose: (day: number) => void;
+  weekdayFirst?: boolean;
 }) {
   return days.map((day) => (
     <button
@@ -24,7 +26,15 @@ export function DayWeek({
       aria-current={day.today ? "date" : undefined}
       onClick={() => choose(day.value)}
     >
-      {day.number} <span>{day.weekday}</span>
+      {weekdayFirst ? (
+        <>
+          <span>{day.weekday}</span> {day.number}
+        </>
+      ) : (
+        <>
+          {day.number} <span>{day.weekday}</span>
+        </>
+      )}
     </button>
   ));
 }

@@ -14,7 +14,7 @@
   box-sizing: border-box;
   inline-size: var(--today-rail-width);
   min-block-size: 7.75rem;
-  margin: 0 auto .9rem;
+  margin: 0 auto .7rem;
   padding: .45rem;
   border: 1px solid var(--outline);
   border-radius: 1.15rem;
@@ -102,6 +102,39 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
 .medora #today-water-progress::-webkit-progress-bar { background: transparent; }
 .medora #today-water-progress::-webkit-progress-value { border-radius: 1rem; background: var(--water-accent); }
 .medora #today-water-progress::-moz-progress-bar { border-radius: 1rem; background: var(--water-accent); }
+.medora .water-status-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+}
+.medora #today-water .water-reminder-off-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: color-mix(in srgb, var(--water-ink) 62%, transparent);
+  cursor: pointer;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+.medora #today-water .water-reminder-off-icon:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--water-ink) 12%, transparent);
+  color: var(--water-ink);
+}
+.medora #today-water .water-reminder-off-icon svg {
+  inline-size: .95rem;
+  block-size: .95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .medora #today-water-percent {
   padding: .08rem .36rem;
   border-radius: .55rem;

@@ -46,6 +46,7 @@ export interface TodayWaterProps {
   open(control: HTMLButtonElement): void;
   logFamily(control: HTMLButtonElement): void;
   history(): void;
+  openReminderSettings(): void;
 }
 
 export function TodayWater({
@@ -64,6 +65,7 @@ export function TodayWater({
   open,
   logFamily,
   history,
+  openReminderSettings,
 }: TodayWaterProps) {
   const [entry, setEntry] = useState<WaterEntry | null>(null);
   const [pending, setPending] = useState(false);
@@ -167,8 +169,30 @@ export function TodayWater({
                 : "ui.water-intake-for-this-day",
             )}
           </h2>
-          <span id="today-water-percent" aria-hidden="true">
-            {percent(progress)}
+          <span className="water-status-badges">
+            {!family && !state.waterReminders?.enabled && !future && (
+              <button
+                type="button"
+                className="water-reminder-off-icon"
+                aria-label={`${t("ui.water-reminders")}: ${t("ui.reminders-off")}`}
+                title={`${t("ui.water-reminders")}: ${t("ui.reminders-off")}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  openReminderSettings();
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10.27 21a2 2 0 0 0 3.46 0" />
+                  <path d="M18 8a6 6 0 0 0-9.33-5" />
+                  <path d="M6.26 6.26A6 6 0 0 0 6 8c0 7-3 9-3 9h14" />
+                  <path d="M18 8c0 2.5.4 4.4 1 5.8" />
+                  <path d="m2 2 20 20" />
+                </svg>
+              </button>
+            )}
+            <span id="today-water-percent" aria-hidden="true">
+              {percent(progress)}
+            </span>
           </span>
           <div className="today-water-meter">
             <p className="amount-line">
@@ -221,50 +245,20 @@ export function TodayWater({
               </>
             )}
           </button>
-          {!family && !state.waterReminders?.enabled ? (
-            <button
-              type="button"
-              className="secondary water-reminder-action"
-              aria-label={`${t("ui.water-reminders")}: ${t("ui.reminders-off")}`}
-              hidden={future}
-              onClick={(event) => {
-                event.stopPropagation();
-                document
-                  .querySelector<HTMLButtonElement>(
-                    '.app-bar [data-destination="settings"]',
-                  )
-                  ?.click();
-                // The settings dialog is loaded on demand, so wait until its
-                // notifications entry is actually painted before opening it.
-                let tries = 0;
-                const land = () => {
-                  const target = document.querySelector<HTMLButtonElement>(
-                    '#settings-dialog[open] [data-settings-panel="notification-settings"]',
-                  );
-                  if (target) return target.click();
-                  if (++tries < 120) window.requestAnimationFrame(land);
-                };
-                window.requestAnimationFrame(land);
-              }}
-            >
-              {t("ui.water-reminder-off-chip")}
-            </button>
-          ) : (
-            <button
-              id="open-water-history"
-              type="button"
-              className="secondary"
-              data-destination="water"
-              aria-label={t("ui.water-history")}
-              hidden={future}
-              onClick={(event) => {
-                event.stopPropagation();
-                history();
-              }}
-            >
-              {t("ui.history")}
-            </button>
-          )}
+          <button
+            id="open-water-history"
+            type="button"
+            className="secondary"
+            data-destination="water"
+            aria-label={t("ui.water-history")}
+            hidden={future}
+            onClick={(event) => {
+              event.stopPropagation();
+              history();
+            }}
+          >
+            {t("ui.history")}
+          </button>
         </div>
       </div>
       {createPortal(

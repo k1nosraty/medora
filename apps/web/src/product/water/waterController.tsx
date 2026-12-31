@@ -146,7 +146,10 @@ export function installWater({
     total: number,
     goal: number,
     progress: number,
-    handlers: Pick<TodayWaterProps, "open" | "logFamily" | "history">,
+    handlers: Pick<
+      TodayWaterProps,
+      "open" | "logFamily" | "history" | "openReminderSettings"
+    >,
   ) {
     const host = $("today-water");
     const view = getFamilyView();

@@ -171,10 +171,10 @@ export function HealthForm({
             inputMode="decimal"
             min="2"
             max="400"
-            step="0.1"
+            step="0.01"
             required
             defaultValue={record?.weightKg ?? ""}
-            placeholder={localDigits("70.5")}
+            placeholder={localDigits("70.25")}
           />
         </label>
       )}

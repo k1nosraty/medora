@@ -118,7 +118,8 @@ export function HealthScreen({
   const filteredHistory = allSorted.filter(
     (row) => row.kind === metric && row.day >= fromDay && row.day <= toDay,
   );
-  const decimals = metric === "glucose" || metric === "bp" ? 0 : 1;
+  const decimals =
+    metric === "glucose" || metric === "bp" ? 0 : metric === "weight" ? 2 : 1;
 
   const heroValue =
     metric === "bp"
@@ -149,7 +150,7 @@ export function HealthScreen({
       label: t("ui.health-kind-weight"),
       value:
         latestWeight?.weightKg !== undefined
-          ? `${formatNumber(latestWeight.weightKg)} ${t("ui.health-unit-kg")}`
+          ? `${formatNumber(latestWeight.weightKg, 2)} ${t("ui.health-unit-kg")}`
           : "—",
       sub: latestWeight ? formatDay(latestWeight.day) : t("ui.health-not-set"),
       actionLabel: `${t("ui.health-add-entry")} ${t("ui.health-kind-weight")}`,

@@ -455,7 +455,7 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
   margin: 0 auto .7rem;
 }
 .medora .daily-sheet:has(#today-focus:not([hidden]) .day-card) #today-programs {
-  order: -1;
+  order: 0;
   margin-block: 0 .7rem;
 }
 #today-dates:empty { display: none; }
@@ -577,10 +577,11 @@ html[dir="ltr"] .medora #today-dates .day-controls {
   font-weight: 760;
 }
 @media (max-width: 30rem) {
-  .medora #today-dates .day-toolbar { grid-area: 1 / 2; min-inline-size: 0; }
-  .medora #today-dates #previous-day { grid-area: 1 / 1; }
-  .medora #today-dates #next-day { grid-area: 1 / 3; }
-  .medora #today-dates .day-week-window { grid-area: 2 / 1 / 3 / -1; }
+  .medora #today-dates .day-toolbar { grid-area: 1 / 1 / 2 / -1; min-inline-size: 0; }
+  .medora #today-dates #previous-day { grid-area: 2 / 1; }
+  .medora #today-dates .day-week-window { grid-area: 2 / 2; }
+  .medora #today-dates #next-day { grid-area: 2 / 3; }
+  .medora #app #today-dates .day-arrow { min-inline-size: 2rem; }
 }
 @media (max-width: 360px) {
   .medora #today-dates .date-field { white-space: normal; overflow-wrap: anywhere; }
@@ -708,11 +709,14 @@ html[dir="ltr"] .medora #today-dates .day-controls {
 .medora .daily-sheet #today-sleep { order: 3; }
 .medora .daily-sheet #cycle-today-card { order: 4; }
 .medora .daily-sheet #cycle-companion-card { order: 5; }
-.medora .daily-sheet #today-timeline-react { order: 6; }
-.medora .daily-sheet #today-reminders-react { order: 7; }
-.medora .daily-sheet #today-promotion { order: 8; }
-.medora .daily-sheet #today-family-bottom { order: 9; }
-.medora .daily-sheet .tracker-feedback-stack { order: 10; }
+.medora .daily-sheet #today-timeline-react > *,
+.medora .daily-sheet .daily-main { order: 6; }
+.medora .daily-sheet .daily-timeline { order: 7; }
+.medora .daily-sheet #today-reminders-react > *,
+.medora .daily-sheet #today-reminders { order: 8; }
+.medora .daily-sheet #today-promotion { order: 9; }
+.medora .daily-sheet #today-family-bottom { order: 10; }
+.medora .daily-sheet .tracker-feedback-stack { order: 11; }
 @media (max-width: 41.999rem) {
   .medora .daily-sheet { display: flex; flex-direction: column; }
 }

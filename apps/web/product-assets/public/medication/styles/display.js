@@ -23,7 +23,7 @@ const darkThemeColors = {
   amber: "#1d1a14",
 };
 
-function updateThemeColor() {
+export function updateThemeColor() {
   const { theme, accent } = document.body.dataset;
   const dark = theme === "dark" || (theme !== "light" && darkPreference.matches);
   const palette = dark ? darkThemeColors : lightThemeColors;

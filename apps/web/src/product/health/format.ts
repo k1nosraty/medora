@@ -19,7 +19,7 @@ export function formatNumber(value: number, decimals = 1) {
   const rounded =
     decimals === 0
       ? String(Math.round(value))
-      : value.toFixed(decimals).replace(/\.0$/, "");
+      : value.toFixed(decimals).replace(/\.?0+$/, "");
   return localDigits(rounded);
 }
 
@@ -32,7 +32,7 @@ export function healthyWeightRange(heightCm?: number) {
 
 export function formatValue(row: HealthRecord) {
   if (row.kind === "weight" && row.weightKg !== undefined) {
-    return `${formatNumber(row.weightKg)} ${t("ui.health-unit-kg")}`;
+    return `${formatNumber(row.weightKg, 2)} ${t("ui.health-unit-kg")}`;
   }
   if (
     row.kind === "bp" &&

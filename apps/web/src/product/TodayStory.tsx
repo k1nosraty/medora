@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { updateThemeColor } from "../../product-assets/public/medication/styles/display.js";
 import { paintFeature } from "./renderer";
 
 const periods = [
@@ -79,9 +80,7 @@ export function TodayStory({
           return;
         }
       }
-      const theme = document.body.dataset.theme;
-      const dark = theme === "dark" || (theme !== "light" && darkMedia.matches);
-      themeMeta.content = dark ? "#151b20" : "#f4f3fa";
+      updateThemeColor();
     };
 
     const measure = () => {
@@ -96,13 +95,10 @@ export function TodayStory({
       const barH = bar.getBoundingClientRect().height;
       const storyRect = host.getBoundingClientRect();
       const storyH = storyRect.height;
-      const copyBottom =
-        host.querySelector(".story-copy")?.getBoundingClientRect().bottom ?? 0;
+      const copyRect = host.querySelector(".story-copy")?.getBoundingClientRect();
+      const copyBottom = copyRect ? copyRect.bottom - storyRect.top : 0;
       app.style.setProperty("--today-bar-h", `${barH.toFixed(1)}px`);
-      const targetTop = Math.min(
-        Math.max(copyBottom + 6, storyH - 88),
-        Math.max(copyBottom + 6, storyH - 16),
-      );
+      const targetTop = Math.max(copyBottom + 6, storyH - 88);
       dates.style.top = `${Math.max(0, targetTop).toFixed(1)}px`;
       const datesH = dates.getBoundingClientRect().height;
       if (datesH > 0) {

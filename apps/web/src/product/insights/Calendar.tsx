@@ -113,10 +113,7 @@ export function CalendarShell({
           ))}
           <li id="calendar-health-key" hidden>
             <span className="calendar-dots" aria-hidden="true">
-              <i
-                className="health calendar-dot-health"
-                style={{ background: "var(--category-health-bar)" }}
-              />
+              <i className="health calendar-dot-health" />
             </span>
             {t("ui.health")}
           </li>
@@ -325,11 +322,6 @@ export function paintCalendar({
       };
     },
   });
-  for (const dot of get("calendar-days").querySelectorAll<HTMLElement>(
-    ".calendar-dot-health",
-  )) {
-    dot.style.background = "var(--category-health-bar)";
-  }
   const trackers: HTMLElement[] = [];
   const canPersonal = !view && day <= today;
   const canWater = day <= today && (!view || view.canRecord("water", day));

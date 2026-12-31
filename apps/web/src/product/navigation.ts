@@ -522,6 +522,7 @@ export function installNavigation({
           history: () => {
             show("water");
           },
+          openReminderSettings: () => settings(false, "water-settings"),
         });
       } else water.renderWater(day, index, total, goal, progress);
     } else if (screen === "health") {

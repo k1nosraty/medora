@@ -127,7 +127,7 @@ export function Reports({
       const latestW = weightPts[weightPts.length - 1]!.value;
       healthRows.push([
         t("ui.health-kind-weight"),
-        `${number(Math.round(latestW * 10) / 10)} ${t("ui.health-unit-kg")}`,
+        `${number(Math.round(latestW * 100) / 100)} ${t("ui.health-unit-kg")}`,
       ]);
       const bmi = computeBmi(latestW, state.personalProfile?.heightCm);
       if (bmi) {
@@ -166,7 +166,7 @@ export function Reports({
       if (anyLatest?.weightKg !== undefined) {
         healthRows.push([
           t("ui.health-kind-weight"),
-          `${number(Math.round(anyLatest.weightKg * 10) / 10)} ${t("ui.health-unit-kg")}`,
+          `${number(Math.round(anyLatest.weightKg * 100) / 100)} ${t("ui.health-unit-kg")}`,
         ]);
       }
     }

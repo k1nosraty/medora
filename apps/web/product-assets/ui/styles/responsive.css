@@ -24,11 +24,11 @@
 .medora #today-dates .day-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 
 @media (max-width: 360px) {
-  .medora #today-dates .day-toolbar { grid-area: 1 / 2; flex-wrap: wrap; }
-  .medora #today-dates #previous-day { grid-area: 1 / 1; }
-  .medora #today-dates #next-day { grid-area: 1 / 3; }
-  .medora #today-dates .day-week-window { grid-area: 2 / 1 / 3 / -1; }
-  .medora #today-dates .day-week button { min-block-size: 2.75rem; }
+  .medora #today-dates .day-toolbar { grid-area: 1 / 1 / 2 / -1; flex-wrap: wrap; }
+  .medora #today-dates #previous-day { grid-area: 2 / 1; }
+  .medora #today-dates .day-week-window { grid-area: 2 / 2; }
+  .medora #today-dates #next-day { grid-area: 2 / 3; }
+  .medora #today-dates .day-week button { min-block-size: 2.5rem; block-size: 2.5rem; inline-size: min(2.5rem, 100%); }
 }
 
 @container (max-width: 16rem) {

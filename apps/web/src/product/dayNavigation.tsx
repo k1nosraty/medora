@@ -236,27 +236,11 @@ export function installDayNavigation({
             className="day-week"
             aria-label={t("ui.days-of-the-week")}
           >
-            {language === "en" ? (
-              days.map((item) => (
-                <button
-                  type="button"
-                  key={item.value}
-                  className="secondary"
-                  data-focus-key={`day-${item.value}`}
-                  aria-label={item.label}
-                  aria-pressed={item.selected}
-                  aria-current={item.today ? "date" : undefined}
-                  onClick={() => chooseDay(item.value, "day-week")}
-                >
-                  <span>{item.weekday}</span> {item.number}
-                </button>
-              ))
-            ) : (
-              <DayWeek
-                days={days}
-                choose={(value) => chooseDay(value, "day-week")}
-              />
-            )}
+            <DayWeek
+              days={days}
+              weekdayFirst={language === "en"}
+              choose={(value) => chooseDay(value, "day-week")}
+            />
           </div>
         </div>
         <button
