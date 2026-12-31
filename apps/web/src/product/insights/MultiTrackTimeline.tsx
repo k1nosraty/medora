@@ -177,7 +177,7 @@ function isFlowLevel(value: string | undefined): value is FlowLevel {
 
 function formatHealthSummary(entry: HealthPointSummary): string {
   if (entry.kind === "weight") {
-    return `${formatNumber(Math.round(entry.value * 10) / 10)} ${t("ui.health-unit-kg")}`;
+    return `${formatNumber(Math.round(entry.value * 100) / 100)} ${t("ui.health-unit-kg")}`;
   }
   if (entry.kind === "bp") {
     return localDigits(

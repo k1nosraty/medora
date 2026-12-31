@@ -134,7 +134,19 @@ export function installRoutes({
   const back = root.ownerDocument.querySelector<HTMLElement>("#screen-back")!;
   const home = root.ownerDocument.querySelector<HTMLElement>("#screen-home");
   const printReport = root.ownerDocument.querySelector<HTMLButtonElement>("#report-doctor-print");
-  if (printReport) printReport.addEventListener("click", () => window.print());
+  if (printReport) {
+    printReport.addEventListener("click", () => {
+      const body = root.ownerDocument.body;
+      body.dataset.doctorPrint = "true";
+      const cleanup = () => {
+        delete body.dataset.doctorPrint;
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      window.setTimeout(cleanup, 1500);
+    });
+  }
   const brandTitle = root.ownerDocument.title;
   let current: Screen = "today";
 

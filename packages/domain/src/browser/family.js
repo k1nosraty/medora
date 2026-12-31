@@ -1,11 +1,12 @@
 import { cycleEstimate } from "./cycle.js";
+import { healthIsEnabled } from "./health.js";
 import { cycleIsEnabled } from "./profile.js";
 import { sleepIsEnabled } from "./sleep.js";
 
 export const familyPlacementOf = value => value === "top" || value === "bottom" ? value : "hidden";
 
 export const allFamilySections = ["profile", "medicines", "doses", "visits", "routines", "water", "cycle"];
-export const familySections = [...allFamilySections, "sleep", "cycleForecast", "cycleSupport"];
+export const familySections = [...allFamilySections, "sleep", "health", "cycleForecast", "cycleSupport"];
 
 export function emptyCareRecords() {
   return { medicines: {}, doses: {}, visits: {}, routines: {}, routineLogs: {}, water: [], cycleRecords: {}, settings: {} };
@@ -23,6 +24,7 @@ const projectionFields = {
     "target", "amount", "done", "unit", "paused", "reminder", "revision", "scheduleFrom", "sharedNotes", ...attribution],
   water: ["id", "day", "time", "amount", ...attribution],
   sleepRecords: ["start", "end", "zone", "kind", "quality"],
+  healthRecords: ["id", "kind", "day", "time", "weightKg", "heightCm", "systolic", "diastolic", "pulse", "glucoseMgDl", "context", "tempC", "sharedNote"],
   cycleRecords: ["end", "flow", "sharedNote", ...attribution]
 };
 
@@ -79,6 +81,9 @@ export function sharedCare(records, sections) {
     ...(allowed("water") && { water: data.water.map(row => project("water", row)), waterGoal }),
     ...(allowed("sleep") && { sleepEnabled: sleepIsEnabled(data.settings),
       sleepRecords: shared("sleepRecords", Object.fromEntries(Object.entries(data.sleepRecords ?? {}).filter(([, row]) => row.end !== null))) }),
+    ...(allowed("health") && { healthEnabled: healthIsEnabled(data.settings),
+      healthProfile: selectFields(data.settings.healthProfile ?? {}, ["cardMetric", "bloodGroup"]),
+      healthRecords: shared("healthRecords") }),
     ...(companionEstimate && { cycleCompanionEstimate: { first: companionEstimate.first, last: companionEstimate.last } }),
     ...(cycleVisible && allowed("cycleSupport") && cycleIsEnabled(data.settings) && { cycleCompanionMessage: data.settings.cycleSupport }),
     ...(cycleVisible && allowed("cycle") && { cycleRecords: shared("cycleRecords"), cycleEnabled: cycleIsEnabled(data.settings) }),
