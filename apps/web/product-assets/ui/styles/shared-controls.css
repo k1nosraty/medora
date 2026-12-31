@@ -111,7 +111,7 @@ html[dir="ltr"] .medora [data-date-arrow="next"] svg { transform: rotate(-90deg)
 }
 .medora .segmented button {
   flex: 1 1 0;
-  min-block-size: var(--seg-btn-height);
+  min-block-size: max(2.75rem, var(--seg-btn-height));
   min-inline-size: 0;
   padding: .2rem .6rem;
   border: 1px solid transparent;

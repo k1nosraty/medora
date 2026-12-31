@@ -60,7 +60,7 @@ html[dir="rtl"] .medora .daily-heading output { --day-progress-direction: to lef
 }
 .medora .today-state button.primary-action {
   margin-block-start: .7rem;
-  min-block-size: 2.5rem;
+  min-block-size: 2.75rem;
   padding: .38rem 1rem;
   border-radius: var(--radius-md);
   border: 1px solid color-mix(in srgb, var(--action) 28%, transparent);

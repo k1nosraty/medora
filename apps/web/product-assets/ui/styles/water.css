@@ -133,6 +133,7 @@ html[dir="rtl"] .medora[data-finish="glass"] .today-tracker { --tracker-light-si
     overflow-wrap: anywhere;
   }
 }
+.medora .tracker-actions > #today-water-quick { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 .medora .tracker-actions .tracker-primary {
   --tracker-button-face: var(--filled-button-reflection), var(--program-ink);
   flex-grow: 1.32;

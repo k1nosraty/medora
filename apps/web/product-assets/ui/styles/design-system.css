@@ -244,7 +244,7 @@
   --seg-gap: .2rem;
   --seg-radius: var(--radius-md);
   --seg-item-radius: var(--radius-sm);
-  --seg-btn-height: 2.35rem;
+  --seg-btn-height: 2.75rem;
 }
 
 .medora :is(
@@ -367,7 +367,7 @@
   #cycle-banner,
   .settings-banner
 ) :is(.plan-panel-add, .block-action, .primary-action, .secondary, #water-entry button, #water-custom-action):not(.icon-button) {
-  min-block-size: 2.55rem;
+  min-block-size: 2.75rem;
   border-radius: .82rem;
   font-size: .84rem;
   transition: transform 140ms cubic-bezier(.22, 1, .36, 1), filter 140ms ease-out;

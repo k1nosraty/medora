@@ -88,7 +88,7 @@ html:has(body.medora[data-theme="dark"]) { background: #151b20; }
   --radius-pill: 999px;
   --seg-radius: var(--radius-md);
   --seg-item-radius: var(--radius-sm);
-  --seg-btn-height: 2.35rem;
+  --seg-btn-height: 2.75rem;
   --status-info-bg: #dbeafe;
   --status-info-ink: #1e40af;
   --status-ok-bg: #dcfce7;
