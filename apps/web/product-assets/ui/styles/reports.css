@@ -1717,19 +1717,74 @@ button.cr-chevron-btn:focus-visible {
   transform: rotate(180deg);
 }
 #doctor-print-view .dp-inline-summary { margin: 0 0 .35rem; font-size: 8.4pt; color: #374151; }
-.cr-routine-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.cr-routine-chip {
+.cr-routine-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .42rem;
+}
+.cr-routine-row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .52rem .68rem;
+  border-radius: .9rem;
+  background: color-mix(in srgb, var(--program-ink, var(--ink)) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--program-ink, var(--outline)) 10%, transparent);
+  color: var(--ink);
+}
+.cr-routine-art {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
-  padding: .28rem .65rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--program-ink, var(--ink)) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--program-ink, var(--outline)) 14%, transparent);
-  color: var(--ink);
-  font-size: .78rem;
+  justify-content: center;
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
 }
-.cr-routine-chip img { inline-size: 1.2rem; block-size: 1.2rem; object-fit: contain; }
+.cr-routine-art img,
+.cr-routine-art svg {
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  object-fit: contain;
+}
+.cr-routine-body {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  gap: .28rem;
+}
+.cr-routine-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .45rem;
+  font-size: .86rem;
+}
+.cr-routine-head strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cr-routine-bar-track {
+  block-size: .32rem;
+  inline-size: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--program-ink, var(--ink)) 10%, transparent);
+  overflow: hidden;
+}
+.cr-routine-bar-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--program-ink, var(--action));
+  opacity: .8;
+}
+.cr-routine-meta {
+  margin: 0;
+  font-size: .72rem;
+  color: var(--muted);
+}
 
 /* --- Dedicated A4 Doctor Print Report (#doctor-print-view) — Clinical Lab Style --- */
 #doctor-print-view { display: none; }

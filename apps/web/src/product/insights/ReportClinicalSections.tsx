@@ -864,7 +864,13 @@ function WaterSection({
 function RoutinesSection({
   routines,
 }: {
-  routines: { completed: number; total: number; items: RoutineReportRow[] };
+  routines: {
+    completed: number;
+    partial?: number;
+    unrecorded?: number;
+    total: number;
+    items: RoutineReportRow[];
+  };
 }) {
   const ratio = routines.total ? routines.completed / routines.total : 0;
   return (
@@ -877,15 +883,53 @@ function RoutinesSection({
         id="cr-routines-title"
         title={t("ui.report-track-routine")}
         art="routine-main"
-        actionLabel={fmtPct(ratio)}
+        actionLabel={t("ui.view-all")}
         destination="routines"
       />
-      <ul className="cr-routine-chips">
-        {routines.items.slice(0, 6).map((rt) => (
-          <li key={rt.id} className="cr-routine-chip">
-            <RoutineArtwork category={rt.category ?? "custom"} color={rt.color} />
-            <span dir="auto">{rt.name}</span>
-            <strong>{fmtPct(rt.ratio)}</strong>
+      <div className="cr-stats-row">
+        <span>
+          {t("ui.completed")}:{" "}
+          <strong>
+            {t("ui.value-of-value", fmtNum(routines.completed), fmtNum(routines.total))}
+          </strong>
+        </span>
+        <span>
+          <strong>{fmtPct(ratio)}</strong>
+        </span>
+        {routines.partial ? (
+          <span>
+            {t("ui.in-progress")}: <strong>{fmtNum(routines.partial)}</strong>
+          </span>
+        ) : null}
+      </div>
+      <ul className="cr-routine-list">
+        {routines.items.map((rt) => (
+          <li key={rt.id} className="cr-routine-row">
+            <span className="cr-routine-art" aria-hidden="true">
+              <RoutineArtwork category={rt.category ?? "custom"} color={rt.color} />
+            </span>
+            <div className="cr-routine-body">
+              <div className="cr-routine-head">
+                <strong dir="auto">{rt.name}</strong>
+                <span className="cr-metric">
+                  <span>
+                    {t("ui.value-of-value", fmtNum(rt.completed), fmtNum(rt.total))}
+                  </span>
+                  <strong>{fmtPct(rt.ratio)}</strong>
+                </span>
+              </div>
+              <div className="cr-routine-bar-track" aria-hidden="true">
+                <span
+                  className="cr-routine-bar-fill"
+                  style={{ width: `${Math.max(rt.completed ? 6 : 0, rt.ratio * 100)}%` }}
+                />
+              </div>
+              {rt.partial > 0 && (
+                <p className="cr-routine-meta">
+                  {t("ui.in-progress")}: {fmtNum(rt.partial)}
+                </p>
+              )}
+            </div>
           </li>
         ))}
       </ul>
