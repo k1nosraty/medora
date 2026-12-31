@@ -127,7 +127,7 @@ export function TodayStory({
       raf = 0;
       if (reduced || !sheet) return;
       const items = sheet.querySelectorAll<HTMLElement>(
-        ":scope > section",
+        ":scope > section, :scope > .daily-col > section",
       );
       if (window.scrollY <= 4) {
         for (const el of items) reset(el);

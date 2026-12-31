@@ -14,12 +14,12 @@ import { paintFeature } from "./renderer";
 import type { Screen } from "./routes";
 
 const shortcuts = [
-  ["medications", "medicine", "ui.medicine", "bottle"],
-  ["appointments", "visit", "ui.visit-shortcut", "visit-main"],
-  ["routines", "routine", "ui.routine", "routine-main"],
-  ["sleep", "sleep", "ui.sleep", "sleep"],
-  ["health", "health", "ui.health", "health-main"],
-  ["cycle", "cycle", "ui.cycle", "cycle"],
+  ["medications", "medicine", "ui.medicine", "bottle", ["ui.1-dose", "ui.value-doses"]],
+  ["sleep", "sleep", "ui.sleep", "sleep", null],
+  ["appointments", "visit", "ui.visit-shortcut", "visit-main", ["ui.1-appointment", "ui.value-appointments"]],
+  ["routines", "routine", "ui.routine", "routine-main", ["ui.1-routine", "ui.value-routines"]],
+  ["health", "health", "ui.health", "health-main", null],
+  ["cycle", "cycle", "ui.cycle", "cycle", null],
 ] as const;
 
 interface Options {
@@ -32,17 +32,11 @@ interface Options {
   sleepCompact: boolean;
   healthEnabled?: boolean;
   healthSummary?: string;
-  counts: [number, number, number];
+  counts: Partial<Record<Screen, number>>;
   formatDay(day: number): string;
   show(screen: Screen): void;
   openNotifications(): void;
 }
-
-const labels = [
-  ["ui.1-dose", "ui.value-doses"],
-  ["ui.1-appointment", "ui.value-appointments"],
-  ["ui.1-routine", "ui.value-routines"],
-] as const;
 
 function Programs({
   visible,
@@ -57,9 +51,8 @@ function Programs({
 }) {
   return (
     <div className="program-grid">
-      {shortcuts.map(([screen, css, caption, artwork], position) => {
-        const counter = labels[position];
-        const count = counts[position];
+      {shortcuts.map(([screen, css, caption, artwork, counter], index) => {
+        const count = counts[screen];
         const id =
           screen === "cycle"
             ? "program-cycle-compact"
@@ -75,7 +68,7 @@ function Programs({
             className={`program-card program-${css}`}
             id={id}
             data-destination={screen}
-            hidden={!visible[position]}
+            hidden={!visible[index]}
             onClick={(event) => {
               event.stopPropagation();
               show(screen);
@@ -133,7 +126,7 @@ function TodayCompanion({
   );
 }
 
-function IosShareIcon() {
+export function IosShareIcon() {
   return (
     <svg
       className="ios-share-icon"
@@ -249,18 +242,21 @@ export function renderTodayShortcuts({
   openNotifications,
 }: Options) {
   const programs = document.getElementById("today-programs")!;
-  const visible = shortcuts.map(([screen]) =>
+  const shown = (screen: (typeof shortcuts)[number][0]) =>
     screen === "cycle"
-      ? cycleShortcut && cycleCompact
+      ? Boolean(cycleShortcut && cycleCompact)
       : screen === "sleep"
-        ? sleepEnabled && sleepCompact
+        ? Boolean(sleepEnabled && sleepCompact)
         : screen === "health"
-          ? !view && healthEnabled
-          : view?.canView(screen) !== false,
-  );
+          ? Boolean(!view && healthEnabled)
+          : view?.canView(screen) !== false;
+  const visible = shortcuts.map(([screen]) => shown(screen));
   const count = visible.filter(Boolean).length;
   const coreThreeAndTwo =
-    count === 5 && Boolean(visible[0] && visible[1] && visible[2]);
+    count === 5 &&
+    shown("medications") &&
+    shown("appointments") &&
+    shown("routines");
   programs.hidden = !count;
   programs.toggleAttribute("data-three-two", coreThreeAndTwo);
   programs.toggleAttribute("data-two-column", count > 3 && !coreThreeAndTwo);

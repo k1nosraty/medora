@@ -82,6 +82,13 @@ body.medora:has(#app:is(:not([data-active-screen]), [data-active-screen="today"]
 .medora .today-story::after {
   content: none;
 }
+@media (max-height: 40rem) {
+  .medora .today-story {
+    min-block-size: 11.5rem;
+    padding-block-end: 3rem;
+  }
+  .medora .today-story .story-art { max-block-size: clamp(6rem, 26vw, 8.5rem); }
+}
 @media (min-width: 56rem) {
   .medora .today-story {
     padding-inline: max(1rem, calc((100vw - 55rem) / 2 + 1rem));
@@ -123,7 +130,7 @@ html[dir="rtl"] .medora .story-art { transform: scaleX(-1); }
 .story-copy { position: relative; z-index: 2; min-inline-size: 0; }
 .medora .story-label { display: inline-block; padding: .12rem .45rem; border: 1px solid #fff5; background: var(--cover-badge); border-radius: .7rem; font-size: .72rem; }
 .medora .story-copy h2 { margin: .2rem 0 .1rem; font-weight: 850; font-size: clamp(1.55rem, 6.5vw, 2.85rem); line-height: 1.18; text-wrap: balance; }
-.medora #story-summary { margin-block: .25rem 0; color: var(--cover-text); font-size: clamp(.75rem, 2.8vw, .95rem); text-wrap: balance; }
+.medora #story-summary { margin-block: .25rem 0; color: var(--cover-text); font-size: clamp(.8125rem, 2.8vw, .95rem); line-height: 1.5; text-wrap: balance; }
 .medora .story-note {
   display: inline-block;
   margin-block: .4rem 0;
@@ -348,7 +355,7 @@ body.medora[data-theme="dark"]:has(#app:is(:not([data-active-screen]), [data-act
       0 .45rem 1.4rem rgba(0, 0, 0, .28);
   }
 }
-.medora #app[data-today-compact]:has(#family-context:not([hidden])) #today-dates {
+.medora #app[data-today-compact]:has(> #family-context:not([hidden])) #today-dates {
   top: calc(7.1rem + env(safe-area-inset-top)) !important;
   inset-block-start: calc(7.1rem + env(safe-area-inset-top)) !important;
 }
@@ -691,3 +698,21 @@ html[dir="ltr"] .medora #today-dates .day-controls {
 }
 #today-family-bottom:empty { display: none; }
 .medora .today-state button { margin-block-start: .6rem; min-block-size: 2.75rem; }
+
+/* Today sheet columns: the two wrappers stay transparent and the phone layout
+   keeps its original order through flex `order`. The desktop two-column layout
+   is intentionally not part of this change yet. */
+.medora .daily-sheet > .daily-col { display: contents; }
+.medora .daily-sheet #today-water { order: 1; }
+.medora .daily-sheet #today-programs { order: 2; }
+.medora .daily-sheet #today-sleep { order: 3; }
+.medora .daily-sheet #cycle-today-card { order: 4; }
+.medora .daily-sheet #cycle-companion-card { order: 5; }
+.medora .daily-sheet #today-timeline-react { order: 6; }
+.medora .daily-sheet #today-reminders-react { order: 7; }
+.medora .daily-sheet #today-promotion { order: 8; }
+.medora .daily-sheet #today-family-bottom { order: 9; }
+.medora .daily-sheet .tracker-feedback-stack { order: 10; }
+@media (max-width: 41.999rem) {
+  .medora .daily-sheet { display: flex; flex-direction: column; }
+}

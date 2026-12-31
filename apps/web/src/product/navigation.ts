@@ -486,11 +486,11 @@ export function installNavigation({
           sleepCompact,
           healthEnabled,
           healthSummary: healthEnabled ? health.summaryText(state) : undefined,
-          counts: [
-            index.dosesOn(day).length,
-            visits.filter((item) => !item.visit.cancelled).length,
-            index.routinesOn(day).length,
-          ],
+          counts: {
+            medications: index.dosesOn(day).length,
+            appointments: visits.filter((item) => !item.visit.cancelled).length,
+            routines: index.routinesOn(day).length,
+          },
           formatDay: dates.formatDay,
           show: (destination) => {
             show(destination);
